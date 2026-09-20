@@ -28,6 +28,7 @@ jobs:
             output: |
               dist/GenoPhe3D-*-macOS.dmg
               dist/GenoPhe3D.app
+            release-files: dist/GenoPhe3D-*-macOS.dmg
           - name: Windows x64
             os: windows-latest
             python: "3.10"
@@ -36,6 +37,7 @@ jobs:
             output: |
               dist/GenoPhe3D-*-win64-setup.exe
               dist/GenoPhe3D
+            release-files: dist/GenoPhe3D-*-win64-setup.exe
           - name: Linux x86_64
             os: ubuntu-22.04
             python: "3.10"
@@ -43,6 +45,7 @@ jobs:
             command: bash packaging/build_linux.sh
             output: |
               dist/GenoPhe3D-*-linux-*.tar.gz
+            release-files: dist/GenoPhe3D-*-linux-*.tar.gz
 
     steps:
       - uses: actions/checkout@v4
@@ -79,8 +82,9 @@ jobs:
         run: |
           python - <<'PY'
           import importlib
-          for name in ("PySide6", "torch", "tensorflow", "keras", "ultralytics", "shap",
-                       "sklearn", "cv2", "numpy", "pandas", "matplotlib", "h5py"):
+          for name in ("PySide6.QtWidgets", "PySide6.QtSvg", "torch", "tensorflow",
+                       "keras", "ultralytics", "shap", "sklearn", "cv2", "numpy",
+                       "pandas", "matplotlib", "h5py"):
               importlib.import_module(name)
               print("ok", name)
           PY
@@ -108,4 +112,4 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: ${{ matrix.output }}
+          files: ${{ matrix.release-files }}
