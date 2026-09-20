@@ -28,7 +28,6 @@
 ``import tensorflow`` 会连带导入 tflite 的 metrics 扩展模块。
 """
 
-import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -148,21 +147,6 @@ hiddenimports += [
     "scipy._lib.array_api_compat.numpy.fft",
 ]
 
-# setuptools 的 pkg_resources 只要出现在构建环境里，就会被 PyInstaller 的
-# ``pyi_rth_pkgres`` 运行时钩子在启动阶段导入。setuptools 78–80 的 pkg_resources
-# 会以**顶层名字**去导入 vendored 的 ``jaraco.*`` 与 ``backports.tarfile``，
-# 而 PyInstaller 的静态分析收不全 backports —— 冻结后的程序一启动就
-# ``ModuleNotFoundError: No module named 'backports'``（CI 的 Linux 构建 2026-09-20
-# 就是这样失败的：能打包出文件，但跑不起来）。这里按需显式收进来；
-# 构建环境若用不含 pkg_resources 的新版 setuptools（>=81），这两个都不会被加进去。
-for optional in ("backports", "backports.tarfile"):
-    try:
-        if importlib.util.find_spec(optional) is not None:
-            hiddenimports.append(optional)
-            print(f"[spec] 补充 pkg_resources 的动态依赖：{optional}")
-    except (ImportError, ValueError):  # 父包缺失等异常情况：跳过即可
-        continue
-
 # 明显用不到的大块头，排除后安装包小很多
 #
 # 注意：不要把 ``keras.applications`` 加进来。Keras 2.15 的 ``keras/__init__.py``
@@ -187,6 +171,21 @@ excludes = [
     # ultralytics 只是可选地用 polars 导出表格，本项目不用（省 ~115 MB）
     "polars",
 ]
+
+# 不要把 pkg_resources 打进冻结程序。
+#
+# PyInstaller 只要收进 pkg_resources，就会挂上 ``pyi_rth_pkgres`` 运行时钩子；
+# 该钩子在**程序启动阶段**导入 pkg_resources，而 setuptools 78–80 的 pkg_resources
+# 会以顶层名字导入 vendored 的 ``jaraco.text`` / ``jaraco.context`` /
+# ``backports.tarfile``，静态分析收不全 backports —— 于是「打包成功、程序一启动就崩」：
+#
+#     ModuleNotFoundError: No module named 'backports'
+#
+# （2026-09-20 的 macOS / Linux CI 就是这样失败的：注意 backports/jaraco 只有在
+#  import 过 setuptools 之后才可解析，所以「按需补 hidden import」并不可靠。）
+# 依赖清单已把 setuptools 固定到 84（>=81 起不再提供 pkg_resources），这里再显式
+# 排除一次做双保险；本项目与全部分析依赖都不 import pkg_resources。
+excludes.append("pkg_resources")
 
 if sys.platform == "darwin":
     icon = str(ASSETS_DIR / "GenoPhe3D.icns")

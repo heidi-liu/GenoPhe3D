@@ -345,11 +345,15 @@ dist/GenoPhe3D.app/Contents/MacOS/GenoPhe3D --self-test /tmp/genophe3d-ui
 **冻结后的程序一启动就报 `ModuleNotFoundError: No module named 'backports'`**
 setuptools 78–80 的 `pkg_resources` 会以顶层名字导入 vendored 的 `jaraco.*` 与
 `backports.tarfile`，而 PyInstaller 的静态分析收不全 `backports`，于是冻结后的程序
-在 `pyi_rth_pkgres` 运行时钩子里直接崩掉（症状是「构建成功、程序跑不起来」，
-2026-09-20 的 CI 就是这么失败的）。两处已经处理：`GenoPhe3D.spec` 会把
-`backports.tarfile` 按需加进 hidden imports；`requirements-build.txt` 把 setuptools
-固定成 80.9.0，避免 Runner 镜像自带的版本漂移。换 setuptools 版本后请重新跑一次
-`packaging/verify_bundle.py` 验证。
+在 `pyi_rth_pkgres` 运行时钩子里直接崩掉（症状是「打包成功、程序一启动就报错」，
+2026-09-20 的 macOS / Linux CI 就是这样失败的）。现在分两层处理：
+
+* `requirements-build.txt` / `environment.yml` 把 setuptools 固定为 **84.0.0**
+  —— 从 81 起 setuptools 不再提供 `pkg_resources`，PyInstaller 也就不会挂那个运行时钩子；
+* `GenoPhe3D.spec` 里再显式 `excludes.append("pkg_resources")` 兜底。
+
+注意：`backports` / `jaraco` 只有在 import 过 setuptools 之后才可解析，
+所以「按需补 hidden imports」并不可靠（试过，CI 上仍然会崩），不要走那条路。
 
 **日志里的 `Node 20 is being deprecated` / `punycode` DeprecationWarning**
 前者只是提示：部分 Action 仍声明 Node 20，Runner 已改为用 Node 24 运行它。

@@ -37,5 +37,5 @@ dependencies:
       - ultralytics-thop==2.0.18
 
       # 打包工具（setuptools 固定版本的原因见 requirements-build.txt）
-      - setuptools==80.9.0
+      - setuptools==84.0.0
       - pyinstaller==6.11.1
