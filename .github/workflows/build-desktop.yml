@@ -1,17 +1,43 @@
 name: Build desktop packages
 
 # 触发方式：
-#   * 手动运行（Actions → Build desktop packages → Run workflow）
-#   * 打 tag（v1.0.0 之类）时自动构建并把安装包挂到 Release
+#   * 手动：Actions → Build desktop packages → Run workflow
+#     （可选「只构建某一个平台」，方便单平台反复调试；默认三个平台全构建）
+#   * 打 tag：git tag v1.0.0 && git push origin v1.0.0
+#     三个平台都构建成功后，安装包自动挂到对应的 GitHub Release
 #
-# 三个平台各自在本机打包（PyInstaller 不能跨平台），构建脚本与本地完全一致：
-#   macOS  → packaging/build_macos.sh
-#   Windows→ packaging/build_windows.py（批处理只做薄封装）
-#   Linux  → packaging/build_linux.sh
-# 构建完成后先自检产物（版本、打包内环境、内置数据、界面离屏渲染），
-# 再上传 artifact，最后（仅打 tag 时）挂到 Release。
+# 结构说明（三个平台各自一个 job，各用该平台的原生 shell）：
+#   macOS   → bash + packaging/build_macos.sh   + packaging/spec/macos.spec
+#   Windows → pwsh + packaging/build_windows.py + packaging/spec/windows.spec
+#   Linux   → bash + packaging/build_linux.sh   + packaging/spec/linux.spec
+# 没有 `if: runner.os == ...` 之类的跨平台条件分支，也没有在 Windows 上跑 bash：
+# 每个平台跑的就是它自己的脚本与 spec，出问题只会指向那一个平台。
+#
+# 每个 job 的步骤顺序固定，任何一步不满足都当场失败并打印原因：
+#   1. 配置自检（工作流 YAML / spec 可解析）与仓库体检；
+#   2. 装固定版本依赖（Windows / Linux 用 CPU 版 torch，避免拖进 2.5 GB CUDA 运行库）；
+#   3. 环境自检（分组导入依赖，缺哪个点名）；
+#   4. 调用该平台的构建脚本；
+#   5. 核对产物文件名（缺文件当场报错，不留到 upload-artifact）；
+#   6. 产物自检（版本 / 打包内环境 / 内置数据 / 界面离屏渲染）；
+#   7. 上传 artifact；失败时额外上传构建与自检日志。
+
 on:
   workflow_dispatch:
+    inputs:
+      platforms:
+        description: 构建哪些平台
+        type: choice
+        options:
+          - all
+          - macos
+          - windows
+          - linux
+        default: all
+      verify_full:
+        description: 产物自检是否连 Step 2 / Step 3 真跑一遍（很慢，默认否）
+        type: boolean
+        default: false
   push:
     tags:
       - "v*"
@@ -19,118 +45,148 @@ on:
 permissions:
   contents: read
 
-# 同一个分支/tag 只保留一次构建，避免重复的 Runner 与 Release 竞争
+# 同一个分支/tag 只保留一次构建
 concurrency:
   group: build-desktop-${{ github.ref }}
   cancel-in-progress: true
 
 env:
-  # 需要临时放宽产物自检（例如受限环境里 OpenMP/共享内存误报）时改成 --lax
-  GENOPHE3D_VERIFY_ARGS: ""
+  PYTHON_VERSION: "3.10"
   PYTHONIOENCODING: utf-8
+  # 无头 Runner 上 Qt 必须走离屏后端：Linux 运行器没有 X/Wayland 显示服务，
+  # 缺了这一条，产物自检阶段会直接报 "could not load the Qt platform plugin xcb"。
+  # 三个平台保持一致，避免「只有 Linux 挂」这种平台差异。
+  QT_QPA_PLATFORM: offscreen
+  MPLBACKEND: Agg
 
 jobs:
-  build:
-    name: ${{ matrix.name }}
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 180
-    permissions:
-      # 打 tag 时 softprops/action-gh-release 需要写权限，其余情况只读
-      contents: write
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: macOS (arm64)
-            os: macos-15
-            python: "3.10"
-            artifact: GenoPhe3D-macOS
-            command: bash packaging/build_macos.sh
-            executable: dist/GenoPhe3D.app/Contents/MacOS/GenoPhe3D
-            output: dist/GenoPhe3D-*-macOS.dmg
-            release-files: dist/GenoPhe3D-*-macOS.dmg
-          - name: Windows x64
-            os: windows-2025
-            python: "3.10"
-            artifact: GenoPhe3D-Windows
-            command: python packaging/build_windows.py --require-installer
-            executable: dist/GenoPhe3D/GenoPhe3D.exe
-            output: |
-              dist/GenoPhe3D-*-win64-setup.exe
-              dist/GenoPhe3D-*-win64-portable.zip
-            release-files: |
-              dist/GenoPhe3D-*-win64-setup.exe
-              dist/GenoPhe3D-*-win64-portable.zip
-          - name: Linux x86_64
-            # 22.04 的 glibc 更老，产出的 tar.gz 能在更多发行版上直接运行；
-            # 换成 ubuntu-24.04 会抬高最低 glibc 要求，非必要不要动。
-            os: ubuntu-22.04
-            python: "3.10"
-            artifact: GenoPhe3D-Linux
-            command: bash packaging/build_linux.sh
-            executable: dist/GenoPhe3D/GenoPhe3D
-            output: dist/GenoPhe3D-*-linux-*.tar.gz
-            release-files: dist/GenoPhe3D-*-linux-*.tar.gz
-
+  # -------------------------------------------------------------------------
+  # macOS：dist/GenoPhe3D.app → dist/GenoPhe3D-<版本>-macOS.dmg
+  # -------------------------------------------------------------------------
+  macos:
+    name: macOS (Apple Silicon)
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.platforms == 'all' || inputs.platforms == 'macos' }}
+    runs-on: macos-15
+    timeout-minutes: 240
     steps:
       - name: 检出代码
-        uses: actions/checkout@v5
-
-      - name: 安装 Python ${{ matrix.python }}
-        uses: actions/setup-python@v6
+        uses: actions/checkout@v7
         with:
-          python-version: ${{ matrix.python }}
+          # 构建不需要仓库里那两个 LFS 归档（step3/step4 的结果 zip）：
+          # 拉它们只会让每个平台各多下载 375 MB，打包输入是 data/ 母本。
+          lfs: false
+
+      - name: 安装 Python ${{ env.PYTHON_VERSION }}
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
           cache-dependency-path: requirements-build.txt
 
-      - name: 释放磁盘空间（Linux）
-        if: runner.os == 'Linux'
-        shell: bash
-        run: |
-          # 删掉运行器里用不到的大块预装工具，为安装依赖（TensorFlow 等）留出空间。
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
-                      /opt/hostedtoolcache/CodeQL /usr/local/share/boost
-          sudo apt-get clean
-          echo "释放后磁盘余量："
-          df -h /
+      - name: 配置自检（工作流 YAML / 三份 spec 可解析）
+        run: python tools/ci_check.py configs
 
-      - name: 安装依赖
-        shell: bash
+      - name: 仓库体检（构建必需文件是否都已入库）
+        run: python tools/check_repo_hygiene.py --ci
+
+      - name: 安装依赖（固定版本）
         run: |
           python -m pip install --upgrade pip
-          # Linux/Windows 先装 CPU 版 torch：默认的 torch 会拖进约 2.5GB 的 NVIDIA
-          # CUDA 运行库，既撑爆磁盘、又让安装包臃肿。macOS 的 torch 本来就没有 CUDA，
-          # 这样三个平台也保持一致。（分析本身在 CPU 上即可运行。）
-          if [ "${{ runner.os }}" != "macOS" ]; then
-            python -m pip install "torch==2.6.0+cpu" "torchvision==0.21.0+cpu" \
-              --extra-index-url https://download.pytorch.org/whl/cpu
-          fi
           python -m pip install -r requirements-build.txt
-          python - <<'PY'
-          import sys
-          import torch
-          print("torch", torch.__version__, "| CUDA:", torch.version.cuda)
-          if torch.version.cuda:
-              sys.exit("检测到 CUDA 版 torch（应为 CPU 版）：会显著撑大安装包并占满磁盘")
-          PY
 
-      - name: 安装 Linux 系统依赖（Qt 运行库，PySide6 离屏渲染需要）
-        if: runner.os == 'Linux'
-        shell: bash
+      - name: 环境自检（依赖齐全 / torch 是 CPU 版）
+        run: python tools/ci_check.py env
+
+      - name: 构建（.app + .dmg）
+        run: bash packaging/build_macos.sh
+
+      - name: 构建诊断（dist 清单与日志末尾，总是打印）
+        if: always()
         run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            libegl1 libgl1 libglib2.0-0 libxkbcommon-x11-0 libxcb-icccm4 libxcb-image0 \
-            libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 \
-            libxcb-cursor0 libdbus-1-3 libfontconfig1 libfreetype6 patchelf
+          echo "=== dist/ ==="
+          ls -la dist 2>/dev/null || echo "（没有 dist 目录）"
+          echo "=== build/logs 末尾 ==="
+          for file in build/logs/*.log; do
+            [ -f "$file" ] || continue
+            echo "--- $file ---"
+            tail -40 "$file"
+          done
+
+      - name: 核对产物（缺文件立刻报错）
+        run: python tools/ci_check.py artifacts "dist/GenoPhe3D-*-macOS.dmg"
+
+      - name: 产物自检（版本 / 打包内环境 / 内置数据 / 界面）
+        run: |
+          extra=()
+          if [ "${{ inputs.verify_full }}" = "true" ]; then extra+=(--full); fi
+          python packaging/verify_bundle.py dist/GenoPhe3D.app/Contents/MacOS/GenoPhe3D \
+            --work build/verify "${extra[@]}"
+
+      - name: 上传构建产物
+        uses: actions/upload-artifact@v7
+        with:
+          name: GenoPhe3D-macOS
+          path: dist/GenoPhe3D-*-macOS.dmg
+          if-no-files-found: error
+          # 安装镜像本身已是压缩格式，再压一遍只会白白耗费时间
+          compression-level: 0
+          overwrite: true
+
+      - name: 上传构建日志（失败时便于定位）
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: GenoPhe3D-macOS-logs
+          # build/logs = 构建日志；build/verify = 产物自检日志（probe / self-test）
+          path: |
+            build/logs
+            build/verify
+          if-no-files-found: ignore
+          retention-days: 7
+          overwrite: true
+
+  # -------------------------------------------------------------------------
+  # Windows：dist\GenoPhe3D\GenoPhe3D.exe
+  #          → dist\GenoPhe3D-<版本>-win64-setup.exe + ...-win64-portable.zip
+  # -------------------------------------------------------------------------
+  windows:
+    name: Windows x64
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.platforms == 'all' || inputs.platforms == 'windows' }}
+    runs-on: windows-2025
+    timeout-minutes: 240
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v7
+        with:
+          lfs: false
+
+      - name: 安装 Python ${{ env.PYTHON_VERSION }}
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements-build.txt
+
+      - name: 配置自检（工作流 YAML / 三份 spec 可解析）
+        run: python tools/ci_check.py configs
+
+      - name: 仓库体检（构建必需文件是否都已入库）
+        run: python tools/check_repo_hygiene.py --ci
+
+      - name: 安装依赖（CPU 版 torch + 固定版本依赖）
+        run: |
+          python -m pip install --upgrade pip
+          # 默认的 torch wheel 会拖进约 2.5 GB 的 NVIDIA CUDA 运行库，既撑爆磁盘
+          # 又让安装包臃肿；先装 CPU 版，后面 requirements 里的 torch==2.6.0 会认为已满足。
+          python -m pip install "torch==2.6.0+cpu" "torchvision==0.21.0+cpu" `
+            --extra-index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r requirements-build.txt
 
       - name: 安装 Inno Setup（Windows 安装包编译器）
-        if: runner.os == 'Windows'
-        shell: pwsh
         run: |
           choco install innosetup -y --no-progress
-          # 立刻确认 ISCC.exe 可用，并把它交给构建脚本：
-          # 找不到就在这里失败，而不是等到 upload-artifact 才发现没有 setup.exe。
+          # 立刻确认 ISCC.exe 可用，并交给构建脚本：找不到就在这里失败，
+          # 而不是等构建跑完才发现没有 setup.exe。
           $candidates = @(
             "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
             "$env:ProgramFiles\Inno Setup 6\ISCC.exe"
@@ -140,76 +196,48 @@ jobs:
           Write-Host "ISCC: $($iscc.FullName)"
           "GENOPHE3D_ISCC=$($iscc.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
-      - name: 环境自检（确认依赖齐全）
-        shell: bash
-        run: |
-          python - <<'PY'
-          import importlib
-          for name in ("PySide6.QtWidgets", "PySide6.QtSvg", "torch", "tensorflow",
-                       "keras", "ultralytics", "shap", "sklearn", "cv2", "numpy",
-                       "pandas", "matplotlib", "h5py"):
-              importlib.import_module(name)
-              print("ok", name)
-          PY
+      - name: 环境自检（依赖齐全 / torch 是 CPU 版）
+        run: python tools/ci_check.py env
 
-      - name: 构建安装包
-        shell: bash
-        run: |
-          # macOS / Linux 的构建脚本用 GENOPHE3D_PYTHON 指定解释器；
-          # Windows 走 packaging/build_windows.py，直接用当前解释器（setup-python 装的），
-          # 不用经 cmd.exe，也就绕开了批处理解析与换行符的一堆坑。
-          if [ "${{ runner.os }}" != "Windows" ]; then
-            export GENOPHE3D_PYTHON="$(python -c 'import sys; print(sys.executable)')"
-            echo "使用解释器：$GENOPHE3D_PYTHON"
-          fi
-          ${{ matrix.command }}
+      - name: 构建（绿色版 + 便携 zip + 安装包）
+        run: python packaging/build_windows.py --require-installer
 
-      - name: 构建产物清单（诊断）
+      - name: 构建诊断（dist 清单与日志末尾，总是打印）
         if: always()
-        shell: bash
         run: |
-          echo "=== dist/ 顶层 ==="
-          ls -la dist 2>/dev/null || echo "（没有 dist 目录）"
-          echo "=== 构建日志末尾 ==="
-          for file in build/logs/*.log; do
-            [ -f "$file" ] || continue
-            echo "--- $file ---"
-            tail -40 "$file"
-          done
+          Write-Host "=== dist/ ==="
+          if (Test-Path dist) {
+            Get-ChildItem dist | Select-Object Mode, Length, Name | Format-Table | Out-String | Write-Host
+          } else {
+            Write-Host "（没有 dist 目录）"
+          }
+          Write-Host "=== build/logs 末尾 ==="
+          Get-ChildItem build/logs/*.log -ErrorAction SilentlyContinue | ForEach-Object {
+            Write-Host "--- $($_.FullName) ---"
+            Get-Content $_.FullName -Tail 40
+          }
 
-      - name: 校验产物齐全（缺文件立刻报错）
-        shell: bash
+      - name: 核对产物（缺文件立刻报错）
         run: |
-          missing=0
-          while IFS= read -r pattern; do
-            pattern="$(printf '%s' "$pattern" | tr -d '\r' | xargs)"
-            [ -n "$pattern" ] || continue
-            matched=0
-            for file in $pattern; do
-              [ -e "$file" ] || continue
-              matched=1
-              printf '  产物：%s  %s\n' "$(du -h "$file" | cut -f1)" "$file"
-            done
-            if [ "$matched" -eq 0 ]; then
-              echo "缺少产物：$pattern" >&2
-              missing=1
-            fi
-          done <<< "${{ matrix.output }}"
-          exit $missing
+          python tools/ci_check.py artifacts `
+            "dist/GenoPhe3D-*-win64-setup.exe" `
+            "dist/GenoPhe3D-*-win64-portable.zip"
 
-      - name: 运行产物自检（版本 / 打包内环境 / 内置数据 / 界面）
-        shell: bash
+      - name: 产物自检（版本 / 打包内环境 / 内置数据 / 界面）
         run: |
-          python packaging/verify_bundle.py "${{ matrix.executable }}" \
-            --work build/verify ${{ env.GENOPHE3D_VERIFY_ARGS }}
+          $extra = @()
+          if ('${{ inputs.verify_full }}' -eq 'true') { $extra += '--full' }
+          python packaging/verify_bundle.py "dist/GenoPhe3D/GenoPhe3D.exe" `
+            --work build/verify @extra
 
       - name: 上传构建产物
         uses: actions/upload-artifact@v7
         with:
-          name: ${{ matrix.artifact }}
-          path: ${{ matrix.output }}
+          name: GenoPhe3D-Windows
+          path: |
+            dist/GenoPhe3D-*-win64-setup.exe
+            dist/GenoPhe3D-*-win64-portable.zip
           if-no-files-found: error
-          # 安装包/镜像/归档本身已是压缩格式，再压一遍只会白白耗费时间
           compression-level: 0
           overwrite: true
 
@@ -217,15 +245,140 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: ${{ matrix.artifact }}-logs
-          path: build/logs
+          name: GenoPhe3D-Windows-logs
+          path: |
+            build/logs
+            build/verify
           if-no-files-found: ignore
           retention-days: 7
           overwrite: true
 
-      - name: 上传到 Release（仅打 tag 时）
-        if: startsWith(github.ref, 'refs/tags/')
+  # -------------------------------------------------------------------------
+  # Linux：dist/GenoPhe3D/GenoPhe3D → dist/GenoPhe3D-<版本>-linux-<架构>.tar.gz
+  # -------------------------------------------------------------------------
+  linux:
+    name: Linux x86_64
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.platforms == 'all' || inputs.platforms == 'linux' }}
+    # 22.04 的 glibc 更老，产出的 tar.gz 能在更多发行版上直接运行；
+    # 换成 ubuntu-24.04 会抬高最低 glibc 要求，非必要不要动。
+    runs-on: ubuntu-22.04
+    timeout-minutes: 240
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v7
+        with:
+          lfs: false
+
+      - name: 安装 Python ${{ env.PYTHON_VERSION }}
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements-build.txt
+
+      - name: 配置自检（工作流 YAML / 三份 spec 可解析）
+        run: python tools/ci_check.py configs
+
+      - name: 仓库体检（构建必需文件是否都已入库）
+        run: python tools/check_repo_hygiene.py --ci
+
+      - name: 释放磁盘空间
+        run: |
+          # 删掉运行器里用不到的大块预装工具，为 TensorFlow / PyTorch 留出空间。
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+                      /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          sudo apt-get clean
+          echo "释放后磁盘余量："
+          df -h /
+
+      - name: 安装系统依赖（Qt 运行库，离屏渲染需要）
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libegl1 libgl1 libglib2.0-0 libxkbcommon-x11-0 libxcb-icccm4 libxcb-image0 \
+            libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 \
+            libxcb-cursor0 libdbus-1-3 libfontconfig1 libfreetype6 patchelf
+
+      - name: 安装依赖（CPU 版 torch + 固定版本依赖）
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "torch==2.6.0+cpu" "torchvision==0.21.0+cpu" \
+            --extra-index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r requirements-build.txt
+
+      - name: 环境自检（依赖齐全 / torch 是 CPU 版）
+        run: python tools/ci_check.py env
+
+      - name: 构建（绿色版目录 + tar.gz）
+        run: bash packaging/build_linux.sh
+
+      - name: 构建诊断（dist 清单与日志末尾，总是打印）
+        if: always()
+        run: |
+          echo "=== dist/ ==="
+          ls -la dist 2>/dev/null || echo "（没有 dist 目录）"
+          echo "=== build/logs 末尾 ==="
+          for file in build/logs/*.log; do
+            [ -f "$file" ] || continue
+            echo "--- $file ---"
+            tail -40 "$file"
+          done
+
+      - name: 核对产物（缺文件立刻报错）
+        run: python tools/ci_check.py artifacts "dist/GenoPhe3D-*-linux-*.tar.gz"
+
+      - name: 产物自检（版本 / 打包内环境 / 内置数据 / 界面）
+        run: |
+          extra=()
+          if [ "${{ inputs.verify_full }}" = "true" ]; then extra+=(--full); fi
+          python packaging/verify_bundle.py dist/GenoPhe3D/GenoPhe3D \
+            --work build/verify "${extra[@]}"
+
+      - name: 上传构建产物
+        uses: actions/upload-artifact@v7
+        with:
+          name: GenoPhe3D-Linux
+          path: dist/GenoPhe3D-*-linux-*.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+          overwrite: true
+
+      - name: 上传构建日志（失败时便于定位）
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: GenoPhe3D-Linux-logs
+          path: |
+            build/logs
+            build/verify
+          if-no-files-found: ignore
+          retention-days: 7
+          overwrite: true
+
+  # -------------------------------------------------------------------------
+  # 打 tag 时把三个平台的产物统一挂到 Release
+  # 三个平台必须都成功（needs 全通过）才会发布，避免 Release 上出现半套安装包
+  # -------------------------------------------------------------------------
+  release:
+    name: 发布到 GitHub Release
+    needs: [macos, windows, linux]
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: 下载三个平台的产物
+        uses: actions/download-artifact@v8
+        with:
+          pattern: GenoPhe3D-*
+          path: artifacts
+          merge-multiple: true
+
+      - name: 列出待发布产物
+        run: ls -lh artifacts
+
+      - name: 挂到 Release
         uses: softprops/action-gh-release@v3
         with:
-          files: ${{ matrix.release-files }}
+          files: artifacts/*
           fail_on_unmatched_files: true

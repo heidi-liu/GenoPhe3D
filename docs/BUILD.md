@@ -71,20 +71,35 @@ python -c "import PySide6, PyInstaller, torch, tensorflow, ultralytics, shap; pr
 > **依赖版本请固定**（`environment.yml` / `requirements-build.txt` 里的版本号，
 > 两个文件必须同步改）。
 > PyInstaller 打包深度学习框架时，换版本是最容易出问题的一类改动；
-> `packaging/GenoPhe3D.spec` 里的体积裁剪项（见第 6 节）已经验证可用，
+> `packaging/spec/` 里的体积裁剪项（见第 6 节）已经验证可用，
 > 除非有充分理由不要再动它。
 
 ## 2.1 一次生成 macOS / Windows / Linux（推荐用 CI）
 
 PyInstaller **不能跨平台打包**：Windows 包必须在 Windows 上打，Linux 包必须在
 Linux 上打（macOS 上也无法交叉编译）。仓库里已经准备好 GitHub Actions 工作流
-`.github/workflows/build-desktop.yml`：
+`.github/workflows/build-desktop.yml`：**一个工作流 + 三个平台各一份 spec**。
 
-* 手动触发：仓库 Actions → **Build desktop packages** → Run workflow；
-* 打 tag 触发：`git tag v1.0.0 && git push origin v1.0.0`，构建完成后三个平台的
-  安装包会自动挂到 GitHub Release 上；
+```
+packaging/spec/
+├── _common.py       三平台完全一致的部分（收哪些包、丢哪些文件、hidden imports）
+├── macos.spec       → dist/GenoPhe3D.app（build_macos.sh 再打成 .dmg）
+├── windows.spec     → dist/GenoPhe3D/GenoPhe3D.exe（build_windows.py 再做安装包）
+└── linux.spec       → dist/GenoPhe3D/GenoPhe3D（build_linux.sh 再打成 tar.gz）
+```
+
+平台特有的部分（`.app`/`BUNDLE`、`.icns`/`.ico`、entitlements、strip）只写在
+各自的 spec 里：改 macOS 的配置不会顺带影响 Windows / Linux。
+
+* 手动触发：仓库 Actions → **Build desktop packages** → Run workflow。
+  可以只选一个平台构建（`platforms` 输入，调某个平台时不用等另外两个），
+  也可以勾选 `verify_full` 让产物自检额外真跑一遍 Step 2 / Step 3；
+* 打 tag 触发：`git tag v1.0.0 && git push origin v1.0.0`。三个平台**都**构建成功后，
+  由独立的 release job 一次性挂到 GitHub Release（不会出现「半套安装包」）；
 * 运行环境：macOS（`macos-15`，Apple Silicon）、Windows（`windows-2025`，x64）、
   Linux（`ubuntu-22.04`，glibc 更老，产物兼容性更好）；
+* 三个平台各一个 job，各用该平台的原生 shell（macOS / Linux 用 bash，Windows 用
+  pwsh），没有 `if: runner.os == ...` 这类跨平台分支，也没有在 Windows 上跑 bash；
 * 产物：
 
   | 平台 | 文件 |
@@ -95,21 +110,24 @@ Linux 上打（macOS 上也无法交叉编译）。仓库里已经准备好 GitH
 
 工作流用 `pip install -r requirements-build.txt` 安装固定版本的依赖，
 然后调用与本地完全相同的三个构建脚本，保证「本地怎么打、CI 就怎么打」。
-每个平台的步骤顺序一致，任何一步不满足就立刻失败并打印原因：
+每个 job 的步骤顺序一致，任何一步不满足就在那一步失败并打印原因：
 
-1. 安装固定版本依赖（Windows/Linux 用 CPU 版 torch，避免拖进 2.5 GB 的 CUDA 运行库）；
-2. 调用构建脚本（macOS/Linux 是 `.sh`，Windows 是 `packaging/build_windows.py`）；
-3. 打印 `dist/` 清单与 `build/logs/` 日志末尾；
-4. 按矩阵里声明的文件名逐个核对产物 —— 缺文件直接报错，不再拖到 upload-artifact
-   才出现「No files were found」；
-5. 运行 `packaging/verify_bundle.py` 自检产物（版本、打包内依赖、内置数据安装、
-   界面离屏渲染）；
-6. 上传 artifact（`if-no-files-found: error`），打 tag 时再挂到 Release。
+1. `python tools/ci_check.py configs` —— 工作流 YAML 与三份 spec 可解析，且每个 spec
+   都被对应的构建脚本引用（见第 8 节的「spec 被覆盖」事故）；
+2. `python tools/check_repo_hygiene.py --ci` —— 构建必需文件都已入库，避免
+   「构建到一半才发现缺 `data/`」；
+3. 安装固定版本依赖（Windows / Linux 用 CPU 版 torch，避免拖进 2.5 GB 的 CUDA 运行库）；
+4. `python tools/ci_check.py env` —— 分组导入依赖（缺哪个点名），并确认 torch 不是 CUDA 版；
+5. 调用构建脚本（macOS / Linux 是 `.sh`，Windows 是 `packaging/build_windows.py`）；
+6. `python tools/ci_check.py artifacts "<模式>"` —— 按文件名逐个核对产物，缺文件当场报错，
+   不再拖到 upload-artifact 才出现「No files were found」；
+7. `packaging/verify_bundle.py` —— 自检产物（版本、打包内依赖、内置数据安装、界面离屏渲染）；
+8. 上传 artifact（`if-no-files-found: error`）；失败时额外上传 `build/logs/` 与
+   `build/verify/`，方便直接定位。
 
-工作流里用到的 Action 都是 Node 24 版本（`actions/checkout@v5`、
-`actions/setup-python@v6`、`actions/upload-artifact@v7`、
-`softprops/action-gh-release@v3`），日志里不会再出现 Node 20 的弃用提示；
-构建失败时还会额外上传 `build/logs/` 里的日志，方便直接定位。
+工作流里用到的 Action 都是 Node 24 版本（`actions/checkout@v7`、
+`actions/setup-python@v7`、`actions/upload-artifact@v7`、`actions/download-artifact@v8`、
+`softprops/action-gh-release@v3`），日志里不会再出现 Node 20 的弃用提示。
 
 ## 3. macOS
 
@@ -126,7 +144,8 @@ packaging/build_macos.sh
 3. `compileall` 预检：源码语法错误在这里就暴露，不会拖到进包之后；
 4. 运行 `tools/gather_payload.py`，把模型权重、色卡、参考数据与示例照片汇集到
    `build/stage/payload`；
-5. 运行 PyInstaller 生成 `dist/GenoPhe3D.app`，完整日志写在 `build/logs/pyinstaller-*.log`；
+5. 运行 PyInstaller（配置是 `packaging/spec/macos.spec`）生成 `dist/GenoPhe3D.app`，
+   完整日志写在 `build/logs/pyinstaller-*.log`；
 6. 精简动态库符号、清理扩展属性并做临时签名（`codesign --sign -`）；
 7. 跑一次 `GenoPhe3D --version`，先确认打出来的程序能启动；
 8. 打包成 `dist/GenoPhe3D-<版本>-macOS.dmg`（内含「应用程序」软链接与安装说明），
@@ -200,7 +219,8 @@ dist\GenoPhe3D-1.0.0-win64-portable.zip         便携压缩包（顶层是 Geno
 1. 检查构建依赖（PySide6 + PyInstaller）并读取版本号；
 2. 生成 `build\assets\GenoPhe3D.ico`；
 3. `tools/gather_payload.py` 汇集母本，并核对体积与示例照片数量是否合理；
-4. PyInstaller 打包到 `dist\GenoPhe3D\`，完整日志写在 `build\logs\build-windows-*.log`；
+4. PyInstaller（配置是 `packaging/spec/windows.spec`）打包到 `dist\GenoPhe3D\`，
+   完整日志写在 `build\logs\build-windows-*.log`；
 5. 跑一次 `GenoPhe3D.exe --version`：先确认程序能起来，再去压几十分钟的安装包；
 6. 找 [Inno Setup 6](https://jrsoftware.org/isdl.php) 的 `ISCC.exe` 编译安装包。
    查找顺序：`GENOPHE3D_ISCC` → `PATH` → `%ProgramFiles(x86)%\Inno Setup 6` →
@@ -233,8 +253,9 @@ packaging/build_linux.sh
 # 产物：dist/GenoPhe3D/GenoPhe3D 与 dist/GenoPhe3D-<版本>-linux-<架构>.tar.gz
 ```
 
-脚本会先做 `compileall` 预检、核对安装包母本，打包后再跑一次 `--version`
-确认程序能启动；日志写在 `build/logs/`。随后额外生成 `GenoPhe3D.desktop`、
+脚本会先做 `compileall` 预检、核对安装包母本，再用 `packaging/spec/linux.spec`
+打包，之后跑一次 `--version` 确认程序能启动；日志写在 `build/logs/`。
+随后额外生成 `GenoPhe3D.desktop`、
 图标与 `install.sh`；解压后执行
 `./GenoPhe3D/install.sh` 即安装到 `~/.local/GenoPhe3D`（无需 root），
 应用菜单里会出现 GenoPhe3D，内置数据目录为
@@ -248,7 +269,7 @@ appimagetool dist/GenoPhe3D dist/GenoPhe3D-1.0.0-x86_64.AppImage
 
 ## 6. 打包内容与体积
 
-`packaging/GenoPhe3D.spec` 会把下面这些内容打进程序包：
+`packaging/spec/` 下的三份 spec（共用 `_common.py`）会把下面这些内容打进程序包：
 
 * `genophe3d/` 全部代码与 `genophe3d/resources`（图标 + 安装包母本 `payload`）；
   其中 `resources/icons/lucide` 是内嵌的 Lucide 图标子集（约 300 KB）；
@@ -257,8 +278,8 @@ appimagetool dist/GenoPhe3D dist/GenoPhe3D-1.0.0-x86_64.AppImage
 * 深度学习与科学计算依赖（PyTorch、TensorFlow、Ultralytics、SHAP、scikit-learn、
   OpenCV、Matplotlib、h5py 等）。
 
-安装包体积以 GB 计属正常现象（TensorFlow + PyTorch 本身就超过 1 GB）。spec 里做了
-这些裁剪（见 `_drop_reason`），macOS 上由 1.7 GB 降到约 1.0 GB：
+安装包体积以 GB 计属正常现象（TensorFlow + PyTorch 本身就超过 1 GB）。
+`_common.py` 里做了这些裁剪（见 `drop_reason()`），macOS 上由 1.7 GB 降到约 1.0 GB：
 
 * 不再用 `collect_all()`——它会把 `.py` 源码再复制一份当数据文件（多出上百 MB），
   改成 `collect_data_files()` + `collect_dynamic_libs()` + `collect_submodules()`；
@@ -328,6 +349,22 @@ dist/GenoPhe3D.app/Contents/MacOS/GenoPhe3D --self-test /tmp/genophe3d-ui
 
 ## 8. 常见问题
 
+**CI 在「构建」那一步立刻失败，日志里写着 `Spec file ... is not a valid Python script`**
+说明 `packaging/spec/*.spec` 已经不是 spec 了。2026-09-20 三个平台同时失败的
+就是这个原因：`packaging/GenoPhe3D.spec` 被**整个工作流 YAML 覆盖**（内容与
+`.github/workflows/build-desktop.yml` 一字不差）—— 构建脚本和工作流本身都没问题，
+只有 PyInstaller 拿到一份 YAML，于是每个平台都在打包那一步立刻退出。
+
+现在由 `tools/ci_check.py configs` 在构建之前挡住这类事故：三份 spec 逐个
+`compile()`，要求内容里有 `Analysis(`、不像工作流 YAML，并且确实被对应的构建脚本
+引用；本机构建脚本与 CI 都会先跑它。手工排查：
+
+```bash
+python tools/ci_check.py configs                            # 配置自检
+head -5 packaging/spec/macos.spec                           # 第一行应是 # -*- mode: python -*- 
+grep -rn "packaging/spec/" packaging/*.sh packaging/*.py    # 各构建脚本引用的是哪份 spec
+```
+
 **CI 报 `No files were found with the provided path: dist/GenoPhe3D-*-win64-setup.exe`**
 这不是 upload-artifact 的问题，而是「构建脚本没有真正产出文件」。早期 Windows
 构建走 `cmd.exe /c packaging\build_windows.bat`，批处理一旦被换行符（CRLF/LF）、
@@ -336,7 +373,7 @@ dist/GenoPhe3D.app/Contents/MacOS/GenoPhe3D --self-test /tmp/genophe3d-ui
 
 * 构建逻辑在 `packaging/build_windows.py` 里逐步检查退出码与产物（找不到 `ISCC.exe`、
   PyInstaller 没产出 exe、母本不完整……都会当场报错）；
-* 工作流在上传前会按矩阵声明的文件名逐个核对 `dist/`，缺哪个就报哪个；
+* 工作流在上传前用 `tools/ci_check.py artifacts "<模式>"` 逐个核对 `dist/`，缺哪个就报哪个；
 * 失败时还会把 `build/logs/` 里的完整日志上传成 `<artifact>-logs`。
 
 `.gitattributes` 里也固定了 `*.bat / *.cmd / *.iss` 一律按 CRLF 检出，
@@ -350,15 +387,17 @@ setuptools 78–80 的 `pkg_resources` 会以顶层名字导入 vendored 的 `ja
 
 * `requirements-build.txt` / `environment.yml` 把 setuptools 固定为 **84.0.0**
   —— 从 81 起 setuptools 不再提供 `pkg_resources`，PyInstaller 也就不会挂那个运行时钩子；
-* `GenoPhe3D.spec` 里再显式 `excludes.append("pkg_resources")` 兜底。
+* `packaging/spec/_common.py` 的 `EXCLUDES` 里再显式排除 `pkg_resources` 兜底；
+  CI 的 `tools/ci_check.py env` 会顺带确认构建环境里已经没有它。
 
 注意：`backports` / `jaraco` 只有在 import 过 setuptools 之后才可解析，
 所以「按需补 hidden imports」并不可靠（试过，CI 上仍然会崩），不要走那条路。
 
 **日志里的 `Node 20 is being deprecated` / `punycode` DeprecationWarning**
 前者只是提示：部分 Action 仍声明 Node 20，Runner 已改为用 Node 24 运行它。
-本工作流里的 Action 都已升到 Node 24 版本（`checkout@v5`、`setup-python@v6`、
-`upload-artifact@v7`、`action-gh-release@v3`），不会再出现这条提示。
+本工作流里的 Action 都已升到 Node 24 版本（`checkout@v7`、`setup-python@v7`、
+`upload-artifact@v7`、`download-artifact@v8`、`action-gh-release@v3`），
+不会再出现这条提示。
 后者的 `DeprecationWarning` 来自 Node 运行时内部（Action 自身），属于提示信息，
 不影响构建结果。
 

@@ -52,15 +52,23 @@ echo "==> 编译预检（语法错误会在这里直接暴露，而不是进包�
 "$PYTHON" -m compileall -q genophe3d tools start_genophe3d.py packaging/launcher.py \
   || { echo "源码存在语法错误，已中止构建" >&2; exit 1; }
 
+echo "==> 配置自检（工作流与三份 spec 是否可解析）"
+"$PYTHON" tools/ci_check.py configs
+
 echo "==> 汇集安装包母本（内置数据 + 示例照片）"
 "$PYTHON" tools/gather_payload.py build/stage/payload
+
+# 上一轮构建如果被中断，dist 里的 .app 会留下半成品；--noconfirm 只负责覆盖
+# COLLECT 的输出目录，不保证清掉 .app 里的陈旧文件，先清掉更稳妥。
+echo "==> 清理上一轮产物（dist/${APP_NAME}.app）"
+rm -rf "dist/$APP_NAME.app"
 
 echo "==> PyInstaller 打包（首次构建可能需要数分钟）"
 mkdir -p build/logs
 LOG="build/logs/pyinstaller-$(date +%Y%m%d-%H%M%S).log"
 "$PYTHON" -m PyInstaller --noconfirm --clean \
   --workpath build/pyinstaller --distpath dist \
-  packaging/GenoPhe3D.spec > "$LOG" 2>&1 || { tail -30 "$LOG"; exit 1; }
+  packaging/spec/macos.spec > "$LOG" 2>&1 || { tail -30 "$LOG"; exit 1; }
 echo "    日志：$LOG"
 
 APP="dist/$APP_NAME.app"

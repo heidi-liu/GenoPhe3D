@@ -3,7 +3,8 @@
 
 用法::
 
-    python tools/check_repo_hygiene.py [--verbose]
+    python tools/check_repo_hygiene.py [--verbose]     # 完整审计（本地用）
+    python tools/check_repo_hygiene.py --ci            # 只查「构建必需文件是否入库」
 
 三项检查：
 
@@ -15,7 +16,11 @@
 3. **非核心目录没被强制入库**：``build/``、``dist/``、四个原始分析目录、``RefUI/``、
    ``__pycache__``、``.DS_Store`` 等。
 
-返回码非 0 表示需要处理。CI 会在装依赖之前先跑一遍，避免「构建到一半才发现缺文件」。
+``--ci`` 只跑第 1 项：CI 需要的是「构建不会再因为缺文件而失败」，而第 2/3 项属于
+仓库数据策略（要不要把原始分析目录、结果归档留在库里），需要人来决定，
+不该拦住打包。完整审计请在本机不带 ``--ci`` 运行。
+
+返回码非 0 表示需要处理。
 """
 
 from __future__ import annotations
@@ -48,7 +53,10 @@ REQUIRED_FILES: tuple[str, ...] = (
     ".github/workflows/build-desktop.yml",
     "docs/BUILD.md",
     "docs/安装说明.txt",
-    "packaging/GenoPhe3D.spec",
+    "packaging/spec/_common.py",
+    "packaging/spec/macos.spec",
+    "packaging/spec/windows.spec",
+    "packaging/spec/linux.spec",
     "packaging/launcher.py",
     "packaging/make_icons.py",
     "packaging/gen_logo.py",
@@ -61,6 +69,7 @@ REQUIRED_FILES: tuple[str, ...] = (
     "packaging/verify_bundle.py",
     "packaging/verify_macos.sh",
     "tools/gather_payload.py",
+    "tools/ci_check.py",
     "tools/check_repo_hygiene.py",
 )
 
@@ -237,15 +246,27 @@ def check_ignore_rules(report: Report) -> None:
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="检查仓库该入库的入库、不该入库的没入库")
     parser.add_argument("--verbose", action="store_true", help="列出最大的已跟踪文件")
+    parser.add_argument(
+        "--ci",
+        action="store_true",
+        help="只检查构建必需文件与目录是否入库（跳过仓库数据策略审计）",
+    )
     args = parser.parse_args(list(argv) if argv is not None else None)
 
     tracked = tracked_files()
     report = Report()
     print(f"==> 仓库体检：{REPO}")
     check_required(report, tracked)
-    check_forbidden(report, tracked)
-    check_sizes(report, tracked, args.verbose)
-    check_ignore_rules(report)
+    if args.ci:
+        print(
+            "[INFO] --ci：只检查构建必需文件；"
+            "仓库数据策略审计（非核心目录 / 大文件 / .gitignore 覆盖）已跳过，"
+            "本地去掉 --ci 即可看到完整结果。"
+        )
+    else:
+        check_forbidden(report, tracked)
+        check_sizes(report, tracked, args.verbose)
+        check_ignore_rules(report)
 
     print()
     if report.failed:

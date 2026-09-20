@@ -200,6 +200,16 @@ def build_icons(python: str) -> Path:
     return icon
 
 
+def check_config(python: str) -> None:
+    """构建前确认工作流与三份 spec 可解析。
+
+    历史事故：``packaging/GenoPhe3D.spec`` 曾被整个工作流 YAML 覆盖，
+    PyInstaller 拿到 YAML 立刻失败；这一步把这类问题挡在构建之前。
+    """
+    note("配置自检（工作流与三份 spec 是否可解析）")
+    run([python, "tools/ci_check.py", "configs"])
+
+
 def gather_payload(python: str) -> None:
     """把内置数据与示例照片汇集到 build/stage/payload，并核对完整性。"""
     note("汇集安装包母本（内置数据 + 示例照片）")
@@ -231,7 +241,7 @@ def build_bundle(python: str, log: Path) -> Path:
             "build/pyinstaller",
             "--distpath",
             "dist",
-            "packaging/GenoPhe3D.spec",
+            "packaging/spec/windows.spec",
         ],
         log=log,
         env={"PYINSTALLER_CONFIG_DIR": str(BUILD_DIR / "pyinstaller-cache")},
@@ -436,6 +446,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     note(f"{APP_NAME} {version} · 构建日志：{log.relative_to(REPO)}")
 
     check_build_deps(python)
+    check_config(python)
     icon = build_icons(python)
     gather_payload(python)
     executable = build_bundle(python, log)
