@@ -1,13 +1,11 @@
-# 换行符与二进制策略：
+\# filter=lfs diff=lfs merge=lfs -text
 #   * 跨平台检出时的换行符可预期（.bat/.cmd/.iss 必须 CRLF，其余文本统一 LF）；
 #   * 大二进制不做换行符转换、不参与文本 diff，避免被当成文本改写或生成巨大 diff。
-
 # Windows 相关脚本必须是 CRLF：cmd.exe 解析带 for /f、setlocal、多行块的批处理时
 # 对 LF 很敏感（历史症状：脚本“成功”返回，但 dist 里什么都没有）。
 *.bat  text eol=crlf
 *.cmd  text eol=crlf
 *.iss  text eol=crlf
-
 # 代码 / 脚本 / 配置 / 文档统一 LF
 *.py      text eol=lf
 *.spec    text eol=lf
@@ -22,7 +20,6 @@
 *.csv     text eol=lf
 *.tsv     text eol=lf
 *.desktop text eol=lf
-
 # 二进制：不做换行符转换、不参与 diff（放在最后，优先级最高）
 data/** -text -diff
 *.pt    binary
@@ -30,3 +27,7 @@ data/** -text -diff
 *.png   binary
 *.ico   binary
 *.icns  binary
+files filter=lfs diff=lfs merge=lfs -text
+*.zip filter=lfs diff=lfs merge=lfs -text
+or filter=lfs diff=lfs merge=lfs -text
+specific filter=lfs diff=lfs merge=lfs -text
