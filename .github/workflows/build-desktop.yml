@@ -85,6 +85,10 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-build.txt
 
+      - name: 仓库体检（核心文件已入库 / 大文件未入库）
+        shell: bash
+        run: python tools/check_repo_hygiene.py --verbose
+
       - name: 释放磁盘空间（Linux）
         if: runner.os == 'Linux'
         shell: bash

@@ -1,16 +1,32 @@
-# 换行符策略：保证跨平台检出时 Windows 相关文件始终是 CRLF。
-# 否则在 macOS/Linux 上编辑后，.bat 会变成 LF，cmd.exe 解析带 for /f、
-# setlocal、多行块的批处理时会错乱（表现为“构建成功但没有产物”）。
+# 换行符与二进制策略：
+#   * 跨平台检出时的换行符可预期（.bat/.cmd/.iss 必须 CRLF，其余文本统一 LF）；
+#   * 大二进制不做换行符转换、不参与文本 diff，避免被当成文本改写或生成巨大 diff。
 
-*.bat text eol=crlf
-*.cmd text eol=crlf
-*.iss text eol=crlf
+# Windows 相关脚本必须是 CRLF：cmd.exe 解析带 for /f、setlocal、多行块的批处理时
+# 对 LF 很敏感（历史症状：脚本“成功”返回，但 dist 里什么都没有）。
+*.bat  text eol=crlf
+*.cmd  text eol=crlf
+*.iss  text eol=crlf
 
-# 代码/脚本统一 LF
-*.py text eol=lf
-*.sh  text eol=lf
-*.yml text eol=lf
-*.yaml text eol=lf
+# 代码 / 脚本 / 配置 / 文档统一 LF
+*.py      text eol=lf
+*.spec    text eol=lf
+*.sh      text eol=lf
+*.command text eol=lf
+*.yml     text eol=lf
+*.yaml    text eol=lf
+*.json    text eol=lf
+*.plist   text eol=lf
+*.md      text eol=lf
+*.txt     text eol=lf
+*.csv     text eol=lf
+*.tsv     text eol=lf
+*.desktop text eol=lf
 
-# 内置数据（模型、基因型、色卡、示例照片）不做换行符转换
-data/** -text
+# 二进制：不做换行符转换、不参与 diff（放在最后，优先级最高）
+data/** -text -diff
+*.pt    binary
+*.h5    binary
+*.png   binary
+*.ico   binary
+*.icns  binary
