@@ -38,7 +38,7 @@ PY
 # zlib.error 之类的归档错误（详见 docs/BUILD.md）。这里只提醒，不中断构建。
 if command -v pgrep >/dev/null 2>&1 \
    && pgrep -f "Contents/MacOS/$APP_NAME" >/dev/null 2>&1; then
-  echo "    [警告] 检测到正在运行的 $APP_NAME：本次构建会重写 dist/$APP_NAME.app，" >&2
+  echo "    [警告] 检测到正在运行的 ${APP_NAME}：本次构建会重写 dist/${APP_NAME}.app，" >&2
   echo "            正在运行的实例之后可能报归档错误，建议先退出它再继续。" >&2
 fi
 
@@ -57,7 +57,7 @@ echo "==> 汇集安装包母本（内置数据 + 示例照片）"
 
 # 上一轮构建如果被 Ctrl-C / CI 取消，dist 里会留下半成品，PyInstaller 再往里写
 # 会报 FileNotFoundError（2026-09-20 本地就撞到过）。先清掉，保证可重复构建。
-echo "==> 清理上一轮产物（dist/$APP_NAME、dist/$APP_NAME.app）"
+echo "==> 清理上一轮产物（dist/${APP_NAME}、dist/${APP_NAME}.app）"
 rm -rf "dist/$APP_NAME" "dist/$APP_NAME.app"
 
 echo "==> PyInstaller 打包（首次构建可能需要数分钟）"
@@ -88,7 +88,7 @@ fi
 
 echo "==> 运行打包后的程序自检：--version"
 BIN="$APP/Contents/MacOS/$APP_NAME"
-"$BIN" --version || { echo "构建失败：打好的程序无法启动（$BIN）" >&2; exit 1; }
+"$BIN" --version || { echo "构建失败：打好的程序无法启动（${BIN}）" >&2; exit 1; }
 
 if [[ "${GENOPHE3D_SKIP_DMG:-0}" == "1" ]]; then
   echo

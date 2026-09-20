@@ -35,7 +35,7 @@ echo "==> 汇集安装包母本（内置数据 + 示例照片）"
 
 # 上一轮构建如果被中断，dist 里会留下半成品，PyInstaller 再往里写会直接报错；
 # 先清掉，保证可重复构建。
-echo "==> 清理上一轮产物（dist/$APP_NAME）"
+echo "==> 清理上一轮产物（dist/${APP_NAME}）"
 rm -rf "dist/$APP_NAME"
 
 echo "==> PyInstaller 打包（首次构建可能需要数分钟）"
@@ -53,7 +53,7 @@ echo "==> 精简动态库符号（只去掉本地符号，导出符号保持不�
 find "dist/$APP_NAME" -type f -name "*.so*" -size +8M -print0 | xargs -0 -n1 strip -x 2>/dev/null || true
 
 echo "==> 运行打包后的程序自检：--version"
-"$BIN" --version || { echo "构建失败：打好的程序无法启动（$BIN）" >&2; exit 1; }
+"$BIN" --version || { echo "构建失败：打好的程序无法启动（${BIN}）" >&2; exit 1; }
 
 # 桌面入口与图标：解压后运行 install.sh 即可出现在应用菜单里
 cat > "dist/$APP_NAME/GenoPhe3D.desktop" <<'DESKTOP'
@@ -85,8 +85,8 @@ sed "s|^Exec=.*|Exec=$TARGET/GenoPhe3D|; s|^Icon=.*|Icon=$HOME/.local/share/icon
 if [[ -f "$TARGET/GenoPhe3D.png" ]]; then
   cp -f "$TARGET/GenoPhe3D.png" "$HOME/.local/share/icons/GenoPhe3D.png"
 fi
-echo "已安装到 $TARGET；程序菜单里会出现 GenoPhe3D（数据目录：$TARGET/GenoPhe3D-Data）。"
-echo "卸载：删除 $TARGET 与 ~/.local/share/applications/GenoPhe3D.desktop 即可。"
+echo "已安装到 ${TARGET}；程序菜单里会出现 GenoPhe3D（数据目录：${TARGET}/GenoPhe3D-Data）。"
+echo "卸载：删除 ${TARGET} 与 ~/.local/share/applications/GenoPhe3D.desktop 即可。"
 INSTALL
 chmod +x "dist/$APP_NAME/install.sh"
 
