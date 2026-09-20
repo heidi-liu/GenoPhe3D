@@ -96,6 +96,11 @@ if ! hdiutil create -volname "$APP_NAME" -srcfolder "$STAGE" -ov -format UDZO "$
   echo "            可手动打包：hdiutil create -volname $APP_NAME -srcfolder \"$STAGE\" -ov -format UDZO \"$DMG\"" >&2
   trap - EXIT
   echo "            本次挂载目录保留在：$STAGE" >&2
+  # GitHub Actions 上安装包就是 DMG，必须产出；本地构建允许只留 .app
+  if [[ "${CI:-}" == "true" ]]; then
+    echo "    CI 环境要求生成 DMG，构建失败。" >&2
+    exit 1
+  fi
   exit 0
 fi
 
