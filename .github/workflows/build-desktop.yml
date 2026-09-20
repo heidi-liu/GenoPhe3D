@@ -1,0 +1,110 @@
+name: Build desktop packages
+
+# 触发方式：
+#   * 手动运行（Actions → Build desktop packages → Run workflow）
+#   * 打 tag（v1.0.0 之类）时自动构建并把安装包挂到 Release
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macOS (arm64)
+            os: macos-14
+            python: "3.10"
+            artifact: GenoPhe3D-macOS
+            command: packaging/build_macos.sh
+            output: |
+              dist/GenoPhe3D-*-macOS.dmg
+              dist/GenoPhe3D.app
+          - name: Windows x64
+            os: windows-latest
+            python: "3.10"
+            artifact: GenoPhe3D-Windows
+            command: packaging\\build_windows.bat
+            output: |
+              dist/GenoPhe3D-*-win64-setup.exe
+              dist/GenoPhe3D
+          - name: Linux x86_64
+            os: ubuntu-22.04
+            python: "3.10"
+            artifact: GenoPhe3D-Linux
+            command: bash packaging/build_linux.sh
+            output: |
+              dist/GenoPhe3D-*-linux-*.tar.gz
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+
+      - name: 安装依赖
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-build.txt
+
+      - name: 安装 Linux 系统依赖（Qt 运行库，PySide6 离屏渲染需要）
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libegl1 libgl1 libglib2.0-0 libxkbcommon-x11-0 libxcb-icccm4 libxcb-image0 \
+            libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 \
+            libxcb-cursor0 libdbus-1-3 libfontconfig1 libfreetype6
+
+      - name: 安装 Inno Setup（生成 Windows 安装包）
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: choco install innosetup -y --no-progress
+
+      - name: 环境自检（确认依赖齐全）
+        shell: bash
+        run: |
+          python - <<'PY'
+          import importlib
+          for name in ("PySide6", "torch", "tensorflow", "keras", "ultralytics", "shap",
+                       "sklearn", "cv2", "numpy", "pandas", "matplotlib", "h5py"):
+              importlib.import_module(name)
+              print("ok", name)
+          PY
+
+      - name: 构建安装包
+        shell: bash
+        run: |
+          # 把构建脚本的解释器指到 CI 环境里的 Python
+          export GENOPHE3D_PYTHON="$(python -c 'import sys; print(sys.executable)')"
+          echo "使用解释器：$GENOPHE3D_PYTHON"
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            cmd.exe /c "${{ matrix.command }}"
+          else
+            bash "${{ matrix.command }}"
+          fi
+
+      - name: 打包产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.output }}
+          if-no-files-found: error
+
+      - name: 上传到 Release（仅打 tag 时）
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ matrix.output }}

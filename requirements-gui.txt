@@ -1,0 +1,4 @@
+# 桌面界面依赖（分析依赖见 environment.yml）
+# 只需 Essentials：包含 QtCore/QtGui/QtWidgets/QtSvg/QtNetwork，
+# 不含体积庞大的 WebEngine / 3D / Charts 模块。
+PySide6-Essentials==6.9.3

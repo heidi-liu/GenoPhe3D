@@ -1,0 +1,31 @@
+# ---- macOS ----
+.DS_Store
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+.venv/
+venv/
+
+# ---- 构建与打包产物（体积巨大，本地/CI 均重新生成，不入库）----
+/build/
+/dist/
+
+# ---- 日志 ----
+*.log
+
+# ---- 源码运行生成的本地数据目录 ----
+.genophe3d/
+
+# ---- 原始分析工作目录 ----
+# 内含 431MB 原始 GWAS（两份）、几十个中间 .npy、多余模型与输出图，共约 1.4GB。
+# 打包需要的内置数据已收敛到 data/，因此这些目录不再进仓库，也不再参与打包。
+/step1_image_segmentation/
+/step2_color_calibration/
+/step3_phenotype_prediction/
+/step4_model_interpretation/
+
+# ---- 参考/草稿素材（非构建必需）----
+/RefUI/
