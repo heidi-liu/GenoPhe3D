@@ -51,6 +51,7 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
           cache: pip
+          cache-dependency-path: requirements-build.txt
 
       - name: 安装依赖
         shell: bash
