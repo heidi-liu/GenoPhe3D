@@ -5,6 +5,7 @@
 
 * ``configs``   —— 工作流 YAML 能解析、三份 spec 是合法的 Python 且与构建脚本一一对应；
 * ``env``       —— 构建环境依赖齐全（按 ``env_check.PROBE_GROUPS`` 分组，每组一个子进程）；
+* ``specs``     —— 干跑三份 spec 的代码体（用桩替代 PyInstaller，不需要目标平台）；
 * ``artifacts`` —— 构建产物齐全（按文件名模式逐个核对，缺哪个报哪个）。
 
 ``configs`` / ``artifacts`` 只用标准库，可以在装依赖之前跑；``env`` 需要依赖已装好。
@@ -13,18 +14,26 @@
 整份覆盖的事故 —— 构建脚本、CI 全都正常，只有 PyInstaller 拿到一个 YAML 立刻失败。
 这里逐个 spec 做 ``compile()`` + 内容检查，把这类事故挡在构建之前。
 
+为什么要有 ``specs``：``configs`` 只能查语法（``compile()``），查不出 NameError 这类
+「编译得过、执行才炸」的错误。``specs`` 用桩类替代 ``Analysis/EXE/COLLECT/BUNDLE``
+真正执行一遍 spec 代码体，于是**在 macOS 上也能验证 windows.spec / linux.spec**
+（PyInstaller 不能跨平台打包，但 spec 代码本身与平台无关）。
+
 用法::
 
     python tools/ci_check.py configs
     python tools/ci_check.py env
+    python tools/ci_check.py specs
     python tools/ci_check.py artifacts "dist/GenoPhe3D-*-macOS.dmg"
 """
 
 from __future__ import annotations
 
 import argparse
+import contextlib
 import glob
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -92,55 +101,89 @@ def _load_yaml(text: str):
         raise ValueError(str(exc)) from exc
 
 
+def _split_jobs(text: str) -> dict[str, str]:
+    """按缩进把工作流文本切成 ``job 名 → 该 job 的文本块``。
+
+    纯标准库实现：CI 里的配置自检跑在**装依赖之前**（那时没有 PyYAML），
+    所以兜底路径必须自己能把 ``jobs:`` 后面的二级键切出来。切不出来就返回空字典，
+    由调用方报「缺少顶层 jobs: 或缩进异常」。
+    """
+    found = re.search(r"^jobs:[ \t]*$", text, re.M)
+    if not found:
+        return {}
+    tail = text[found.end() :]
+    stop = re.search(r"^\S", tail, re.M)  # 下一个顶层键（顶格）
+    block = tail[: stop.start()] if stop else tail
+
+    keys = list(re.finditer(r"^  ([A-Za-z0-9_.\-]+):[ \t]*$", block, re.M))
+    jobs: dict[str, str] = {}
+    for index, item in enumerate(keys):
+        end = keys[index + 1].start() if index + 1 < len(keys) else len(block)
+        jobs[item.group(1)] = block[item.end() : end]
+    return jobs
+
+
+def _structural_problems(text: str) -> list[str]:
+    """不依赖 PyYAML 的结构检查，返回问题清单。"""
+    problems: list[str] = []
+    if not re.search(r'^["\']?on["\']?:[ \t]*$', text, re.M):
+        problems.append("缺少触发器 `on:`")
+    jobs = _split_jobs(text)
+    if not jobs:
+        problems.append("解析不到任何 job（缺少顶层 `jobs:` 或缩进异常）")
+        return problems
+
+    missing = [name for name in REQUIRED_JOBS if name not in jobs]
+    if missing:
+        problems.append("缺少平台 job：" + "、".join(missing))
+    for name, body in jobs.items():
+        if not re.search(r"^\s+runs-on[ \t]*:", body, re.M):
+            problems.append(f"job `{name}` 缺少 `runs-on:`")
+        elif name in REQUIRED_JOBS and not re.search(r"^\s+steps[ \t]*:", body, re.M):
+            problems.append(f"job `{name}` 缺少 `steps:`")
+    return problems
+
+
 def _check_workflow(path: Path, report: Report) -> None:
     text = path.read_text(encoding="utf-8")
+
+    # 第一层：不依赖第三方库的结构检查（CI 走的就是这一层）
+    problems = _structural_problems(text)
+
+    # 第二层：装了 PyYAML 再额外做一次真实解析（本地与装完依赖之后）
     data = None
     try:
         data = _load_yaml(text)
     except ValueError as exc:
-        report.bad(f"{path.name} 不是合法的 YAML：{exc}")
+        problems.append(f"不是合法的 YAML：{exc}")
+    if data is not None:
+        if not isinstance(data, dict):
+            problems.append("顶层不是映射（mapping）")
+        else:
+            # 注意：YAML 1.1 里裸写的 ``on:`` 会被解析成布尔 True
+            if not any(key in data for key in ("on", True)):
+                problems.append("缺少触发器 `on:`")
+            parsed = data.get("jobs")
+            if not isinstance(parsed, dict) or not parsed:
+                problems.append("缺少 `jobs:`")
+            else:
+                for name in REQUIRED_JOBS:
+                    if name not in parsed:
+                        problems.append(f"缺少平台 job：{name}")
+
+    # 工作流里引用到的仓库脚本必须真的存在（改名后忘了改工作流就会在这里报）
+    for script in sorted(set(re.findall(r"(?:tools|packaging)/[A-Za-z0-9_./\-]+\.(?:py|sh)", text))):
+        if not (REPO / script).is_file():
+            problems.append(f"引用了不存在的脚本：{script}")
+
+    if problems:
+        for item in problems:
+            report.bad(f"{path.name}：{item}")
         return
 
-    if data is None:
-        # 兜底：PyYAML 还没装（CI 的配置自检跑在装依赖之前）时只做结构性检查
-        for key in ("\njobs:", "\nruns-on:", "\nsteps:"):
-            if key not in text:
-                report.bad(f"{path.name} 缺少 `{key.strip()}`")
-                return
-        report.ok(f"{path.name} 结构看起来正常（未安装 PyYAML，跳过完整解析）")
-        return
-
-    if not isinstance(data, dict):
-        report.bad(f"{path.name} 顶层不是映射（mapping）")
-        return
-
-    # 注意：YAML 1.1 里裸写的 ``on:`` 会被解析成布尔 True
-    if not any(key in data for key in ("on", True)):
-        report.bad(f"{path.name} 缺少触发器 `on:`")
-        return
-
-    jobs = data.get("jobs")
-    if not isinstance(jobs, dict) or not jobs:
-        report.bad(f"{path.name} 缺少 `jobs:`")
-        return
-
-    missing = [name for name in REQUIRED_JOBS if name not in jobs]
-    if missing:
-        report.bad(f"{path.name} 缺少平台 job：{'、'.join(missing)}")
-        return
-
-    for name, job in jobs.items():
-        if not isinstance(job, dict):
-            report.bad(f"{path.name} 的 job `{name}` 不是映射")
-            return
-        if "runs-on" not in job:
-            report.bad(f"{path.name} 的 job `{name}` 缺少 `runs-on`")
-            return
-        if name in REQUIRED_JOBS and "steps" not in job:
-            report.bad(f"{path.name} 的 job `{name}` 缺少 `steps`")
-            return
-
-    report.ok(f"{path.name} 可解析（{len(jobs)} 个 job：{'、'.join(jobs)}）")
+    jobs = _split_jobs(text)
+    parsed_note = "YAML 已完整解析" if data is not None else "未装 PyYAML，仅做结构检查"
+    report.ok(f"{path.name} 正常（{len(jobs)} 个 job：{'、'.join(jobs)}；{parsed_note}）")
 
 
 def _check_spec(name: str, owner: str, report: Report) -> None:
@@ -283,6 +326,109 @@ def check_env(_args: argparse.Namespace) -> int:
 # ---------------------------------------------------------------------------
 # artifacts：构建产物齐全
 # ---------------------------------------------------------------------------
+class _SpecStub:
+    """替代 PyInstaller 的 ``Analysis/PYZ/EXE/COLLECT/BUNDLE``，只记录调用参数。"""
+
+    def __init__(self, *args, **kwargs):
+        self.args, self.kwargs = args, kwargs
+        self.name = kwargs.get("name", "")
+        self.pure, self.zipped_data, self.scripts, self.zipfiles = [], [], [], []
+        self.binaries, self.datas = [], []
+        self.calls.append((self.role, dict(kwargs)))
+
+    #: 由 _spec_stubs() 生成的子类填写，分别是 Analysis / PYZ / EXE / COLLECT / BUNDLE
+    role = "_SpecStub"
+    calls: list = []
+
+
+def _spec_stubs() -> dict[str, type]:
+    """PyInstaller 在 spec 里注入的五个目标类，各自一个子类以便区分调用来源。"""
+    return {role: type(role, (_SpecStub,), {"role": role}) for role in
+            ("Analysis", "PYZ", "EXE", "COLLECT", "BUNDLE")}
+
+
+def _dry_run_spec(path: Path, common) -> list[tuple[str, dict]]:
+    """执行一份 spec，返回它调用过的 PyInstaller 目标列表。"""
+    namespace = {
+        "SPECPATH": str(path.parent),
+        "__name__": "spec",
+        "os": os,
+        **_spec_stubs(),
+    }
+    _SpecStub.calls = []
+    with _stub_collection(common):
+        exec(compile(path.read_bytes(), str(path), "exec"), namespace)
+    return list(_SpecStub.calls)
+
+
+@contextlib.contextmanager
+def _stub_collection(common):
+    """把真实的依赖收集换成空列表：干跑只验证 spec 代码体，不重复收集依赖。
+
+    真实收集由各平台的构建（PyInstaller 全流程）负责，这里没必要把 torch /
+    tensorflow 再 import 一遍，那样每次检查要等好几分钟。
+    """
+    original = common.analysis_inputs
+    common.analysis_inputs = lambda *args, **kwargs: ([], [], [], [])
+    try:
+        yield
+    finally:
+        common.analysis_inputs = original
+
+
+def check_specs(_args: argparse.Namespace) -> int:
+    report = Report()
+    note("spec 干跑（用桩替代 PyInstaller，三份 spec 的代码体都执行一遍）")
+
+    if str(SPEC_DIR) not in sys.path:
+        sys.path.insert(0, str(SPEC_DIR))
+    try:
+        import _common  # noqa: PLC0415 - 需要已安装构建依赖
+    except ImportError as exc:
+        fail(f"需要先安装构建依赖（PyInstaller）才能干跑 spec：{exc}")
+
+    for name in SPEC_OWNERS:
+        path = SPEC_DIR / name
+        if not path.is_file():
+            report.bad(f"缺少 {path.relative_to(REPO)}")
+            continue
+        try:
+            calls = _dry_run_spec(path, _common)
+        except Exception as exc:  # noqa: BLE001 - 任何异常都是要报出来的问题
+            report.bad(f"{name} 干跑失败：{type(exc).__name__}: {exc}")
+            continue
+
+        kinds = [kind for kind, _ in calls]
+        want_bundle = name == "macos.spec"
+        problems: list[str] = []
+        if kinds[:1] != ["Analysis"] or "EXE" not in kinds or "COLLECT" not in kinds:
+            problems.append(f"目标调用顺序异常：{kinds}")
+        if ("BUNDLE" in kinds) != want_bundle:
+            problems.append("应该" + ("有" if want_bundle else "没有") + f" BUNDLE（实际 {kinds}）")
+
+        kwargs = {kind: options for kind, options in calls}
+        exe, coll = kwargs.get("EXE", {}), kwargs.get("COLLECT", {})
+        if exe.get("name") != "GenoPhe3D" or coll.get("name") != "GenoPhe3D":
+            problems.append(f"产物名不是 GenoPhe3D：EXE={exe.get('name')} COLLECT={coll.get('name')}")
+        want_strip = name != "windows.spec"
+        if bool(exe.get("strip")) != want_strip or bool(coll.get("strip")) != want_strip:
+            problems.append(f"strip 设置不符（期望 {want_strip}）")
+
+        icon = exe.get("icon")
+        want_suffix = {"macos.spec": ".icns", "windows.spec": ".ico"}.get(name)
+        if want_suffix and icon and not str(icon).endswith(want_suffix):
+            problems.append(f"图标不是 {want_suffix}：{icon}")
+        if name == "linux.spec" and icon:
+            problems.append(f"Linux 不该设置 EXE 图标：{icon}")
+
+        if problems:
+            report.bad(f"{name}：" + "；".join(problems))
+        else:
+            report.ok(f"{name} 干跑通过（{' → '.join(kinds)}）")
+
+    return report.finish()
+
+
 def _describe(path: Path) -> str:
     if path.is_file():
         size = path.stat().st_size / 1024 / 1024
@@ -314,6 +460,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("configs", help="工作流 YAML 与 spec 是否可解析、一一对应")
     sub.add_parser("env", help="构建依赖是否齐全（需要依赖已安装）")
+    sub.add_parser("specs", help="干跑三份 spec 的代码体（需要依赖已安装）")
     artifacts = sub.add_parser("artifacts", help="构建产物是否齐全")
     artifacts.add_argument("patterns", nargs="+", help="产物文件名模式，例如 dist/GenoPhe3D-*.dmg")
     return parser.parse_args(list(argv) if argv is not None else None)
@@ -321,7 +468,12 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = parse_args(argv)
-    handlers = {"configs": check_configs, "env": check_env, "artifacts": check_artifacts}
+    handlers = {
+        "configs": check_configs,
+        "env": check_env,
+        "specs": check_specs,
+        "artifacts": check_artifacts,
+    }
     handler = handlers.get(args.command)
     if handler is None:  # pragma: no cover - argparse 已限制取值
         fail(f"未知子命令：{args.command}")

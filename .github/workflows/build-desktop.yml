@@ -16,7 +16,7 @@ name: Build desktop packages
 # 每个 job 的步骤顺序固定，任何一步不满足都当场失败并打印原因：
 #   1. 配置自检（工作流 YAML / spec 可解析）与仓库体检；
 #   2. 装固定版本依赖（Windows / Linux 用 CPU 版 torch，避免拖进 2.5 GB CUDA 运行库）；
-#   3. 环境自检（分组导入依赖，缺哪个点名）；
+#   3. 环境自检（分组导入依赖，缺哪个点名）+ 干跑三份 spec；
 #   4. 调用该平台的构建脚本；
 #   5. 核对产物文件名（缺文件当场报错，不留到 upload-artifact）；
 #   6. 产物自检（版本 / 打包内环境 / 内置数据 / 界面离屏渲染）；
@@ -94,8 +94,12 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements-build.txt
 
-      - name: 环境自检（依赖齐全 / torch 是 CPU 版）
-        run: python tools/ci_check.py env
+      - name: 环境自检（依赖齐全 / torch 是 CPU 版 / 三份 spec 能干跑）
+        run: |
+          python tools/ci_check.py env
+          # 干跑三份 spec：PyInstaller 不能跨平台打包，但 spec 代码本身是跨平台的，
+          # 这样在三个平台的任意一个 job 里都能提前发现另外两个 spec 的写法错误。
+          python tools/ci_check.py specs
 
       - name: 构建（.app + .dmg）
         run: bash packaging/build_macos.sh
@@ -196,8 +200,10 @@ jobs:
           Write-Host "ISCC: $($iscc.FullName)"
           "GENOPHE3D_ISCC=$($iscc.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
-      - name: 环境自检（依赖齐全 / torch 是 CPU 版）
-        run: python tools/ci_check.py env
+      - name: 环境自检（依赖齐全 / torch 是 CPU 版 / 三份 spec 能干跑）
+        run: |
+          python tools/ci_check.py env
+          python tools/ci_check.py specs
 
       - name: 构建（绿色版 + 便携 zip + 安装包）
         run: python packaging/build_windows.py --require-installer
@@ -306,8 +312,10 @@ jobs:
             --extra-index-url https://download.pytorch.org/whl/cpu
           python -m pip install -r requirements-build.txt
 
-      - name: 环境自检（依赖齐全 / torch 是 CPU 版）
-        run: python tools/ci_check.py env
+      - name: 环境自检（依赖齐全 / torch 是 CPU 版 / 三份 spec 能干跑）
+        run: |
+          python tools/ci_check.py env
+          python tools/ci_check.py specs
 
       - name: 构建（绿色版目录 + tar.gz）
         run: bash packaging/build_linux.sh

@@ -117,7 +117,10 @@ packaging/spec/
 2. `python tools/check_repo_hygiene.py --ci` —— 构建必需文件都已入库，避免
    「构建到一半才发现缺 `data/`」；
 3. 安装固定版本依赖（Windows / Linux 用 CPU 版 torch，避免拖进 2.5 GB 的 CUDA 运行库）；
-4. `python tools/ci_check.py env` —— 分组导入依赖（缺哪个点名），并确认 torch 不是 CUDA 版；
+4. `python tools/ci_check.py env` + `specs` —— 分组导入依赖（缺哪个点名）、确认 torch 不是
+   CUDA 版，再用桩类干跑三份 spec 的代码体（于是**在 macOS 的 job 里也能发现
+   windows.spec / linux.spec 的写法错误**：`compile()` 查得出语法错，查不出 NameError
+   这类「编译得过、执行才炸」的问题）；
 5. 调用构建脚本（macOS / Linux 是 `.sh`，Windows 是 `packaging/build_windows.py`）；
 6. `python tools/ci_check.py artifacts "<模式>"` —— 按文件名逐个核对产物，缺文件当场报错，
    不再拖到 upload-artifact 才出现「No files were found」；
@@ -361,9 +364,16 @@ dist/GenoPhe3D.app/Contents/MacOS/GenoPhe3D --self-test /tmp/genophe3d-ui
 
 ```bash
 python tools/ci_check.py configs                            # 配置自检
+python tools/ci_check.py specs                              # 干跑三份 spec（需已装依赖）
 head -5 packaging/spec/macos.spec                           # 第一行应是 # -*- mode: python -*- 
 grep -rn "packaging/spec/" packaging/*.sh packaging/*.py    # 各构建脚本引用的是哪份 spec
 ```
+
+**CI 在「配置自检」就失败，提示 `build-desktop.yml：job xxx 缺少 runs-on:`**
+这一层检查跑在**装依赖之前**（那时没有 PyYAML），走的是纯标准库的结构检查：
+按缩进切出 `jobs:` 下面的二级键，再逐个确认 job 里有 `runs-on:` / `steps:`，
+并核对工作流里引用的脚本确实存在。改工作流缩进、给 job 改名、删掉某个平台的 job、
+引用不存在的脚本，都会在这里被点名报出来（报错信息里带具体的 job 名）。
 
 **CI 报 `No files were found with the provided path: dist/GenoPhe3D-*-win64-setup.exe`**
 这不是 upload-artifact 的问题，而是「构建脚本没有真正产出文件」。早期 Windows
