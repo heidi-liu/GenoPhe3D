@@ -109,7 +109,14 @@ IGNORED_SAMPLES: tuple[str, ...] = (
 
 def git(*args: str, check: bool = True) -> str:
     completed = subprocess.run(
-        ["git", *args], cwd=REPO, capture_output=True, text=True
+        ["git", *args],
+        cwd=REPO,
+        capture_output=True,
+        # 必须显式指定 UTF-8：Windows 上 Python 默认按系统代码页（cp1252）解码子进程
+        # 输出，而 git 输出的路径是 UTF-8 字节 —— 中文文件名（如 docs/安装说明.txt）
+        # 会解成 `docs/å®‰è£…è¯´æ˜Ž.txt`，明明入库了也被判成「未入库」。
+        encoding="utf-8",
+        errors="replace",
     )
     if check and completed.returncode != 0:
         raise SystemExit(f"[错误] git {' '.join(args)} 失败：{completed.stderr.strip()}")

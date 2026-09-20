@@ -263,6 +263,12 @@ def _run_probe(
             argv,
             capture_output=True,
             text=True,
+            # 探测子进程由 runtime.child_env() 启动，固定 PYTHONIOENCODING=utf-8，
+            # 所以这里必须按 UTF-8 解码：Windows 上 Python 默认用系统代码页
+            # （cp1252/cp936），遇到中文报错信息会乱码，个别字节还会直接抛
+            # UnicodeDecodeError，把「探测子进程」变成一处莫名的崩溃。
+            encoding="utf-8",
+            errors="replace",
             timeout=timeout,
             env=env,
         )

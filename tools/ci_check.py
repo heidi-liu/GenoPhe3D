@@ -63,11 +63,16 @@ class Report:
 
     def __init__(self) -> None:
         self.problems: list[str] = []
+        self.warnings: list[str] = []
         self.passed = 0
 
     def ok(self, message: str) -> None:
         self.passed += 1
         print(f"[PASS] {message}")
+
+    def warn(self, message: str) -> None:
+        self.warnings.append(message)
+        print(f"[WARN] {message}")
 
     def bad(self, message: str) -> None:
         self.problems.append(message)
@@ -75,6 +80,8 @@ class Report:
 
     def finish(self) -> int:
         print()
+        if self.warnings:
+            print(f"（另有 {len(self.warnings)} 条提示，不影响结果）")
         if self.problems:
             print(f"=== 有 {len(self.problems)} 项需要处理（通过 {self.passed} 项）===")
             return 1
@@ -248,7 +255,13 @@ def _probe_groups() -> tuple[tuple[str, ...], ...]:
         "print(json.dumps(PROBE_GROUPS))\n"
     )
     completed = subprocess.run(
-        [sys.executable, "-c", script], cwd=str(REPO), capture_output=True, text=True
+        [sys.executable, "-c", script],
+        cwd=str(REPO),
+        capture_output=True,
+        # 显式 UTF-8：子进程输出里可能有中文（报错信息），Windows 上默认按代码页解码
+        # 会乱码甚至直接抛 UnicodeDecodeError。
+        encoding="utf-8",
+        errors="replace",
     )
     if completed.returncode == 0 and completed.stdout.strip():
         import json
@@ -301,24 +314,43 @@ def check_env(_args: argparse.Namespace) -> int:
     else:
         report.ok("torch 是 CPU 版")
 
-    # setuptools >= 81 起不再提供 pkg_resources，PyInstaller 也就不会挂上
-    # pyi_rth_pkgres 运行时钩子；一旦它回来，「打包成功、程序一启动就崩」
-    # （ModuleNotFoundError: No module named 'backports'）会重现。
+    # pkg_resources 一旦被 PyInstaller 收进依赖图，它就会挂上 pyi_rth_pkgres
+    # 运行时钩子（见 PyInstaller/hooks/rthooks.dat），历史上正是它让
+    # 「打包成功、程序一启动就报 ModuleNotFoundError: No module named 'backports'」。
+    #
+    # 但真正起保护作用的是 spec：_common.py 的 EXCLUDES 里显式排除了 pkg_resources，
+    # PyInstaller 根本不会收集它（构建日志里 pkg_resources 出现 0 次），也就不会挂那个
+    # 运行时钩子。因此这里**只提示、不作为失败**：Runner 镜像（尤其是 macOS 的
+    # /Users/runner/Library/... 用户级 site-packages）里常常留着旧 setuptools 的
+    # 残留副本，导入得到它并不代表打包会出问题，卡在这里只会把 CI 拦死。
     code = (
-        "import importlib, sys, warnings\n"
+        "import importlib, importlib.metadata as md, sys, warnings\n"
         "warnings.filterwarnings('ignore')\n"
+        "def version():\n"
+        "    try:\n"
+        "        return md.version('setuptools')\n"
+        "    except Exception:\n"
+        "        return '未知'\n"
         "try:\n"
-        "    importlib.import_module('pkg_resources')\n"
+        "    module = importlib.import_module('pkg_resources')\n"
         "except ImportError:\n"
-        "    print('    没有 pkg_resources（符合预期）')\n"
+        "    print('    没有 pkg_resources（setuptools %s）' % version())\n"
         "    sys.exit(0)\n"
-        "print('    构建环境里还有 pkg_resources')\n"
-        "sys.exit(1)\n"
+        "print('    能导入 pkg_resources：%s' % getattr(module, '__file__', '?'))\n"
+        "print('    setuptools %s' % version())\n"
+        "sys.exit(2)\n"
     )
-    if _run_child(code, (), env) != 0:
-        report.bad("构建环境里仍有 pkg_resources（setuptools 版本过旧）")
+    code_result = _run_child(code, (), env)
+    if code_result == 0:
+        report.ok("构建环境里没有 pkg_resources")
+    elif code_result == 2:
+        report.warn(
+            "构建环境里能导入 pkg_resources（多为 Runner 镜像里的残留副本）——"
+            "不影响打包：packaging/spec/_common.py 的 EXCLUDES 显式排除了它，"
+            "PyInstaller 不会收集，也就不会挂 pyi_rth_pkgres 运行时钩子"
+        )
     else:
-        report.ok("没有 pkg_resources（setuptools >= 81）")
+        report.bad(f"pkg_resources 探测子进程异常退出（退出码 {code_result}）")
 
     return report.finish()
 

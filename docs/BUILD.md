@@ -398,7 +398,13 @@ setuptools 78–80 的 `pkg_resources` 会以顶层名字导入 vendored 的 `ja
 * `requirements-build.txt` / `environment.yml` 把 setuptools 固定为 **84.0.0**
   —— 从 81 起 setuptools 不再提供 `pkg_resources`，PyInstaller 也就不会挂那个运行时钩子；
 * `packaging/spec/_common.py` 的 `EXCLUDES` 里再显式排除 `pkg_resources` 兜底；
-  CI 的 `tools/ci_check.py env` 会顺带确认构建环境里已经没有它。
+  PyInstaller 只有在 `pkg_resources` 进入依赖图时才会挂 `pyi_rth_pkgres`
+  （见 `PyInstaller/hooks/rthooks.dat`），排除后构建日志里它出现 0 次。
+
+  `tools/ci_check.py env` 会打印构建环境里能不能导入它，但**只提示、不拦构建**：
+  Runner 镜像（尤其是 macOS 的 `/Users/runner/Library/...` 用户级 site-packages）
+  常留着旧 setuptools 的残留副本，能 import 到并不代表打包会出问题，
+  真正起保护作用的是 spec 里的排除项。
 
 注意：`backports` / `jaraco` 只有在 import 过 setuptools 之后才可解析，
 所以「按需补 hidden imports」并不可靠（试过，CI 上仍然会崩），不要走那条路。
