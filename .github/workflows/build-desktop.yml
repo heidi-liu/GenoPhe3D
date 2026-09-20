@@ -157,6 +157,25 @@ jobs:
               importlib.import_module(name)
               print("ok", name)
           PY
+          python - <<'PY'
+          # 关键守卫：构建环境里绝对不能有 pkg_resources。
+          # setuptools <81 会提供它，PyInstaller 便会给冻结程序挂上 pyi_rth_pkgres
+          # 运行时钩子，启动时连带导入 jaraco/backports —— 直接
+          # ModuleNotFoundError: No module named 'backports'（2026-09-20 的 CI 失败）。
+          # requirements-build.txt 已把 setuptools 固定为 84.0.0（>=81 不再提供它）。
+          import importlib.util
+          import sys
+
+          import setuptools
+
+          print("setuptools", setuptools.__version__)
+          if importlib.util.find_spec("pkg_resources") is not None:
+              sys.exit(
+                  "构建环境里存在 pkg_resources：请确认 requirements-build.txt 里 "
+                  "setuptools 固定为 >=81（现为 84.0.0），否则冻结程序一启动就会崩"
+              )
+          print("pkg_resources：不存在（正确）")
+          PY
 
       - name: 构建安装包
         shell: bash
