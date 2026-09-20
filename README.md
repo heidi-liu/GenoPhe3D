@@ -2,6 +2,8 @@
 
 **Genotype × Phenotype 3D analysis platform for abalone colour phenotyping**
 
+**Website:** [**https://genophe3d.netlify.app**](https://genophe3d.netlify.app)
+
 GenoPhe3D is a cross-platform desktop application that packages the
 **MTRN-iPP** pipeline into a guided, project-based workflow. It turns raw abalone
 ventral photographs into calibrated CIE L\*a\*b\* colour phenotypes, predicts
