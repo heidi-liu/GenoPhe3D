@@ -1,13 +1,5 @@
-# GenoPhe3D 仓库约定：
-#   入库 = 源码、配置、打包脚本、文档，以及「安装包母本」data/（模型权重、色卡、
-#          参考数据、示例照片 —— 远程打包必须用到它们）；
-#   不入库 = 构建产物、缓存、实验中间结果、原始分析工作目录等大而不核心的东西。
-# 这套约定由 tools/check_repo_hygiene.py 自动检查，CI 每次构建前都会跑一遍。
-
-# ---- macOS ----
 .DS_Store
 
-# ---- Python ----
 __pycache__/
 *.py[cod]
 *.pyo
@@ -15,15 +7,8 @@ __pycache__/
 .venv/
 venv/
 
-# ---- 构建 / 打包产物：任何位置都不入库（构建时重新生成）----
 /build/
 /dist/
-*.dmg
-*.pkg
-*.msi
-*.exe
-*.AppImage
-*.zip
 *.tar.gz
 *.tgz
 *.7z
@@ -32,25 +17,5 @@ venv/
 *.dll
 *.log
 
-# ---- 实验中间结果：体积大、可重算，且都不是打包必需 ----
-# 只放行安装包母本里那几个经过挑选的模型文件。
 *.npy
 *.npz
-*.pt
-!data/builtin/models/*.pt
-*.h5
-!data/builtin/step3/models/*.h5
-
-# ---- 源码运行生成的本地数据目录 ----
-.genophe3d/
-
-# ---- 原始分析工作目录 ----
-# 内含 431MB 原始 GWAS（两份）、几十个中间 .npy、多余模型与输出图，共约 1.4GB。
-# 打包需要的内置数据已收敛到 data/，因此这些目录不再进仓库，也不再参与打包。
-/step1_image_segmentation/
-/step2_color_calibration/
-/step3_phenotype_prediction/
-/step4_model_interpretation/
-
-# ---- 参考/草稿素材（非构建必需）----
-/RefUI/
