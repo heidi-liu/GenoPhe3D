@@ -1,5 +1,7 @@
-# 打包（PyInstaller）与分析运行时需要的完整依赖，供 CI 里用 pip 一次性安装。
-# 与 environment.yml 保持一致；conda 环境可用 environment.yml 创建。
+# 打包（PyInstaller）与分析运行时需要的完整依赖，CI 用它一次性安装。
+#
+# 版本全部固定：CI 与本地用同一套版本，「本地怎么打、CI 就怎么打」。
+# 改动版本时请同步 environment.yml（conda 环境用），两个文件的版本必须一致。
 
 # 桌面界面（Essentials 已含 QtCore/QtGui/QtWidgets/QtSvg/QtNetwork）
 PySide6-Essentials==6.9.3
@@ -25,4 +27,9 @@ ultralytics==8.3.237
 ultralytics-thop==2.0.18
 
 # 打包工具
+# setuptools 必须固定：它一旦带 pkg_resources，就会被 PyInstaller 的
+# pyi_rth_pkgres 运行时钩子打进冻结程序，而 pkg_resources 又会动态导入
+# jaraco / backports（见 GenoPhe3D.spec 里的说明）。让它随 Runner 镜像漂移
+# 是「本地能打、CI 打出来跑不起来」的典型来源。
+setuptools==80.9.0
 pyinstaller==6.11.1

@@ -25,7 +25,9 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # 需要临时放宽产物自检（例如受限环境里 OpenMP/共享内存误报）时改成 --lax
+  # 产物自检的额外参数：留空 = 只做「版本 + 打包内依赖 + 内置数据 + 界面离屏渲染」；
+  # 想连 Step 2/Step 3 真实计算一起跑，改成 "--full"；
+  # 受限环境里 OpenMP/共享内存误报时改成 "--lax"。
   GENOPHE3D_VERIFY_ARGS: ""
   PYTHONIOENCODING: utf-8
 
@@ -218,7 +220,10 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.artifact }}-logs
-          path: build/logs
+          # build/logs = 构建日志；build/verify = 产物自检日志（probe/self-test）
+          path: |
+            build/logs
+            build/verify
           if-no-files-found: ignore
           retention-days: 7
           overwrite: true

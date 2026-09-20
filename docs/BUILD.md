@@ -49,10 +49,13 @@ payload/
 ```bash
 conda env create -f environment.yml
 conda activate genophe3d
-pip install pyinstaller
 ```
 
-没有 conda 时也可以用 pip 建一个干净环境（CI 就是这么做的）：
+`environment.yml` 里的版本与 `requirements-build.txt` 完全一致，装好就能直接打包，
+不用再单独装 PyInstaller（conda 只负责 python 与 pip，其余依赖统一走 pip，
+保证和 CI 装出来的一模一样）。
+
+没有 conda 时也可以用 pip 建一个干净环境（CI 就是这么做的，唯一步骤就是装依赖）：
 
 ```bash
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
@@ -65,7 +68,8 @@ pip install -r requirements-build.txt
 python -c "import PySide6, PyInstaller, torch, tensorflow, ultralytics, shap; print('ok')"
 ```
 
-> **依赖版本请固定**（`environment.yml` / `requirements-build.txt` 里的版本号）。
+> **依赖版本请固定**（`environment.yml` / `requirements-build.txt` 里的版本号，
+> 两个文件必须同步改）。
 > PyInstaller 打包深度学习框架时，换版本是最容易出问题的一类改动；
 > `packaging/GenoPhe3D.spec` 里的体积裁剪项（见第 6 节）已经验证可用，
 > 除非有充分理由不要再动它。
@@ -337,6 +341,15 @@ dist/GenoPhe3D.app/Contents/MacOS/GenoPhe3D --self-test /tmp/genophe3d-ui
 
 `.gitattributes` 里也固定了 `*.bat / *.cmd / *.iss` 一律按 CRLF 检出，
 避免在 macOS/Linux 上改过之后 Windows 检出成 LF。
+
+**冻结后的程序一启动就报 `ModuleNotFoundError: No module named 'backports'`**
+setuptools 78–80 的 `pkg_resources` 会以顶层名字导入 vendored 的 `jaraco.*` 与
+`backports.tarfile`，而 PyInstaller 的静态分析收不全 `backports`，于是冻结后的程序
+在 `pyi_rth_pkgres` 运行时钩子里直接崩掉（症状是「构建成功、程序跑不起来」，
+2026-09-20 的 CI 就是这么失败的）。两处已经处理：`GenoPhe3D.spec` 会把
+`backports.tarfile` 按需加进 hidden imports；`requirements-build.txt` 把 setuptools
+固定成 80.9.0，避免 Runner 镜像自带的版本漂移。换 setuptools 版本后请重新跑一次
+`packaging/verify_bundle.py` 验证。
 
 **日志里的 `Node 20 is being deprecated` / `punycode` DeprecationWarning**
 前者只是提示：部分 Action 仍声明 Node 20，Runner 已改为用 Node 24 运行它。

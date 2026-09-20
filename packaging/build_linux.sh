@@ -33,6 +33,11 @@ echo "==> 编译预检（语法错误会在这里直接暴露，而不是进包�
 echo "==> 汇集安装包母本（内置数据 + 示例照片）"
 "$PYTHON" tools/gather_payload.py build/stage/payload
 
+# 上一轮构建如果被中断，dist 里会留下半成品，PyInstaller 再往里写会直接报错；
+# 先清掉，保证可重复构建。
+echo "==> 清理上一轮产物（dist/$APP_NAME）"
+rm -rf "dist/$APP_NAME"
+
 echo "==> PyInstaller 打包（首次构建可能需要数分钟）"
 mkdir -p build/logs
 LOG="build/logs/pyinstaller-$(date +%Y%m%d-%H%M%S).log"

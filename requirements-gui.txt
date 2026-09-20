@@ -1,4 +1,9 @@
-# 桌面界面依赖（分析依赖见 environment.yml）
-# 只需 Essentials：包含 QtCore/QtGui/QtWidgets/QtSvg/QtNetwork，
+# 只开发界面时的最小依赖（几秒装完，可以快速改 UI）。
+#
+# 完整依赖（跑分析步骤、打包安装包）请看 requirements-build.txt；
+# conda 环境用 environment.yml，其版本与 requirements-build.txt 一致。
+# 这里只要 Essentials：包含 QtCore/QtGui/QtWidgets/QtSvg/QtNetwork，
 # 不含体积庞大的 WebEngine / 3D / Charts 模块。
+#
+# 只装这个文件时，界面的「运行环境」会提示缺少分析与打包依赖，属于预期行为。
 PySide6-Essentials==6.9.3

@@ -28,6 +28,7 @@
 ``import tensorflow`` 会连带导入 tflite 的 metrics 扩展模块。
 """
 
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -146,6 +147,21 @@ hiddenimports += [
     "sklearn.neighbors._partition_nodes",
     "scipy._lib.array_api_compat.numpy.fft",
 ]
+
+# setuptools 的 pkg_resources 只要出现在构建环境里，就会被 PyInstaller 的
+# ``pyi_rth_pkgres`` 运行时钩子在启动阶段导入。setuptools 78–80 的 pkg_resources
+# 会以**顶层名字**去导入 vendored 的 ``jaraco.*`` 与 ``backports.tarfile``，
+# 而 PyInstaller 的静态分析收不全 backports —— 冻结后的程序一启动就
+# ``ModuleNotFoundError: No module named 'backports'``（CI 的 Linux 构建 2026-09-20
+# 就是这样失败的：能打包出文件，但跑不起来）。这里按需显式收进来；
+# 构建环境若用不含 pkg_resources 的新版 setuptools（>=81），这两个都不会被加进去。
+for optional in ("backports", "backports.tarfile"):
+    try:
+        if importlib.util.find_spec(optional) is not None:
+            hiddenimports.append(optional)
+            print(f"[spec] 补充 pkg_resources 的动态依赖：{optional}")
+    except (ImportError, ValueError):  # 父包缺失等异常情况：跳过即可
+        continue
 
 # 明显用不到的大块头，排除后安装包小很多
 #

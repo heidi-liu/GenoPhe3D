@@ -220,6 +220,12 @@ def gather_payload(python: str) -> None:
 
 def build_bundle(python: str, log: Path) -> Path:
     note("PyInstaller 打包（首次构建可能需要数分钟）")
+    # 上一轮构建如果被中断，dist 里会留下半成品，PyInstaller 再往里写会直接报错
+    # （与 build_macos.sh / build_linux.sh 里的清理同理），先清掉保证可重复构建。
+    stale = DIST_DIR / APP_NAME
+    if stale.exists():
+        print(f"    清理上一轮产物：{stale.relative_to(REPO)}")
+        shutil.rmtree(stale, ignore_errors=True)
     run(
         [
             python,
