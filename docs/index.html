@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GenoPhe3D — Genotype × Phenotype 3D Analysis Platform</title>
+  <meta name="description" content="GenoPhe3D is a four-step desktop platform for abalone colour phenotyping: image segmentation, colour calibration, Multi-ResNet phenotype prediction, and SHAP + GWAS interpretation." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="ambient" aria-hidden="true">
+    <span class="orb-wrap orb-wrap-a" data-speed="0.16"><span class="orb orb-a"></span></span>
+    <span class="orb-wrap orb-wrap-b" data-speed="0.26"><span class="orb orb-b"></span></span>
+    <span class="orb-wrap orb-wrap-c" data-speed="0.12"><span class="orb orb-c"></span></span>
+    <span class="orb-wrap orb-wrap-d" data-speed="0.22"><span class="orb orb-d"></span></span>
+  </div>
+
+  <div class="scroll-progress" aria-hidden="true"></div>
+
+  <header class="site-header" id="site-header">
+    <a class="brand" href="#overview" aria-label="GenoPhe3D home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M9 3 C9 9.5 23 9.5 23 16 C23 22.5 9 22.5 9 29" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+        <path d="M23 3 C23 9.5 9 9.5 9 16 C9 22.5 23 22.5 23 29" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity="0.45" />
+      </svg>
+      <span class="brand-name">GenoPhe3D</span>
+    </a>
+
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="#overview">Overview</a>
+      <a href="#workflow">Workflow</a>
+      <a href="#screenshots">Screenshots</a>
+      <a href="#features">Features</a>
+      <a href="#download">Download</a>
+      <a href="#docs">Docs</a>
+    </nav>
+
+    <div class="header-actions">
+      <a class="button button-small button-primary" href="#download">Download</a>
+      <button class="menu-toggle" id="menu-toggle" aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <div class="mobile-nav" id="mobile-nav" aria-hidden="true">
+    <a href="#overview">Overview</a>
+    <a href="#workflow">Workflow</a>
+    <a href="#screenshots">Screenshots</a>
+    <a href="#features">Features</a>
+    <a href="#download">Download</a>
+    <a href="#docs">Docs</a>
+    <a class="button button-primary mobile-nav-cta" href="#download">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 21h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      Download GenoPhe3D
+    </a>
+  </div>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero" id="overview">
+      <div class="hero-showcase" aria-hidden="true">
+        <div class="showcase-box">
+          <div class="showcase-stage">
+            <div class="showcase-card">
+              <figure class="showcase-face showcase-front">
+                <img src="Shots/01-Projects.png" alt="GenoPhe3D project management screen" decoding="async" />
+                <span class="showcase-glare" aria-hidden="true"></span>
+              </figure>
+              <div class="showcase-face showcase-back">
+                <svg class="showcase-mark" viewBox="0 0 32 32" aria-hidden="true">
+                  <path d="M9 3 C9 9.5 23 9.5 23 16 C23 22.5 9 22.5 9 29" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+                  <path d="M23 3 C23 9.5 9 9.5 9 16 C9 22.5 23 22.5 23 29" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity="0.45" />
+                </svg>
+                <span class="showcase-name">GenoPhe3D</span>
+                <span class="showcase-sub">MTRN-iPP · Genotype × Phenotype</span>
+              </div>
+            </div>
+          </div>
+          <span class="showcase-shadow" aria-hidden="true"></span>
+        </div>
+      </div>
+      <div class="hero-glow hero-glow-1" aria-hidden="true"></div>
+      <div class="hero-glow hero-glow-2" aria-hidden="true"></div>
+
+      <div class="hero-content">
+        <h1 class="hero-title reveal">Turn abalone photographs into explained colour phenotypes.</h1>
+        <p class="hero-sub reveal reveal-delay-1">
+          GenoPhe3D wraps the MTRN-iPP pipeline into a four-step desktop workflow:
+          image segmentation, colour calibration, Multi-ResNet prediction, and
+          SHAP + GWAS interpretation.
+        </p>
+        <div class="hero-actions reveal reveal-delay-2">
+          <a class="button button-primary button-large" href="#download">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 21h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            Download
+          </a>
+          <a class="button button-ghost button-large" href="#workflow">Explore the workflow</a>
+        </div>
+      </div>
+
+      <div class="hero-facts reveal reveal-delay-3">
+        <div class="fact">
+          <span class="fact-value" data-count="4">0</span>
+          <span class="fact-label">analysis steps</span>
+        </div>
+        <div class="fact">
+          <span class="fact-value" data-count="3">0</span>
+          <span class="fact-label">desktop platforms</span>
+        </div>
+        <div class="fact">
+          <span class="fact-value" data-count="6">0</span>
+          <span class="fact-label">interface views</span>
+        </div>
+        <div class="fact">
+          <span class="fact-value" data-count="2">0</span>
+          <span class="fact-label">YOLO models</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Workflow -->
+    <section class="section section-light" id="workflow">
+      <div class="section-inner">
+        <div class="section-heading reveal">
+          <h2>The four-step pipeline</h2>
+          <p>Each step reads the previous output and produces the next input, from raw photos to explained predictions.</p>
+        </div>
+
+        <ol class="workflow">
+          <li class="workflow-step reveal">
+            <div class="step-marker">1</div>
+            <div class="step-body">
+              <h3>Image segmentation</h3>
+              <p>Two YOLO models detect the sole, margins, epipodium, and surface patterns, then extract areas and initial colours.</p>
+              <code>region_data.csv · masks · colour patches</code>
+            </div>
+          </li>
+          <li class="workflow-step reveal">
+            <div class="step-marker">2</div>
+            <div class="step-body">
+              <h3>Colour calibration</h3>
+              <p>Camera colours are corrected into final CIE L*a*b* phenotypes using measured sole Lab values and a standard colour card.</p>
+              <code>pred_calibrated.tsv</code>
+            </div>
+          </li>
+          <li class="workflow-step reveal">
+            <div class="step-marker">3</div>
+            <div class="step-body">
+              <h3>Phenotype prediction</h3>
+              <p>A Multi-ResNet ensemble is trained on the reference population and predicts colour phenotypes for candidate samples.</p>
+              <code>pred_lab.txt · MTRN_model_*.h5</code>
+            </div>
+          </li>
+          <li class="workflow-step reveal">
+            <div class="step-marker">4</div>
+            <div class="step-body">
+              <h3>Model interpretation</h3>
+              <p>Kernel SHAP computes SNP contributions, which are visualised as a heatmap, a top SNP bar chart, and a GWAS Manhattan plot.</p>
+              <code>heatmap · bar chart · Manhattan plot</code>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Screenshots -->
+    <section class="section section-dark" id="screenshots">
+      <div class="section-inner">
+        <div class="section-heading reveal">
+          <h2>Inside the application</h2>
+          <p>Six views across the workflow. Select a view to see how each step appears in the app.</p>
+        </div>
+
+        <div class="gallery reveal">
+          <div class="shot-list" role="tablist" aria-label="Application screenshots">
+            <button class="shot-item is-active" data-index="0" role="tab" aria-selected="true">
+              <span class="shot-number">01</span>
+              <span class="shot-label"><strong>Project management</strong><small>Projects &amp; data</small></span>
+            </button>
+            <button class="shot-item" data-index="1" role="tab" aria-selected="false">
+              <span class="shot-number">02</span>
+              <span class="shot-label"><strong>Settings &amp; environment</strong><small>Language, data, runtime</small></span>
+            </button>
+            <button class="shot-item" data-index="2" role="tab" aria-selected="false">
+              <span class="shot-number">03</span>
+              <span class="shot-label"><strong>Image segmentation</strong><small>Step 1</small></span>
+            </button>
+            <button class="shot-item" data-index="3" role="tab" aria-selected="false">
+              <span class="shot-number">04</span>
+              <span class="shot-label"><strong>Colour calibration</strong><small>Step 2</small></span>
+            </button>
+            <button class="shot-item" data-index="4" role="tab" aria-selected="false">
+              <span class="shot-number">05</span>
+              <span class="shot-label"><strong>Phenotype prediction</strong><small>Step 3</small></span>
+            </button>
+            <button class="shot-item" data-index="5" role="tab" aria-selected="false">
+              <span class="shot-number">06</span>
+              <span class="shot-label"><strong>Model interpretation</strong><small>Step 4</small></span>
+            </button>
+          </div>
+
+          <div class="viewer">
+            <div class="viewer-frame" id="viewer-frame">
+              <img id="shot-image" src="Shots/01-Projects.png" alt="GenoPhe3D project management screen" />
+              <span class="viewer-shine" aria-hidden="true"></span>
+            </div>
+            <div class="viewer-caption">
+              <div class="viewer-nav">
+                <button class="viewer-arrow" id="shot-prev" aria-label="Previous screenshot">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <span class="viewer-counter" id="shot-counter">01 / 06</span>
+                <button class="viewer-arrow" id="shot-next" aria-label="Next screenshot">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </div>
+              <div class="viewer-text">
+                <h3 id="shot-title">Project management</h3>
+                <p id="shot-desc">Create or open a project. Every step writes into one project folder, so inputs and outputs are filled in automatically.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="section section-light" id="features">
+      <div class="section-inner">
+        <div class="section-heading reveal">
+          <h2>Why GenoPhe3D</h2>
+          <p>Designed for researchers who want a reproducible pipeline without managing a Python environment.</p>
+        </div>
+
+        <div class="features">
+          <article class="feature reveal">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m3 12 9 5 9-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="feature-body">
+              <h3>Self-contained runtime</h3>
+              <p>Ships with PyTorch, TensorFlow, Ultralytics, SHAP, and the YOLO weights. End users never install Python or conda.</p>
+            </div>
+          </article>
+
+          <article class="feature reveal">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="feature-body">
+              <h3>Project-based and reproducible</h3>
+              <p>Every run lives in one folder with a clear four-step structure, so results are easy to locate, share, and rerun.</p>
+            </div>
+          </article>
+
+          <article class="feature reveal">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="feature-body">
+              <h3>Crash isolation</h3>
+              <p>Analyses run in separate subprocesses, so a deep-learning failure never takes the user interface down.</p>
+            </div>
+          </article>
+
+          <article class="feature reveal">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </div>
+            <div class="feature-body">
+              <h3>Bilingual and cross-platform</h3>
+              <p>Switch between Chinese and English, with installers for macOS, Windows, and Linux.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Download -->
+    <section class="section section-download" id="download">
+      <div class="section-inner">
+        <div class="section-heading reveal">
+          <h2>Download GenoPhe3D</h2>
+          <p>Pick the installer for your platform. All packages bundle the analysis environment and demo data.</p>
+        </div>
+
+        <div class="download-grid">
+          <a class="download-card reveal" href="https://github.com/heidi-liu/GenoPhe3D/releases" target="_blank" rel="noopener">
+            <span class="download-os">macOS</span>
+            <span class="download-file">GenoPhe3D-&lt;version&gt;-macOS.dmg</span>
+            <span class="download-action">Download DMG</span>
+          </a>
+          <a class="download-card download-card-featured reveal" href="https://github.com/heidi-liu/GenoPhe3D/releases" target="_blank" rel="noopener">
+            <span class="download-os">Windows</span>
+            <span class="download-file">GenoPhe3D-&lt;version&gt;-win64-setup.exe</span>
+            <span class="download-action">Download installer</span>
+          </a>
+          <a class="download-card reveal" href="https://github.com/heidi-liu/GenoPhe3D/releases" target="_blank" rel="noopener">
+            <span class="download-os">Windows · portable</span>
+            <span class="download-file">GenoPhe3D-&lt;version&gt;-win64-portable.zip</span>
+            <span class="download-action">Download ZIP</span>
+          </a>
+          <a class="download-card reveal" href="https://github.com/heidi-liu/GenoPhe3D/releases" target="_blank" rel="noopener">
+            <span class="download-os">Linux</span>
+            <span class="download-file">GenoPhe3D-&lt;version&gt;-linux-x86_64.tar.gz</span>
+            <span class="download-action">Download tar.gz</span>
+          </a>
+        </div>
+
+        <p class="download-note reveal">
+          Release filenames include the version number. On macOS, a first-time open may require
+          <strong>right-click → Open</strong>. Source builds are documented in the repository.
+        </p>
+      </div>
+    </section>
+
+    <!-- Docs -->
+    <section class="section section-light" id="docs">
+      <div class="section-inner">
+        <div class="section-heading reveal">
+          <h2>Documentation</h2>
+          <p>Everything needed to install, run, and build GenoPhe3D.</p>
+        </div>
+
+        <div class="docs-links">
+          <a class="docs-link reveal" href="../README.md">
+            <span class="docs-link-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span><strong>README</strong><small>Overview, quick start, and repository layout</small></span>
+          </a>
+          <a class="docs-link reveal" href="BUILD.md">
+            <span class="docs-link-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span><strong>Build &amp; packaging</strong><small>PyInstaller specs, CI, and verification guide</small></span>
+          </a>
+          <a class="docs-link reveal" href="MTRN-iPP.md">
+            <span class="docs-link-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span><strong>MTRN-iPP pipeline notes</strong><small>Original scripts, parameters, and plotting details</small></span>
+          </a>
+          <a class="docs-link reveal" href="https://github.com/heidi-liu/GenoPhe3D" target="_blank" rel="noopener">
+            <span class="docs-link-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span><strong>GitHub repository</strong><small>Source code, releases, and issue tracker</small></span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="brand-name">GenoPhe3D</span>
+        <p>A genotype × phenotype 3D analysis platform for the MTRN-iPP project.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="#overview">Overview</a>
+        <a href="#workflow">Workflow</a>
+        <a href="#screenshots">Screenshots</a>
+        <a href="#features">Features</a>
+        <a href="#download">Download</a>
+        <a href="#docs">Docs</a>
+      </nav>
+      <div class="footer-meta">
+        <span>© 2026 GenoPhe3D</span>
+        <a href="https://github.com/heidi-liu/GenoPhe3D" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <button class="to-top" id="to-top" aria-label="Back to top">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
