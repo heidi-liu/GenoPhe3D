@@ -34,6 +34,14 @@ if missing:
 print(f"    Python {sys.version.split()[0]} · {sys.executable}")
 PY
 
+# 打包会直接重写 dist/GenoPhe3D.app：正在运行的实例随后再导入任何模块都可能报
+# zlib.error 之类的归档错误（详见 docs/BUILD.md）。这里只提醒，不中断构建。
+if command -v pgrep >/dev/null 2>&1 \
+   && pgrep -f "Contents/MacOS/$APP_NAME" >/dev/null 2>&1; then
+  echo "    [警告] 检测到正在运行的 $APP_NAME：本次构建会重写 dist/$APP_NAME.app，" >&2
+  echo "            正在运行的实例之后可能报归档错误，建议先退出它再继续。" >&2
+fi
+
 VERSION="$("$PYTHON" -c 'import sys; sys.path.insert(0, "."); from genophe3d.branding import APP_VERSION; print(APP_VERSION)')"
 echo "==> GenoPhe3D $VERSION"
 
@@ -48,7 +56,8 @@ echo "==> 汇集安装包母本（内置数据 + 示例照片）"
 "$PYTHON" tools/gather_payload.py build/stage/payload
 
 echo "==> PyInstaller 打包（首次构建可能需要数分钟）"
-LOG="build/pyinstaller-$(date +%Y%m%d-%H%M%S).log"
+mkdir -p build/logs
+LOG="build/logs/pyinstaller-$(date +%Y%m%d-%H%M%S).log"
 "$PYTHON" -m PyInstaller --noconfirm --clean \
   --workpath build/pyinstaller --distpath dist \
   packaging/GenoPhe3D.spec > "$LOG" 2>&1 || { tail -30 "$LOG"; exit 1; }
@@ -71,6 +80,10 @@ xattr -cr "$APP" || true
 if command -v codesign >/dev/null 2>&1; then
   codesign --force --deep --sign - "$APP" || echo "    [警告] 临时签名失败，可手动执行 codesign"
 fi
+
+echo "==> 运行打包后的程序自检：--version"
+BIN="$APP/Contents/MacOS/$APP_NAME"
+"$BIN" --version || { echo "构建失败：打好的程序无法启动（$BIN）" >&2; exit 1; }
 
 if [[ "${GENOPHE3D_SKIP_DMG:-0}" == "1" ]]; then
   echo
@@ -104,8 +117,9 @@ if ! hdiutil create -volname "$APP_NAME" -srcfolder "$STAGE" -ov -format UDZO "$
   exit 0
 fi
 
+[[ -s "$DMG" ]] || { echo "构建失败：没有生成 $DMG" >&2; exit 1; }
+
 echo
-echo "构建完成："
-echo "  应用：$APP"
-echo "  镜像：$DMG"
-echo "  体积：$(du -sh "$APP" | cut -f1)"
+echo "构建完成，产物："
+printf '  %9s  %s\n' "$(du -sh "$APP" | cut -f1)" "$APP"
+printf '  %9s  %s\n' "$(du -sh "$DMG" | cut -f1)" "$DMG"

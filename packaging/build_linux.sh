@@ -1,5 +1,11 @@
 #!/usr/bin/env bash
-# 构建 Linux 版本：dist/GenoPhe3D/GenoPhe3D + dist/GenoPhe3D-<版本>-linux-x86_64.tar.gz
+# 构建 Linux 版：dist/GenoPhe3D/GenoPhe3D + dist/GenoPhe3D-<版本>-linux-<架构>.tar.gz
+#
+# 用法：
+#   packaging/build_linux.sh
+#   GENOPHE3D_PYTHON=/path/to/python packaging/build_linux.sh
+#
+# 每一步都会核对产物，缺文件就带原因退出（不要把问题留到 upload-artifact 才发现）。
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -9,25 +15,40 @@ PYTHON="${GENOPHE3D_PYTHON:-python3}"
 APP_NAME="GenoPhe3D"
 export PYINSTALLER_CONFIG_DIR="${PYINSTALLER_CONFIG_DIR:-$PWD/build/pyinstaller-cache}"
 
+echo "==> 检查构建环境：$PYTHON"
 "$PYTHON" -c "import PySide6, PyInstaller" || {
   echo "缺少构建依赖：pip install pyinstaller" >&2
   exit 1
 }
 VERSION="$("$PYTHON" -c 'import sys; sys.path.insert(0, "."); from genophe3d.branding import APP_VERSION; print(APP_VERSION)')"
+echo "==> GenoPhe3D $VERSION"
 
+echo "==> 生成应用图标"
 "$PYTHON" packaging/make_icons.py
+
+echo "==> 编译预检（语法错误会在这里直接暴露，而不是进包后才失败）"
+"$PYTHON" -m compileall -q genophe3d tools start_genophe3d.py packaging/launcher.py \
+  || { echo "源码存在语法错误，已中止构建" >&2; exit 1; }
 
 echo "==> 汇集安装包母本（内置数据 + 示例照片）"
 "$PYTHON" tools/gather_payload.py build/stage/payload
 
+echo "==> PyInstaller 打包（首次构建可能需要数分钟）"
+mkdir -p build/logs
+LOG="build/logs/pyinstaller-$(date +%Y%m%d-%H%M%S).log"
 "$PYTHON" -m PyInstaller --noconfirm --clean \
   --workpath build/pyinstaller --distpath dist \
-  packaging/GenoPhe3D.spec
+  packaging/GenoPhe3D.spec > "$LOG" 2>&1 || { tail -30 "$LOG"; exit 1; }
+echo "    日志：$LOG"
 
-ARCH="$(uname -m)"
+BIN="dist/$APP_NAME/$APP_NAME"
+[[ -x "$BIN" ]] || { echo "构建失败：没有生成 $BIN" >&2; tail -30 "$LOG" >&2; exit 1; }
 
 echo "==> 精简动态库符号（只去掉本地符号，导出符号保持不变）"
 find "dist/$APP_NAME" -type f -name "*.so*" -size +8M -print0 | xargs -0 -n1 strip -x 2>/dev/null || true
+
+echo "==> 运行打包后的程序自检：--version"
+"$BIN" --version || { echo "构建失败：打好的程序无法启动（$BIN）" >&2; exit 1; }
 
 # 桌面入口与图标：解压后运行 install.sh 即可出现在应用菜单里
 cat > "dist/$APP_NAME/GenoPhe3D.desktop" <<'DESKTOP'
@@ -64,10 +85,13 @@ echo "卸载：删除 $TARGET 与 ~/.local/share/applications/GenoPhe3D.desktop 
 INSTALL
 chmod +x "dist/$APP_NAME/install.sh"
 
+ARCH="$(uname -m)"
 ARCHIVE="dist/${APP_NAME}-${VERSION}-linux-${ARCH}.tar.gz"
 tar -C dist -czf "$ARCHIVE" "$APP_NAME"
+[[ -s "$ARCHIVE" ]] || { echo "构建失败：没有生成 $ARCHIVE" >&2; exit 1; }
 
-echo "构建完成："
-echo "  可执行文件：dist/$APP_NAME/$APP_NAME"
-echo "  归档：$ARCHIVE"
+echo
+echo "构建完成，产物："
+printf '  %9s  %s\n' "$(du -sh "dist/$APP_NAME" | cut -f1)" "dist/$APP_NAME/$APP_NAME"
+printf '  %9s  %s\n' "$(du -sh "$ARCHIVE" | cut -f1)" "$ARCHIVE"
 echo "  安装：解压后运行 ./GenoPhe3D/install.sh（安装到 ~/.local/GenoPhe3D）"

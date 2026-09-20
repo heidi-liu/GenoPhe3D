@@ -79,11 +79,33 @@ Linux 上打（macOS 上也无法交叉编译）。仓库里已经准备好 GitH
 * 手动触发：仓库 Actions → **Build desktop packages** → Run workflow；
 * 打 tag 触发：`git tag v1.0.0 && git push origin v1.0.0`，构建完成后三个平台的
   安装包会自动挂到 GitHub Release 上；
-* 产物：`GenoPhe3D-<版本>-macOS.dmg`、`GenoPhe3D-<版本>-win64-setup.exe`、
-  `GenoPhe3D-<版本>-linux-<架构>.tar.gz`。
+* 运行环境：macOS（`macos-15`，Apple Silicon）、Windows（`windows-2025`，x64）、
+  Linux（`ubuntu-22.04`，glibc 更老，产物兼容性更好）；
+* 产物：
+
+  | 平台 | 文件 |
+  | --- | --- |
+  | macOS | `GenoPhe3D-<版本>-macOS.dmg` |
+  | Windows | `GenoPhe3D-<版本>-win64-setup.exe`、`GenoPhe3D-<版本>-win64-portable.zip` |
+  | Linux | `GenoPhe3D-<版本>-linux-x86_64.tar.gz` |
 
 工作流用 `pip install -r requirements-build.txt` 安装固定版本的依赖，
 然后调用与本地完全相同的三个构建脚本，保证「本地怎么打、CI 就怎么打」。
+每个平台的步骤顺序一致，任何一步不满足就立刻失败并打印原因：
+
+1. 安装固定版本依赖（Windows/Linux 用 CPU 版 torch，避免拖进 2.5 GB 的 CUDA 运行库）；
+2. 调用构建脚本（macOS/Linux 是 `.sh`，Windows 是 `packaging/build_windows.py`）；
+3. 打印 `dist/` 清单与 `build/logs/` 日志末尾；
+4. 按矩阵里声明的文件名逐个核对产物 —— 缺文件直接报错，不再拖到 upload-artifact
+   才出现「No files were found」；
+5. 运行 `packaging/verify_bundle.py` 自检产物（版本、打包内依赖、内置数据安装、
+   界面离屏渲染）；
+6. 上传 artifact（`if-no-files-found: error`），打 tag 时再挂到 Release。
+
+工作流里用到的 Action 都是 Node 24 版本（`actions/checkout@v5`、
+`actions/setup-python@v6`、`actions/upload-artifact@v7`、
+`softprops/action-gh-release@v3`），日志里不会再出现 Node 20 的弃用提示；
+构建失败时还会额外上传 `build/logs/` 里的日志，方便直接定位。
 
 ## 3. macOS
 
@@ -93,14 +115,18 @@ packaging/build_macos.sh
 # 只要 .app，不做 DMG（改代码频繁时更快）：GENOPHE3D_SKIP_DMG=1 packaging/build_macos.sh
 ```
 
-脚本依次完成：
+脚本依次完成（每一步失败都会立刻中断并打印原因）：
 
-1. 用 Qt 渲染矢量图标 → `build/assets/GenoPhe3D.icns`（直接写 ICNS 容器，不依赖 iconutil）；
-2. 运行 `tools/gather_payload.py`，把模型权重、色卡、参考数据与示例照片汇集到
+1. 检查构建依赖（PySide6 + PyInstaller）并读取版本号；
+2. 用 Qt 渲染矢量图标 → `build/assets/GenoPhe3D.icns`（直接写 ICNS 容器，不依赖 iconutil）；
+3. `compileall` 预检：源码语法错误在这里就暴露，不会拖到进包之后；
+4. 运行 `tools/gather_payload.py`，把模型权重、色卡、参考数据与示例照片汇集到
    `build/stage/payload`；
-3. 运行 PyInstaller 生成 `dist/GenoPhe3D.app`；
-4. 清理扩展属性并做临时签名（`codesign --sign -`）；
-5. 打包成 `dist/GenoPhe3D-<版本>-macOS.dmg`（内含「应用程序」软链接与安装说明）。
+5. 运行 PyInstaller 生成 `dist/GenoPhe3D.app`，完整日志写在 `build/logs/pyinstaller-*.log`；
+6. 精简动态库符号、清理扩展属性并做临时签名（`codesign --sign -`）；
+7. 跑一次 `GenoPhe3D --version`，先确认打出来的程序能启动；
+8. 打包成 `dist/GenoPhe3D-<版本>-macOS.dmg`（内含「应用程序」软链接与安装说明），
+   并核对 DMG 确实生成、最后打印各产物体积。
 
 产物：
 
@@ -145,18 +171,51 @@ xcrun stapler staple dist/GenoPhe3D-1.0.0-macOS.dmg
 ## 4. Windows
 
 ```bat
-packaging\build_windows.bat
+packaging\build_windows.bat                       :: 完整构建（含 Inno Setup 安装包）
+packaging\build_windows.bat --skip-installer      :: 只要绿色版目录 + 便携 zip
+packaging\build_windows.bat --require-installer   :: 找不到 Inno Setup 就报错
 set GENOPHE3D_PYTHON=C:\path\to\python.exe && packaging\build_windows.bat
 ```
 
-生成 `dist\GenoPhe3D\GenoPhe3D.exe`（绿色版）。
-若已安装 [Inno Setup 6](https://jrsoftware.org/isdl.php)，脚本会自动再生成安装包：
+产物：
 
 ```
-dist\GenoPhe3D-1.0.0-win64-setup.exe
+dist\GenoPhe3D\GenoPhe3D.exe                    绿色版目录（可直接运行）
+dist\GenoPhe3D-1.0.0-win64-setup.exe            Inno Setup 安装包
+dist\GenoPhe3D-1.0.0-win64-portable.zip         便携压缩包（顶层是 GenoPhe3D\）
+```
+
+`build_windows.bat` 只是一层薄封装，真正的逻辑在 `packaging/build_windows.py`：
+`cmd.exe` 对换行符（CRLF/LF）、`for /f`、延迟展开与代码页都很敏感，一旦解析出岔子
+会出现「脚本没真正执行、却返回成功」的情况 —— CI 会一路绿灯走到最后一步才报
+`No files were found with the provided path: dist/GenoPhe3D-*-win64-setup.exe`。
+换成 Python 之后，每一步都显式检查退出码与产物，失败立刻带着原因中断。
+
+脚本依次完成（每一步失败都会立刻中断并打印原因）：
+
+1. 检查构建依赖（PySide6 + PyInstaller）并读取版本号；
+2. 生成 `build\assets\GenoPhe3D.ico`；
+3. `tools/gather_payload.py` 汇集母本，并核对体积与示例照片数量是否合理；
+4. PyInstaller 打包到 `dist\GenoPhe3D\`，完整日志写在 `build\logs\build-windows-*.log`；
+5. 跑一次 `GenoPhe3D.exe --version`：先确认程序能起来，再去压几十分钟的安装包；
+6. 找 [Inno Setup 6](https://jrsoftware.org/isdl.php) 的 `ISCC.exe` 编译安装包。
+   查找顺序：`GENOPHE3D_ISCC` → `PATH` → `%ProgramFiles(x86)%\Inno Setup 6` →
+   Chocolatey 安装目录 → 注册表（含 WOW6432Node）。找不到时默认只警告并生成绿色版；
+   加 `--require-installer`（CI 默认打开，`CI=true` 时也强制）则直接报错，
+   避免「少了一个安装包还静默通过」；
+7. 生成便携 zip（顶层保留 `GenoPhe3D\` 目录）；
+8. 打印所有产物的体积清单。
+
+没有 Inno Setup 时先装一个：
+
+```powershell
+choco install innosetup -y            # 或 winget install -e --id JRSoftware.InnoSetup
 ```
 
 安装包会创建开始菜单快捷方式、可选桌面图标，并带卸载程序（`installer_windows.iss`）。
+`installer_windows.iss` 里的路径都通过 `/D` 传入，所以既可以被脚本调用，
+也可以在该目录下直接 `ISCC.exe installer_windows.iss` 手动编译。
+
 注意：Intel/AMD 与 ARM Windows 需要分别在对应架构的环境里构建。
 
 安装向导默认是英文界面。若要中文向导，把 Inno Setup 的中文语言包
@@ -170,7 +229,9 @@ packaging/build_linux.sh
 # 产物：dist/GenoPhe3D/GenoPhe3D 与 dist/GenoPhe3D-<版本>-linux-<架构>.tar.gz
 ```
 
-脚本会额外生成 `GenoPhe3D.desktop`、图标与 `install.sh`；解压后执行
+脚本会先做 `compileall` 预检、核对安装包母本，打包后再跑一次 `--version`
+确认程序能启动；日志写在 `build/logs/`。随后额外生成 `GenoPhe3D.desktop`、
+图标与 `install.sh`；解压后执行
 `./GenoPhe3D/install.sh` 即安装到 `~/.local/GenoPhe3D`（无需 root），
 应用菜单里会出现 GenoPhe3D，内置数据目录为
 `~/.local/GenoPhe3D/GenoPhe3D-Data`，删掉这个目录即完成卸载。
@@ -207,16 +268,28 @@ appimagetool dist/GenoPhe3D dist/GenoPhe3D-1.0.0-x86_64.AppImage
 
 ## 7. 验证清单
 
-构建完成后先跑自动验证脚本：
+构建完成后先跑自动验证脚本（macOS / Windows / Linux 通用）：
 
 ```bash
-packaging/verify_macos.sh                 # 默认检查 dist/GenoPhe3D.app
+python packaging/verify_bundle.py dist/GenoPhe3D/GenoPhe3D.exe             # Windows
+python packaging/verify_bundle.py dist/GenoPhe3D/GenoPhe3D                 # Linux
+python packaging/verify_bundle.py dist/GenoPhe3D.app/Contents/MacOS/GenoPhe3D
+
+packaging/verify_macos.sh      # macOS 上的快捷方式：默认加上 --full 的完整回归
 ```
 
-它会依次检查版本、打包内的分析环境、**内置数据安装**（`--install-data` 后逐项核对
-文件与示例照片数量）、分析子进程通道（真实跑一次 Step 2）、TensorFlow/Keras 通道
-（真实跑一次 Step 3，训练 1 个子模型 1 轮）以及首页 + 四步界面的离屏渲染。
-验证全程在临时目录里进行，不会动用户的配置与数据。也可以手工执行下面几项：
+`verify_bundle.py` 依次检查：
+
+1. `--version`：程序能启动，且版本号与 `genophe3d/branding.py` 一致；
+2. `--probe-env`：打包内的分析环境（NumPy / PyTorch / TensorFlow / ultralytics / SHAP …），
+   缺哪个模块会直接点名；
+3. `--install-data`：内置数据与示例照片能装进数据目录（逐项核对，不只看目录是否存在）；
+4. `--self-test`：离屏渲染首页、四个步骤页面、设置与关于对话框；
+5. `--full`：再真跑一次 Step 2（颜色校正）与 Step 3（表型预测，训练 1 个子模型 1 轮）。
+
+验证全程在临时目录里进行（`--work` 可指定），不会动用户的配置与数据。
+受限环境（例如某些沙箱）里 OpenMP / 共享内存可能让第 2 项误报，这时可以加
+`--lax` 只警告不中断；CI 里的自检默认是严格的。也可以手工执行下面几项：
 
 ```bash
 # 1. 程序能启动（macOS）
@@ -251,12 +324,40 @@ dist/GenoPhe3D.app/Contents/MacOS/GenoPhe3D --self-test /tmp/genophe3d-ui
 
 ## 8. 常见问题
 
+**CI 报 `No files were found with the provided path: dist/GenoPhe3D-*-win64-setup.exe`**
+这不是 upload-artifact 的问题，而是「构建脚本没有真正产出文件」。早期 Windows
+构建走 `cmd.exe /c packaging\build_windows.bat`，批处理一旦被换行符（CRLF/LF）、
+`for /f`、延迟展开或代码页弄乱，就可能根本没执行到 PyInstaller，却仍然返回 0，
+于是工作流一路绿灯走到最后一步才报「找不到文件」。现在：
+
+* 构建逻辑在 `packaging/build_windows.py` 里逐步检查退出码与产物（找不到 `ISCC.exe`、
+  PyInstaller 没产出 exe、母本不完整……都会当场报错）；
+* 工作流在上传前会按矩阵声明的文件名逐个核对 `dist/`，缺哪个就报哪个；
+* 失败时还会把 `build/logs/` 里的完整日志上传成 `<artifact>-logs`。
+
+`.gitattributes` 里也固定了 `*.bat / *.cmd / *.iss` 一律按 CRLF 检出，
+避免在 macOS/Linux 上改过之后 Windows 检出成 LF。
+
+**日志里的 `Node 20 is being deprecated` / `punycode` DeprecationWarning**
+前者只是提示：部分 Action 仍声明 Node 20，Runner 已改为用 Node 24 运行它。
+本工作流里的 Action 都已升到 Node 24 版本（`checkout@v5`、`setup-python@v6`、
+`upload-artifact@v7`、`action-gh-release@v3`），不会再出现这条提示。
+后者的 `DeprecationWarning` 来自 Node 运行时内部（Action 自身），属于提示信息，
+不影响构建结果。
+
+**Windows 构建报「没有找到 Inno Setup 6 的 ISCC.exe」**
+装一个即可：`choco install innosetup -y`（或 `winget install -e --id JRSoftware.InnoSetup`）；
+也可以用 `GENOPHE3D_ISCC` 指定 `ISCC.exe` 路径，或加 `--skip-installer`
+只生成绿色版目录 + 便携 zip。CI 里默认带 `--require-installer`（`CI=true` 时也强制），
+保证 Release 上不会少了安装包。
+
 **打包后点「开始运行」提示无法启动进程**
 说明子进程没有走 `--run-pipeline` 分支。检查 `genophe3d/core/runtime.py` 是否被正确打包，
 以及 `JobRunner._start_current` 里是否误把 argv[0] 替换成了外部解释器。
 
 **缺少 `ultralytics/cfg` 或 YOLO 报 `default.yaml` 找不到**
-spec 中已用 `collect_all("ultralytics")` 收集配置；若自行裁剪 spec，请保留这部分。
+spec 中用 `collect_data_files("ultralytics")` 收集配置（`collect_all` 会把 `.py`
+再复制一份当数据文件，白白多出上百 MB）；若自行裁剪 spec，请保留这部分。
 
 **TensorFlow 报 `Could not load library` / 符号缺失**
 多为构建机与目标机 CPU 指令集不一致，或打包时混入了不同来源的 TF 版本；

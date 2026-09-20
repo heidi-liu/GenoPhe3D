@@ -1,49 +1,24 @@
 @echo off
-rem 构建 Windows 可安装程序：dist\GenoPhe3D\GenoPhe3D.exe
-rem 若已安装 Inno Setup，则进一步生成 dist\GenoPhe3D-<版本>-win64-setup.exe
+rem GenoPhe3D Windows 构建入口（薄封装）。
+rem
+rem 真正的构建逻辑在 packaging\build_windows.py：cmd.exe 对换行符（CRLF/LF）、
+rem for /f、延迟展开与代码页都很敏感，历史上出现过「脚本没有真正执行、
+rem 但返回成功」的情况（CI 一路走到 upload-artifact 才发现 dist 里什么都没有）。
+rem 放进 Python 之后每一步都会显式检查退出码与产物，失败立刻中断。
 rem
 rem 用法：
-rem   packaging\build_windows.bat
+rem   packaging\build_windows.bat                     完整构建（含 Inno Setup 安装包）
+rem   packaging\build_windows.bat --skip-installer    只做绿色版目录 + 便携 zip
+rem   packaging\build_windows.bat --require-installer 找不到 Inno Setup 就报错
 rem   set GENOPHE3D_PYTHON=C:\path\to\python.exe && packaging\build_windows.bat
-setlocal enabledelayedexpansion
+setlocal
 
 set "REPO=%~dp0.."
 cd /d "%REPO%"
-
 if "%GENOPHE3D_PYTHON%"=="" set "GENOPHE3D_PYTHON=python"
-set "PYTHON=%GENOPHE3D_PYTHON%"
-set "APP_NAME=GenoPhe3D"
-set "PYINSTALLER_CONFIG_DIR=%CD%\build\pyinstaller-cache"
 
-echo ==^> 检查构建环境：%PYTHON%
-%PYTHON% -c "import PySide6, PyInstaller" || (echo 缺少构建依赖：pip install pyinstaller & exit /b 1)
+"%GENOPHE3D_PYTHON%" packaging\build_windows.py %*
+set "CODE=%ERRORLEVEL%"
 
-for /f "delims=" %%v in ('%PYTHON% -c "import sys;sys.path.insert(0,'.');from genophe3d.branding import APP_VERSION;print(APP_VERSION)"') do set "VERSION=%%v"
-echo ==^> GenoPhe3D %VERSION%
-
-echo ==^> 生成应用图标
-%PYTHON% packaging\make_icons.py || exit /b 1
-
-echo ==^> PyInstaller 打包（首次构建可能需要数分钟）
-%PYTHON% tools\gather_payload.py build\stage\payload || exit /b 1
-%PYTHON% -m PyInstaller --noconfirm --clean --workpath build\pyinstaller --distpath dist packaging\GenoPhe3D.spec || exit /b 1
-
-if not exist "dist\%APP_NAME%\%APP_NAME%.exe" (
-  echo 构建失败：没有生成 dist\%APP_NAME%\%APP_NAME%.exe
-  exit /b 1
-)
-
-echo ==^> 生成安装包
-set "ISCC=%ProgramFiles(x86)%\Inno Setup 6\ISCC.exe"
-if not exist "%ISCC%" set "ISCC=%ProgramFiles%\Inno Setup 6\ISCC.exe"
-if exist "%ISCC%" (
-  "%ISCC%" /DMyAppVersion=%VERSION% packaging\installer_windows.iss || exit /b 1
-  echo   已生成 dist\%APP_NAME%-%VERSION%-win64-setup.exe
-) else (
-  echo   [提示] 未检测到 Inno Setup 6，仅生成绿色版目录 dist\%APP_NAME%
-  echo         安装 Inno Setup 后重新运行本脚本即可生成 setup.exe
-)
-
-echo.
-echo 构建完成：dist\%APP_NAME%
-endlocal
+if not "%CODE%"=="0" echo [错误] 构建失败，退出码 %CODE%
+exit /b %CODE%
