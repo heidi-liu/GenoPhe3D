@@ -19,4 +19,4 @@ venv/
 
 *.npy
 *.npz
-*.zip
+# 注意：*.zip 不再忽略，由 .gitattributes 强制交给 Git LFS 管理
