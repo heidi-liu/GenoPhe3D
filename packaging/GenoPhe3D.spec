@@ -1,274 +1,231 @@
-# -*- mode: python ; coding: utf-8 -*-
-"""GenoPhe3D 的 PyInstaller 打包配置（macOS / Windows / Linux 通用）。
+name: Build desktop packages
 
-生成物：
-
-* macOS  : ``dist/GenoPhe3D.app``（再由 build_macos.sh 打成 .dmg）
-* Windows: ``dist/GenoPhe3D/GenoPhe3D.exe``（再由 Inno Setup 打成安装包）
-* Linux  : ``dist/GenoPhe3D/GenoPhe3D``
-
-打包内容分两部分：
-
-1. 程序代码与图标（``genophe3d/``）；
-2. **安装包母本** ``build/stage/payload`` → ``genophe3d/resources/payload``：
-   模型权重、色卡、参考数据与示例照片。程序第一次运行时把母本复制到安装目录
-   下的数据文件夹（见 ``genophe3d/core/datastore.py``），之后界面只用那一份，
-   用户可以修改，卸载时连数据目录一起删除即可。
-
-体积控制（详见 :func:`_drop_reason`）：
-
-* 不再用 ``collect_all``（它把 ``.py`` 也当数据文件复制一份，白白多出上百 MB）；
-* 丢掉 TensorFlow 头文件、各种 test 目录与 matplotlib 示例数据。
-
-注意：**不能**丢掉 ``libtensorflow_cc``——macOS 的
-``tensorflow/python/_pywrap_tensorflow_internal.so`` 直接链接它，缺了会
-``Library not loaded`` 而让 Step 3/4 起不来。它体积很大（约 560 MB），
-构建脚本会在打包后用 ``strip -x`` 去掉本地符号（能省约 270 MB）。
-同样**不能**丢掉 ``tensorflow/lite``：TensorFlow 2.15 的
-``import tensorflow`` 会连带导入 tflite 的 metrics 扩展模块。
-"""
-
-import os
-import sys
-from pathlib import Path
-
-from PyInstaller.utils.hooks import (
-    collect_data_files,
-    collect_dynamic_libs,
-    collect_submodules,
-)
-
-SPEC_DIR = Path(SPECPATH).resolve()
-REPO = SPEC_DIR.parent
-BUILD_DIR = REPO / "build"
-ASSETS_DIR = BUILD_DIR / "assets"
-
-sys.path.insert(0, str(REPO))
-from genophe3d.branding import APP_NAME, APP_ORGANIZATION, APP_VERSION  # noqa: E402
-
-block_cipher = None
-
-
-# ---------------------------------------------------------------------------
-# 体积控制：明显用不到的内容直接丢掉
-# ---------------------------------------------------------------------------
-#: 路径片段命中即丢弃（源路径与打包后的目标路径都按这个规则过滤）
-_DROP_DIR_PARTS = (
-    "/include/",
-    "/include_dirs/",
-    "/test/",
-    "/tests/",
-    "/testing/",
-    "/matplotlib/mpl-data/sample_data/",
-)
-#: 文件名以这些前缀开头即丢弃
-_DROP_NAME_PREFIXES = ()
-#: 这些后缀是源码 / 头文件 / 静态库，运行时用不到
-_DROP_SUFFIXES = (".a", ".h", ".hpp", ".c", ".cc", ".cu", ".cuh", ".pyx", ".pyi")
-
-
-def _drop_reason(path: str) -> str:
-    """返回需要丢弃的原因（不需要丢弃时返回空串）。"""
-    text = "/" + str(path).replace("\\", "/")
-    for part in _DROP_DIR_PARTS:
-        if part in text:
-            return part
-    name = text.rsplit("/", 1)[-1]
-    for prefix in _DROP_NAME_PREFIXES:
-        if name.startswith(prefix):
-            return prefix
-    if name.endswith(_DROP_SUFFIXES):
-        return name.rsplit(".", 1)[-1]
-    return ""
-
-
-def _keep(path: str) -> bool:
-    return not _drop_reason(path)
-
-
-def _filter(entries):
-    return [item for item in entries if _keep(item[0])]
-
-
-# ---------------------------------------------------------------------------
-# 资源
-# ---------------------------------------------------------------------------
-datas = [(str(REPO / "genophe3d" / "resources"), "genophe3d/resources")]
-
-# 安装包母本（tools/gather_payload.py 汇集到 build/stage/payload）
-payload = BUILD_DIR / "stage" / "payload"
-payload_size = 0
-if payload.is_dir():
-    datas.append((str(payload), "genophe3d/resources/payload"))
-    payload_size = sum(item.stat().st_size for item in payload.rglob("*") if item.is_file())
-    print(f"[spec] 安装包母本：{payload}（{payload_size / 1024 / 1024:.1f} MB）")
-else:
-    print(
-        f"[spec] 警告：没有找到 {payload}，打包后的程序将没有内置数据与示例数据。"
-        "请先运行 tools/gather_payload.py"
-    )
-
-binaries = []
-hiddenimports = sorted(collect_submodules("genophe3d"))
-
-# 重依赖：只把「真正的数据文件 + 动态库 + 子模块」收进来。
-# 不再用 collect_all：它会把 .py 源码也复制成数据文件，多出上百 MB。
-for package in ("ultralytics", "shap", "tensorflow", "torch", "torchvision", "sklearn"):
-    try:
-        datas += _filter(collect_data_files(package))
-        binaries += _filter(collect_dynamic_libs(package))
-        hiddenimports += collect_submodules(package)
-    except Exception as exc:  # noqa: BLE001 - 缺少某个可选包时继续打包
-        print(f"[spec] 跳过 {package}: {exc}")
-
-for package in ("cv2", "h5py", "matplotlib", "pandas", "scipy", "numpy", "PIL", "yaml"):
-    try:
-        datas += _filter(collect_data_files(package))
-    except Exception as exc:  # noqa: BLE001
-        print(f"[spec] {package} 数据收集失败：{exc}")
-
-hiddenimports += [
-    "genophe3d.pipeline.segmentation_yolo",
-    "genophe3d.pipeline.color_calibration",
-    "genophe3d.pipeline.mtrn_resnet",
-    "genophe3d.pipeline.interpretation_plots",
-    "genophe3d.pipeline.prediction_evaluation",
-    "genophe3d.core.env_check",
-    "genophe3d.core.datastore",
-    "genophe3d.ui.pages.home",
-    "genophe3d.ui.pages.step1",
-    "genophe3d.ui.pages.step2",
-    "genophe3d.ui.pages.step3",
-    "genophe3d.ui.pages.step4",
-    "genophe3d.ui.pages.settings_dialog",
-    "genophe3d.ui.data_card",
-    "sklearn.utils._typedefs",
-    "sklearn.neighbors._partition_nodes",
-    "scipy._lib.array_api_compat.numpy.fft",
-]
-
-# 明显用不到的大块头，排除后安装包小很多
+# 触发方式：
+#   * 手动运行（Actions → Build desktop packages → Run workflow）
+#   * 打 tag（v1.0.0 之类）时自动构建并把安装包挂到 Release
 #
-# 注意：不要把 ``keras.applications`` 加进来。Keras 2.15 的 ``keras/__init__.py``
-# 里就有 ``from keras import applications``，一旦把这个子模块排除，冻结后的程序
-# 里 ``import keras`` 会直接抛
-# ``ImportError: cannot import name 'applications' from partially initialized
-# module 'keras'``，Step 3（表型预测）与 Step 4（模型解释）会因为
-# ``from tensorflow.keras import layers`` 失败而无法启动。
-# 该子模块体积很小（约 0.9 MB），保留它的代价远低于分析步骤无法运行。
-excludes = [
-    "tkinter",
-    "PyQt5",
-    "PyQt6",
-    "PySide2",
-    "IPython",
-    "jupyter",
-    "notebook",
-    "pytest",
-    "sphinx",
-    "tensorflow_datasets",
-    "tensorboard",
-    # ultralytics 只是可选地用 polars 导出表格，本项目不用（省 ~115 MB）
-    "polars",
-]
+# 三个平台各自在本机打包（PyInstaller 不能跨平台），构建脚本与本地完全一致：
+#   macOS  → packaging/build_macos.sh
+#   Windows→ packaging/build_windows.py（批处理只做薄封装）
+#   Linux  → packaging/build_linux.sh
+# 构建完成后先自检产物（版本、打包内环境、内置数据、界面离屏渲染），
+# 再上传 artifact，最后（仅打 tag 时）挂到 Release。
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
 
-# 不要把 pkg_resources 打进冻结程序。
-#
-# PyInstaller 只要收进 pkg_resources，就会挂上 ``pyi_rth_pkgres`` 运行时钩子；
-# 该钩子在**程序启动阶段**导入 pkg_resources，而 setuptools 78–80 的 pkg_resources
-# 会以顶层名字导入 vendored 的 ``jaraco.text`` / ``jaraco.context`` /
-# ``backports.tarfile``，静态分析收不全 backports —— 于是「打包成功、程序一启动就崩」：
-#
-#     ModuleNotFoundError: No module named 'backports'
-#
-# （2026-09-20 的 macOS / Linux CI 就是这样失败的：注意 backports/jaraco 只有在
-#  import 过 setuptools 之后才可解析，所以「按需补 hidden import」并不可靠。）
-# 依赖清单已把 setuptools 固定到 84（>=81 起不再提供 pkg_resources），这里再显式
-# 排除一次做双保险；本项目与全部分析依赖都不 import pkg_resources。
-excludes.append("pkg_resources")
+permissions:
+  contents: read
 
-if sys.platform == "darwin":
-    icon = str(ASSETS_DIR / "GenoPhe3D.icns")
-else:
-    icon = str(ASSETS_DIR / "GenoPhe3D.ico")
-if not Path(icon).exists():
-    icon = None
+# 同一个分支/tag 只保留一次构建，避免重复的 Runner 与 Release 竞争
+concurrency:
+  group: build-desktop-${{ github.ref }}
+  cancel-in-progress: true
 
-info_plist = {
-    "CFBundleName": APP_NAME,
-    "CFBundleDisplayName": APP_NAME,
-    "CFBundleIdentifier": "com.genophe3d.desktop",
-    "CFBundleShortVersionString": APP_VERSION,
-    "CFBundleVersion": APP_VERSION,
-    "CFBundleExecutable": APP_NAME,
-    "NSHumanReadableCopyright": f"{APP_ORGANIZATION} · MTRN-iPP",
-    "NSHighResolutionCapable": True,
-    "LSMinimumSystemVersion": "11.0",
-    "LSApplicationCategoryType": "public.app-category.education",
-    "NSRequiresAquaSystemAppearance": False,
-}
+env:
+  # 需要临时放宽产物自检（例如受限环境里 OpenMP/共享内存误报）时改成 --lax
+  GENOPHE3D_VERIFY_ARGS: ""
+  PYTHONIOENCODING: utf-8
 
-a = Analysis(
-    [str(SPEC_DIR / "launcher.py")],
-    pathex=[str(REPO)],
-    binaries=binaries,
-    datas=datas,
-    hiddenimports=hiddenimports,
-    hookspath=[],
-    hooksconfig={},
-    runtime_hooks=[],
-    excludes=excludes,
-    win_no_prefer_redirects=False,
-    win_private_assemblies=False,
-    cipher=block_cipher,
-    noarchive=False,
-)
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 180
+    permissions:
+      # 打 tag 时 softprops/action-gh-release 需要写权限，其余情况只读
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macOS (arm64)
+            os: macos-15
+            python: "3.10"
+            artifact: GenoPhe3D-macOS
+            command: bash packaging/build_macos.sh
+            executable: dist/GenoPhe3D.app/Contents/MacOS/GenoPhe3D
+            output: dist/GenoPhe3D-*-macOS.dmg
+            release-files: dist/GenoPhe3D-*-macOS.dmg
+          - name: Windows x64
+            os: windows-2025
+            python: "3.10"
+            artifact: GenoPhe3D-Windows
+            command: python packaging/build_windows.py --require-installer
+            executable: dist/GenoPhe3D/GenoPhe3D.exe
+            output: |
+              dist/GenoPhe3D-*-win64-setup.exe
+              dist/GenoPhe3D-*-win64-portable.zip
+            release-files: |
+              dist/GenoPhe3D-*-win64-setup.exe
+              dist/GenoPhe3D-*-win64-portable.zip
+          - name: Linux x86_64
+            # 22.04 的 glibc 更老，产出的 tar.gz 能在更多发行版上直接运行；
+            # 换成 ubuntu-24.04 会抬高最低 glibc 要求，非必要不要动。
+            os: ubuntu-22.04
+            python: "3.10"
+            artifact: GenoPhe3D-Linux
+            command: bash packaging/build_linux.sh
+            executable: dist/GenoPhe3D/GenoPhe3D
+            output: dist/GenoPhe3D-*-linux-*.tar.gz
+            release-files: dist/GenoPhe3D-*-linux-*.tar.gz
 
-# 收集阶段已经过滤过一遍，这里再按目标路径过滤一次：PyInstaller 的 hook
-# （例如 tensorflow 自己的 hook）可能又把前面丢掉的文件加回来。
-_before = len(a.binaries) + len(a.datas)
-a.binaries = _filter(a.binaries)
-a.datas = _filter(a.datas)
-_after = len(a.binaries) + len(a.datas)
-print(f"[spec] 体积裁剪：{_before - _after} 个文件被排除，剩余 {_after} 个")
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v5
 
-pyz = PYZ(a.pure, a.zipped_data, cipher=block_cipher)
+      - name: 安装 Python ${{ matrix.python }}
+        uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: requirements-build.txt
 
-exe = EXE(
-    pyz,
-    a.scripts,
-    [],
-    exclude_binaries=True,
-    name=APP_NAME,
-    debug=False,
-    bootloader_ignore_signals=False,
-    strip=sys.platform != "win32",
-    upx=False,
-    console=False,
-    disable_windowed_traceback=False,
-    argv_emulation=False,
-    target_arch=None,
-    codesign_identity=None,
-    entitlements_file=str(SPEC_DIR / "entitlements.plist") if sys.platform == "darwin" else None,
-    icon=icon,
-)
+      - name: 释放磁盘空间（Linux）
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          # 删掉运行器里用不到的大块预装工具，为安装依赖（TensorFlow 等）留出空间。
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+                      /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          sudo apt-get clean
+          echo "释放后磁盘余量："
+          df -h /
 
-coll = COLLECT(
-    exe,
-    a.binaries,
-    a.zipfiles,
-    a.datas,
-    strip=sys.platform != "win32",
-    upx=False,
-    upx_exclude=[],
-    name=APP_NAME,
-)
+      - name: 安装依赖
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip
+          # Linux/Windows 先装 CPU 版 torch：默认的 torch 会拖进约 2.5GB 的 NVIDIA
+          # CUDA 运行库，既撑爆磁盘、又让安装包臃肿。macOS 的 torch 本来就没有 CUDA，
+          # 这样三个平台也保持一致。（分析本身在 CPU 上即可运行。）
+          if [ "${{ runner.os }}" != "macOS" ]; then
+            python -m pip install "torch==2.6.0+cpu" "torchvision==0.21.0+cpu" \
+              --extra-index-url https://download.pytorch.org/whl/cpu
+          fi
+          python -m pip install -r requirements-build.txt
+          python - <<'PY'
+          import sys
+          import torch
+          print("torch", torch.__version__, "| CUDA:", torch.version.cuda)
+          if torch.version.cuda:
+              sys.exit("检测到 CUDA 版 torch（应为 CPU 版）：会显著撑大安装包并占满磁盘")
+          PY
 
-if sys.platform == "darwin":
-    app = BUNDLE(
-        coll,
-        name=f"{APP_NAME}.app",
-        icon=icon,
-        bundle_identifier="com.genophe3d.desktop",
-        info_plist=info_plist,
-    )
+      - name: 安装 Linux 系统依赖（Qt 运行库，PySide6 离屏渲染需要）
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libegl1 libgl1 libglib2.0-0 libxkbcommon-x11-0 libxcb-icccm4 libxcb-image0 \
+            libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 \
+            libxcb-cursor0 libdbus-1-3 libfontconfig1 libfreetype6 patchelf
+
+      - name: 安装 Inno Setup（Windows 安装包编译器）
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          # 立刻确认 ISCC.exe 可用，并把它交给构建脚本：
+          # 找不到就在这里失败，而不是等到 upload-artifact 才发现没有 setup.exe。
+          $candidates = @(
+            "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+            "$env:ProgramFiles\Inno Setup 6\ISCC.exe"
+          )
+          $iscc = Get-ChildItem -Path $candidates -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $iscc) { throw "没有找到 Inno Setup 的 ISCC.exe（choco install innosetup 是否成功？）" }
+          Write-Host "ISCC: $($iscc.FullName)"
+          "GENOPHE3D_ISCC=$($iscc.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: 环境自检（确认依赖齐全）
+        shell: bash
+        run: |
+          python - <<'PY'
+          import importlib
+          for name in ("PySide6.QtWidgets", "PySide6.QtSvg", "torch", "tensorflow",
+                       "keras", "ultralytics", "shap", "sklearn", "cv2", "numpy",
+                       "pandas", "matplotlib", "h5py"):
+              importlib.import_module(name)
+              print("ok", name)
+          PY
+
+      - name: 构建安装包
+        shell: bash
+        run: |
+          # macOS / Linux 的构建脚本用 GENOPHE3D_PYTHON 指定解释器；
+          # Windows 走 packaging/build_windows.py，直接用当前解释器（setup-python 装的），
+          # 不用经 cmd.exe，也就绕开了批处理解析与换行符的一堆坑。
+          if [ "${{ runner.os }}" != "Windows" ]; then
+            export GENOPHE3D_PYTHON="$(python -c 'import sys; print(sys.executable)')"
+            echo "使用解释器：$GENOPHE3D_PYTHON"
+          fi
+          ${{ matrix.command }}
+
+      - name: 构建产物清单（诊断）
+        if: always()
+        shell: bash
+        run: |
+          echo "=== dist/ 顶层 ==="
+          ls -la dist 2>/dev/null || echo "（没有 dist 目录）"
+          echo "=== 构建日志末尾 ==="
+          for file in build/logs/*.log; do
+            [ -f "$file" ] || continue
+            echo "--- $file ---"
+            tail -40 "$file"
+          done
+
+      - name: 校验产物齐全（缺文件立刻报错）
+        shell: bash
+        run: |
+          missing=0
+          while IFS= read -r pattern; do
+            pattern="$(printf '%s' "$pattern" | tr -d '\r' | xargs)"
+            [ -n "$pattern" ] || continue
+            matched=0
+            for file in $pattern; do
+              [ -e "$file" ] || continue
+              matched=1
+              printf '  产物：%s  %s\n' "$(du -h "$file" | cut -f1)" "$file"
+            done
+            if [ "$matched" -eq 0 ]; then
+              echo "缺少产物：$pattern" >&2
+              missing=1
+            fi
+          done <<< "${{ matrix.output }}"
+          exit $missing
+
+      - name: 运行产物自检（版本 / 打包内环境 / 内置数据 / 界面）
+        shell: bash
+        run: |
+          python packaging/verify_bundle.py "${{ matrix.executable }}" \
+            --work build/verify ${{ env.GENOPHE3D_VERIFY_ARGS }}
+
+      - name: 上传构建产物
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.output }}
+          if-no-files-found: error
+          # 安装包/镜像/归档本身已是压缩格式，再压一遍只会白白耗费时间
+          compression-level: 0
+          overwrite: true
+
+      - name: 上传构建日志（失败时便于定位）
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.artifact }}-logs
+          path: build/logs
+          if-no-files-found: ignore
+          retention-days: 7
+          overwrite: true
+
+      - name: 上传到 Release（仅打 tag 时）
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v3
+        with:
+          files: ${{ matrix.release-files }}
+          fail_on_unmatched_files: true

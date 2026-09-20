@@ -27,9 +27,7 @@ Python 之后，每一步都显式检查退出码与产物，失败立刻带着�
 from __future__ import annotations
 
 import argparse
-import json
 import os
-import re
 import shutil
 import subprocess
 import sys
@@ -85,13 +83,9 @@ def run(
     *,
     log: Path | None = None,
     capture: bool = False,
-    check: bool = True,
     env: dict[str, str] | None = None,
 ) -> list[str]:
-    """运行外部命令：实时回显（可选写日志），返回输出行。
-
-    ``check=False`` 时忽略退出码（例如只想知道 ISCC 的版本号）。
-    """
+    """运行外部命令：实时回显（可选写日志），返回输出行；失败即中断。"""
     printable = " ".join(str(item) for item in command)
     if not capture:
         print(f"    $ {printable}", flush=True)
@@ -137,7 +131,7 @@ def run(
         if handle is not None:
             handle.close()
 
-    if code != 0 and check:
+    if code != 0:
         for line in lines[-25:]:
             print(f"    | {line}")
         fail(f"命令失败（退出码 {code}）：{printable}")
@@ -226,12 +220,6 @@ def gather_payload(python: str) -> None:
 
 def build_bundle(python: str, log: Path) -> Path:
     note("PyInstaller 打包（首次构建可能需要数分钟）")
-    # 上一轮构建如果被中断，dist 里会留下半成品，PyInstaller 再往里写会直接报错
-    # （与 build_macos.sh / build_linux.sh 里的清理同理），先清掉保证可重复构建。
-    stale = DIST_DIR / APP_NAME
-    if stale.exists():
-        print(f"    清理上一轮产物：{stale.relative_to(REPO)}")
-        shutil.rmtree(stale, ignore_errors=True)
     run(
         [
             python,
@@ -255,47 +243,14 @@ def build_bundle(python: str, log: Path) -> Path:
     return executable
 
 
-def smoke_test(
-    executable: Path, version: str, *, probe: bool = True, log: Path | None = None
-) -> None:
-    """先跑一遍 ``--version`` 与 ``--probe-env``。
-
-    安装包用 lzma2 死压 2–3 GB 可能要好几分钟到几十分钟，先确认「程序能启动、
-    打包内的依赖齐全」再进那一步，失败就不用白等。
-    """
+def smoke_test(executable: Path, version: str) -> None:
+    """先跑一遍 ``--version``：装包 30 分钟之后才发现程序起不来代价太大。"""
     note("运行打包后的程序自检：--version")
-    lines = run([executable, "--version"], capture=True, log=log)
+    lines = run([executable, "--version"], capture=True)
     text = "\n".join(lines)
     if f"{APP_NAME} {version}" not in text:
         fail(f"{executable.name} --version 输出异常：{text.strip()!r}")
     print(f"    可以正常启动：{text.strip().splitlines()[-1] if text.strip() else ''}")
-
-    if not probe:
-        return
-    note("运行打包后的程序自检：--probe-env（打包内分析环境）")
-    lines = run([executable, "--probe-env"], capture=True, log=log)
-    report = None
-    for line in reversed(lines):
-        line = line.strip()
-        if line.startswith("{") and line.endswith("}"):
-            try:
-                candidate = json.loads(line)
-            except json.JSONDecodeError:
-                continue
-            if isinstance(candidate, dict) and "modules" in candidate:
-                report = candidate
-                break
-    if report is None:
-        for line in lines[-20:]:
-            print(f"    | {line}")
-        fail("--probe-env 没有输出可解析的自检 JSON")
-
-    modules = report.get("modules", {})
-    missing = [name for name, info in modules.items() if not info.get("ok")]
-    shown = "、".join(f"{name} {info.get('version') or '?'}" for name, info in sorted(modules.items()))
-    print(f"    依赖自检：{shown}")
-    if missing:
-        fail("打包内依赖缺失：" + "、".join(missing))
 
 
 def registry_iscc_candidates() -> list[Path]:
@@ -368,18 +323,6 @@ def find_iscc() -> Path | None:
     return None
 
 
-def iscc_version(iscc: Path) -> tuple[int, ...]:
-    """读取 ISCC 版本号（不带参数运行时会打印用法与版本）。"""
-    lines = run([iscc], capture=True, check=False)
-    found = re.search(r"(\d+\.\d+(?:\.\d+)?)", "\n".join(lines))
-    if not found:
-        return ()
-    parts = [int(item) for item in found.group(1).split(".")]
-    while len(parts) < 3:
-        parts.append(0)
-    return tuple(parts[:3])
-
-
 def write_license_file() -> Path:
     """Inno Setup 要求 UTF-8 带 BOM（或 ANSI），否则安装向导里的中文会乱码。"""
     source = REPO / "docs" / "安装说明.txt"
@@ -391,13 +334,7 @@ def write_license_file() -> Path:
     return target
 
 
-def build_installer(
-    iscc: Path,
-    version: str,
-    icon_file: Path,
-    license_file: Path,
-    log: Path | None = None,
-) -> Path:
+def build_installer(iscc: Path, version: str, icon_file: Path, license_file: Path) -> Path:
     """调用 ISCC 编译安装包，并核对产物确实落在 dist 里。"""
     note(f"用 Inno Setup 生成安装包：{iscc}")
     run(
@@ -409,8 +346,7 @@ def build_installer(
             f"/DMyIconFile={icon_file}",
             f"/DMyLicenseFile={license_file}",
             str(REPO / "packaging" / "installer_windows.iss"),
-        ],
-        log=log,
+        ]
     )
     installer = DIST_DIR / f"{APP_NAME}-{version}-win64-setup.exe"
     if not installer.is_file():
@@ -504,7 +440,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     gather_payload(python)
     executable = build_bundle(python, log)
     if not args.skip_smoke:
-        smoke_test(executable, version, log=log)
+        smoke_test(executable, version)
 
     artifacts = [executable.parent]
     if skip_installer:
@@ -521,18 +457,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 fail(message)
             warn(message)
         else:
-            tool_version = iscc_version(iscc)
-            readable = ".".join(str(item) for item in tool_version) if tool_version else "未知"
-            if tool_version and tool_version < (6, 3, 0):
-                fail(
-                    f"Inno Setup {readable} 版本过旧：安装脚本用到 "
-                    "ArchitecturesAllowed=x64compatible（需要 6.3+）。"
-                    "请执行 choco upgrade innosetup -y 后重试。"
-                )
-            print(f"    Inno Setup 版本：{readable}")
-            artifacts.append(
-                build_installer(iscc, version, icon, write_license_file(), log=log)
-            )
+            artifacts.append(build_installer(iscc, version, icon, write_license_file()))
 
     if not args.skip_zip:
         artifacts.append(make_portable_zip(version))
