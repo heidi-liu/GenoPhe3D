@@ -75,7 +75,12 @@ def dispatch(argv: Sequence[str], *, self_test: SelfTest | None = None) -> int |
     if runtime.PROBE_FLAG in tail:
         from .core import env_check
 
-        print(json.dumps(env_check.collect_report(), ensure_ascii=False), flush=True)
+        # --probe-env 后面可以带模块名（界面按组探测，每个子进程只加载一类框架，
+        # 否则 macOS 上 torch 与 TensorFlow 的 OpenMP 运行时会互相打架）；
+        # 不带名字表示探测全部（CI 直接调用时就是这样）。
+        index = arguments.index(runtime.PROBE_FLAG)
+        names = [item for item in arguments[index + 1 :] if not item.startswith("-")]
+        print(json.dumps(env_check.collect_report(names or None), ensure_ascii=False), flush=True)
         return finish(0)
 
     if "--self-test" in tail:

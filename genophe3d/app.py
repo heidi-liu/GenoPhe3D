@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import os
 import sys
+import threading
 import traceback
 from datetime import datetime
 from pathlib import Path
@@ -33,11 +34,31 @@ from .ui.icons import app_icon
 from .ui.main_window import MainWindow
 from .ui.theme import apply_theme
 
+#: ``--self-test`` 的看门狗：正常几十秒，超过这么久一定是卡住了，直接结束进程。
+#: 没有它，一个没人能点的对话框或一次 Qt 清理死锁就会让 CI 干等满 30 分钟。
+SELF_TEST_WATCHDOG = 240.0
+
+
 def run_self_test(out_dir: str) -> int:
     """离屏渲染界面并检查关键环节，用于打包产物的自动化验证。
 
     返回 0 表示界面构建、首页、四步页面渲染、环境自检都正常。
     """
+    def _bail() -> None:
+        print(f"[ERROR] 界面自检超过 {SELF_TEST_WATCHDOG:.0f} 秒仍未结束，强制退出", flush=True)
+        os._exit(2)
+
+    watchdog = threading.Timer(SELF_TEST_WATCHDOG, _bail)
+    watchdog.daemon = True
+    watchdog.start()
+    try:
+        return _run_self_test(out_dir)
+    finally:
+        watchdog.cancel()
+
+
+def _run_self_test(out_dir: str) -> int:
+    """自检正文（由 :func:`run_self_test` 加上看门狗后调用）。"""
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
     from pathlib import Path
 

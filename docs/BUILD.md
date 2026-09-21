@@ -420,6 +420,22 @@ UTF-8，所以只有 Windows 中招。
 以后再遇到卡住，先看日志最后一行：写着「复制：builtin/models/xxx.pt」就是卡在复制，
 只有一句 traceback 就是程序自己的异常（新版本一定会打出来），而不是数据本身。
 
+**macOS CI 卡在「界面离屏自检」（第 4 步超时，日志里只有一行 Qt 字体提示）**
+根因是 `--probe-env` 后面带的模块名没有被转发。界面按组探测依赖
+（`env_check.PROBE_GROUPS`：基础库 / PyTorch 系 / TensorFlow 系），**每个子进程只加载
+一类框架**；名字一丢，每个子进程都会把 torch 与 TensorFlow 一起加载 —— 这正是文档里
+macOS 上 OpenMP / 共享内存冲突的来源，探测子进程会卡住，于是自检按「默认 → 单线程 →
+原样 → 最小环境 → shell」一轮轮重试（最多 4 轮 × 120 秒 × 3 组），表现就是「一声不响
+地卡到超时」。2026-09-21 合并命令行分派表时丢过一次，现在三处一起兜住：
+
+* `genophe3d/cli.py` 转发模块名，`tools/ci_check.py env` 增加一条断言
+  （`--probe-env numpy pandas` 必须只返回这两个模块）把这个契约钉住；
+* 标准流改成**行缓冲**（`runtime.ensure_std_streams`）：冻结的程序写管道默认块缓冲，
+  进程被超时杀掉时缓冲区里的进度会全部丢掉 —— 日志上只剩一个「超时」；
+* `--self-test` 加了 **240 秒看门狗**（`genophe3d/app.py`）：任何一步卡住（没人能点的
+  对话框、Qt 清理死锁、探测子进程冲突）都会打印一行并强制退出（退出码 2），
+  不会再干等满 30 分钟。
+
 **冻结后的程序一启动就报 `ModuleNotFoundError: No module named 'backports'`**
 setuptools 78–80 的 `pkg_resources` 会以顶层名字导入 vendored 的 `jaraco.*` 与
 `backports.tarfile`，而 PyInstaller 的静态分析收不全 `backports`，于是冻结后的程序

@@ -302,6 +302,26 @@ def check_env(_args: argparse.Namespace) -> int:
         else:
             report.ok(f"依赖齐全：{'、'.join(group)}")
 
+    # ``--probe-env`` 后面的模块名必须被原样转发：界面按组探测（每个子进程只加载一类
+    # 框架，见 env_check.PROBE_GROUPS）完全依赖它。2026-09-21 合并命令行分派表时丢过
+    # 一次名字，后果是每个子进程同时加载 torch 与 TensorFlow —— macOS 上会撞上 OpenMP
+    # 共享内存冲突，界面自检在那一步长时间卡住（CI 表现为超时）。这里把契约钉住。
+    code = (
+        "import contextlib, io, json, sys\n"
+        "sys.path.insert(0, '.')\n"
+        "from genophe3d.cli import dispatch\n"
+        "buf = io.StringIO()\n"
+        "with contextlib.redirect_stdout(buf):\n"
+        "    exit_code = dispatch(['GenoPhe3D', '--probe-env', 'numpy', 'pandas'])\n"
+        "modules = sorted(json.loads(buf.getvalue().strip().splitlines()[-1])['modules'])\n"
+        "print('    --probe-env numpy pandas ->', modules, '（退出码', exit_code, '）')\n"
+        "sys.exit(0 if modules == ['numpy', 'pandas'] and exit_code == 0 else 1)\n"
+    )
+    if _run_child(code, (), env) != 0:
+        report.bad("--probe-env 没有按参数只探测指定模块（分组探测与界面自检都依赖它）")
+    else:
+        report.ok("--probe-env 按参数分组探测")
+
     # 打包必须用 CPU 版 torch：默认 wheel 会拖进约 2.5 GB 的 CUDA 运行库，
     # 既撑爆 Runner 磁盘，也让安装包白白变大。
     code = (

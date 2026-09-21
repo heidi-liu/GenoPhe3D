@@ -232,10 +232,14 @@ def ensure_std_streams() -> None:
 
 
 def harden_text_stream(stream: object) -> bool:
-    """让一个文本流「写中文不再抛异常」；做不到时返回 ``False``。
+    """让一个文本流「写中文不再抛异常、输出不留到最后才冒出来」。
 
     只改编码与错误处理，不替换流对象本身：pytest、重定向等自己接管 ``sys.stdout``
     的场景不会被这里动到，改不了就保持原样。
+
+    非控制台（管道 / 文件，也就是 CI 与界面读子进程输出）额外打开行缓冲：冻结后的
+    程序写管道默认是块缓冲，进程被超时杀掉时缓冲区里的进度会全部丢掉，日志上只剩
+    一个「超时」，看不出卡在哪一步。
     """
     reconfigure = getattr(stream, "reconfigure", None)
     if reconfigure is None:  # 不是 TextIOWrapper（例如内存缓冲区）：本来就能写中文
@@ -245,8 +249,12 @@ def harden_text_stream(stream: object) -> bool:
     except (AttributeError, ValueError, OSError):
         interactive = False
     try:
-        # encoding=None 表示「保持当前编码」，只放宽错误处理
-        reconfigure(encoding=None if interactive else "utf-8", errors="replace")
+        # encoding=None 表示「保持当前编码」（控制台沿用用户代码页）
+        reconfigure(
+            encoding=None if interactive else "utf-8",
+            errors="replace",
+            line_buffering=True,
+        )
     except (ValueError, OSError, TypeError):  # pragma: no cover - 流已关闭等
         return False
     return True
