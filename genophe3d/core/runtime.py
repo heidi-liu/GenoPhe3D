@@ -199,22 +199,57 @@ def is_bundled_command(argv: Sequence[str]) -> bool:
 # 冻结态下的入口分派
 # ---------------------------------------------------------------------------
 def ensure_std_streams() -> None:
-    """保证标准输出/标准错误可用。
+    """保证标准输出/标准错误可用，而且**能写中文**。
 
-    macOS/Windows 上以窗口模式打包的程序在缺少控制台时，
-    ``sys.stdout`` 可能为 ``None``；分析子进程依赖标准输出回传协议行，
-    这里把真实的文件描述符重新包装成文本流。
+    两件事：
+
+    1. 窗口模式（``console=False``）打包的程序在缺少控制台时 ``sys.stdout`` 可能
+       是 ``None``，这里用真实的文件描述符补一个文本流；
+    2. 更隐蔽的是**编码**：冻结后的 Windows 产物即使设了
+       ``PYTHONIOENCODING=utf-8``，``sys.stdout`` 仍可能是系统代码页（英文 Runner
+       上是 cp1252），写中文直接抛 ``UnicodeEncodeError`` —— 这正是 CI 上
+       ``--install-data`` 「卡住 1800 秒」的根因：异常在窗口模式里变成 PyInstaller
+       的对话框，没人点就永远不退出。macOS / Linux 默认 UTF-8，所以只有 Windows 中招。
+
+    编码策略：输出到管道 / 文件（CI、界面读取子进程输出）统一 **UTF-8**，读取那一侧
+    （``env_check``、``verify_bundle.py``、界面的任务日志）本来就是按 UTF-8 解码的；
+    输出到真正的控制台则保留用户代码页（GBK 控制台里强制 UTF-8 会变乱码），
+    只把错误处理放宽成 ``replace``：宁可显示 ``?``，也不要因为一行中文崩掉。
     """
     for name, fd in (("stdout", 1), ("stderr", 2)):
-        if getattr(sys, name, None) is not None:
-            continue
-        try:
-            setattr(sys, name, os.fdopen(os.dup(fd), "w", encoding="utf-8", errors="replace", buffering=1))
-        except OSError:
+        stream = getattr(sys, name, None)
+        if stream is None:
             try:
-                setattr(sys, name, open(os.devnull, "w", encoding="utf-8"))
-            except OSError:  # pragma: no cover - 极端情况
-                pass
+                stream = os.fdopen(os.dup(fd), "w", encoding="utf-8", errors="replace", buffering=1)
+            except OSError:
+                try:
+                    stream = open(os.devnull, "w", encoding="utf-8")
+                except OSError:  # pragma: no cover - 极端情况
+                    continue
+            setattr(sys, name, stream)
+            continue
+        harden_text_stream(stream)
+
+
+def harden_text_stream(stream: object) -> bool:
+    """让一个文本流「写中文不再抛异常」；做不到时返回 ``False``。
+
+    只改编码与错误处理，不替换流对象本身：pytest、重定向等自己接管 ``sys.stdout``
+    的场景不会被这里动到，改不了就保持原样。
+    """
+    reconfigure = getattr(stream, "reconfigure", None)
+    if reconfigure is None:  # 不是 TextIOWrapper（例如内存缓冲区）：本来就能写中文
+        return False
+    try:
+        interactive = bool(stream.isatty())  # type: ignore[attr-defined]
+    except (AttributeError, ValueError, OSError):
+        interactive = False
+    try:
+        # encoding=None 表示「保持当前编码」，只放宽错误处理
+        reconfigure(encoding=None if interactive else "utf-8", errors="replace")
+    except (ValueError, OSError, TypeError):  # pragma: no cover - 流已关闭等
+        return False
+    return True
 
 
 def dispatch_pipeline(argv: Sequence[str]) -> int:

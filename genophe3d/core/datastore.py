@@ -391,7 +391,6 @@ def ensure_data(force: bool = False, progress: ProgressFn | None = None) -> Data
             report.errors.append(f"缺少内置数据 {relative}")
             continue
         if target.is_file() and not force:
-            tell(f"已存在，跳过：builtin/{relative}")
             continue
         # 母本里的两个 YOLO 权重各 50 MB 上下，逐项打印才不会「一卡就是半小时」
         tell(f"复制：builtin/{relative}（{source.stat().st_size / 1024 / 1024:.1f} MB）")

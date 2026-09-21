@@ -184,6 +184,10 @@ class Runner:
                 "PYTHONUNBUFFERED": "1",
             }
         )
+        # ultralytics 导入时会往 YOLO_CONFIG_DIR 下面再建一层 Ultralytics/ 并先检查
+        # 可写性；目录不存在时它判定「不可写」，转而在当前目录（仓库根）里建一个
+        # Ultralytics/。这里先建好，CI 里就少一条警告，也不会往仓库里写东西。
+        (work / "ultralytics" / "Ultralytics").mkdir(parents=True, exist_ok=True)
 
     def __call__(
         self,

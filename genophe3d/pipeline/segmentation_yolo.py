@@ -1036,7 +1036,9 @@ def main():
     ]
 
     write_header = not (args.csv_append and os.path.exists(csv_path))
-    with open(csv_path, "a" if args.csv_append else "w", newline="") as f:
+    # 必须显式 UTF-8：Windows 上默认用系统代码页（cp1252），图片名带中文时写入会抛
+    # UnicodeEncodeError；而且读取端（core/dataio.py）是按 UTF-8 解这个表的。
+    with open(csv_path, "a" if args.csv_append else "w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
         if write_header:
             writer.writerow(header)

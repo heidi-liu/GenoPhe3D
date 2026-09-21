@@ -3,19 +3,15 @@
 打包后的程序同时承担两种角色：
 
 * 不带参数启动 → 打开图形界面；
-* 带 ``--run-pipeline <模块>`` / ``--version`` / ``--probe-env`` /
-  ``--install-data`` / ``--help`` → 命令行模式（分派表在 ``genophe3d/cli.py``）。
+* 带 ``--run-pipeline`` / ``--version`` / ``--probe-env`` / ``--install-data`` /
+  ``--help`` → 命令行模式（分派表在 ``genophe3d/cli.py``）。
 
-这里在导入 PySide6 **之前**先把命令行模式处理掉，原因有两个：
+命令行模式在导入 PySide6 **之前**就处理掉：分析子进程不必为 Qt 付启动开销，
+``--install-data`` 这种纯粹复制文件的活儿也不会因为 Qt 而失败（Windows 窗口模式下
+Qt 的问题会让进程卡住不退出，CI 上只能看到一个超时）。
 
-1. 每一步分析都不必为 Qt 付启动开销；
-2. **Windows 窗口模式（``console=False``）** 下，Qt 的导入或退出清理一旦出问题，
-   进程会卡住不退出（PyInstaller 还会弹一个没人能点的错误对话框），CI 上只能看到
-   「``--install-data`` 超时」而看不到任何原因。``--install-data`` 只是复制文件，
-   走这条不碰 Qt 的路径就没有这个风险。
-
-最后一道保险是 :func:`_main`：任何漏出来的异常都会被写进日志并以非零码退出，
-而不是变成一个没人能点的对话框。
+最后一道保险是 :func:`_main`：漏出来的异常写进日志并以非零码退出，绝不留给
+bootloader 去弹一个没人能点的对话框（``windows.spec`` 里已关掉那个对话框）。
 """
 
 from __future__ import annotations
@@ -39,8 +35,13 @@ def _run() -> int:
     return main()
 
 
-def _write_traceback(text: str) -> None:
-    """把异常写到还能写的标准流上（窗口模式下 stderr 可能是 None）。"""
+def _report_fatal(text: str) -> None:
+    """把异常写进还能写的标准流；Windows 上再弹一个原生对话框。
+
+    CI 里（``CI=true``，GitHub Actions 自己会设）只写日志、绝不弹窗：窗口模式的
+    程序弹了没人点的对话框，进程就会一直挂到超时。``GENOPHE3D_NO_DIALOG=1``
+    也可以显式关掉弹窗。
+    """
     for name in ("stderr", "stdout"):
         stream = getattr(sys, name, None)
         if stream is None:
@@ -48,18 +49,10 @@ def _write_traceback(text: str) -> None:
         try:
             stream.write(text)
             stream.flush()
-            return
+            break
         except (OSError, ValueError):  # pragma: no cover - 流不可写时换下一个
             continue
 
-
-def _show_fatal_dialog(text: str) -> None:
-    """Windows 下再弹一个原生对话框：用户双击运行时至少知道启动失败了。
-
-    CI 与无界面环境里绝不弹窗（``CI=true`` 由 GitHub Actions 自己设置）：窗口模式
-    打包的程序一旦弹出没人能点的对话框，进程就会一直卡在那里，CI 上表现为超时
-    而不是失败。``GENOPHE3D_NO_DIALOG=1`` 也可以显式关掉。
-    """
     if os.name != "nt" or os.environ.get("CI") or os.environ.get("GENOPHE3D_NO_DIALOG"):
         return
     try:
@@ -71,17 +64,16 @@ def _show_fatal_dialog(text: str) -> None:
         ctypes.windll.user32.MessageBoxW(  # type: ignore[attr-defined]
             None, tail, f"{APP_NAME} 启动失败", 0x10
         )
-    except Exception:  # noqa: BLE001 - 弹窗失败不影响已经写下的日志与退出码
+    except Exception:  # noqa: BLE001 - 弹窗失败不影响日志与退出码
         pass
 
 
 def _main() -> int:
-    """顶层兜底：异常写日志 + 非零退出，绝不留给 bootloader 去弹窗等待。"""
     try:
         return _run()
     except SystemExit:
         raise
-    except BaseException:  # noqa: BLE001 - 打包后没有控制台，必须自己把原因留下来
+    except BaseException:  # noqa: BLE001 - 打包后没有控制台，原因必须自己留下来
         text = traceback.format_exc()
         try:
             from genophe3d.core import runtime
@@ -89,8 +81,7 @@ def _main() -> int:
             runtime.ensure_std_streams()
         except BaseException:  # noqa: BLE001 - 连补流都失败时也要继续写日志
             pass
-        _write_traceback(text)
-        _show_fatal_dialog(text)
+        _report_fatal(text)
         return 1
 
 
