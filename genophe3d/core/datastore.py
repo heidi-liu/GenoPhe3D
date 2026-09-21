@@ -45,9 +45,13 @@ import sys
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
+from typing import Callable
 
 from ..branding import APP_NAME, APP_VERSION
 from . import runtime
+
+#: 安装进度回调：--install-data 用它逐项打印进度（界面首次运行时不传）
+ProgressFn = Callable[[str], None]
 
 #: 数据根目录名（安装目录下的文件夹名）
 DATA_FOLDER_NAME = f"{APP_NAME}-Data"
@@ -331,16 +335,25 @@ demo/      示例数据：只有第一步的示例照片目录（demo/step1_imag
         pass
 
 
-def ensure_data(force: bool = False) -> DataReport:
+def ensure_data(force: bool = False, progress: ProgressFn | None = None) -> DataReport:
     """确认数据根目录里已经有全部内置数据与示例数据。
 
     ``force=True`` 会从母本覆盖（用于「恢复内置数据」）；默认只补齐缺失的文件，
     已经存在的文件（用户可能改过）保持原样。
+
+    ``progress`` 收到的是逐项进度文本（安装了哪一项、母本在哪）。``--install-data``
+    把它打印出来，于是「卡住」这件事在日志里有明确的位置，而不是只有一个超时。
     """
     root = data_root()
     report = DataReport(root=root)
+
+    def tell(message: str) -> None:
+        if progress is not None:
+            progress(message)
+
     marker = _read_marker()
     if not force and marker.get("layout") == LAYOUT_VERSION:
+        tell(f"内置数据已就绪，跳过复制：{root}")
         return DataReport(root=root, skipped=True)
 
     try:
@@ -350,6 +363,8 @@ def ensure_data(force: bool = False) -> DataReport:
         return report
 
     sources = master_sources()
+    tell(f"数据目录：{root}")
+    tell(f"母本目录：{payload_dir()}")
     for key, relative in BUILTIN_FILES.items():
         source = sources.get(key)
         target = root / "builtin" / relative
@@ -359,6 +374,7 @@ def ensure_data(force: bool = False) -> DataReport:
         if source.is_dir():
             if not source.exists():
                 continue  # 目录型内置数据可以不存在（界面会提示）
+            tell(f"安装目录：builtin/{relative}")
             try:
                 if force:
                     target.mkdir(parents=True, exist_ok=True)
@@ -375,7 +391,10 @@ def ensure_data(force: bool = False) -> DataReport:
             report.errors.append(f"缺少内置数据 {relative}")
             continue
         if target.is_file() and not force:
+            tell(f"已存在，跳过：builtin/{relative}")
             continue
+        # 母本里的两个 YOLO 权重各 50 MB 上下，逐项打印才不会「一卡就是半小时」
+        tell(f"复制：builtin/{relative}（{source.stat().st_size / 1024 / 1024:.1f} MB）")
         try:
             _copy_file(source, target)
             report.created.append(target)
@@ -383,6 +402,7 @@ def ensure_data(force: bool = False) -> DataReport:
             report.errors.append(f"{relative}：{exc}")
 
     demo_source = demo_master_images()
+    tell(f"示例照片母本：{demo_source}")
     try:
         if demo_source.is_dir():
             target = demo_images_dir()
@@ -397,12 +417,13 @@ def ensure_data(force: bool = False) -> DataReport:
     _write_readme(root)
     if report.ok:
         _write_marker(len(report.created))
+    tell(f"完成：新安装 {len(report.created)} 个文件")
     return report
 
 
-def restore_data() -> DataReport:
+def restore_data(progress: ProgressFn | None = None) -> DataReport:
     """从母本覆盖恢复内置数据与示例数据（用户改动会被覆盖）。"""
-    return ensure_data(force=True)
+    return ensure_data(force=True, progress=progress)
 
 
 def remove_data() -> tuple[bool, str]:

@@ -389,6 +389,34 @@ grep -rn "packaging/spec/" packaging/*.sh packaging/*.py    # 各构建脚本引
 `.gitattributes` 里也固定了 `*.bat / *.cmd / *.iss` 一律按 CRLF 检出，
 避免在 macOS/Linux 上改过之后 Windows 检出成 LF。
 
+**Windows CI 报 `--install-data 超时（超过 1800 秒）`，日志里什么都没有**
+这不是「慢」，是「卡住」。两个原因叠在一起，让人看不到任何线索：
+
+* 验证脚本原来要等子进程结束才打印它的输出，卡住时自然只剩一行超时；
+* Windows 的产物是窗口模式（`console=False`），启动阶段只要抛异常，PyInstaller
+  默认会弹一个错误对话框等人点「确定」—— CI 上没人点，进程就一直挂着，
+  30 分钟后被超时杀掉，异常内容一个字都没留下。
+
+2026-09-21 的 Windows CI 正是这样：`--version`（0.9 秒）与 `--probe-env`（18.8 秒）
+都正常，轮到第一个会导入 PySide6 的分支（`--install-data` 当时走界面入口）就没了动静。
+现在分三层处理：
+
+* `packaging/launcher.py` 在导入 PySide6 **之前**先把命令行交给 `genophe3d/cli.py`
+  分派：`--version` / `--probe-env` / `--install-data` / `--help` 都不再碰 Qt，
+  也不会碰上 Qt 的启动失败或退出清理；
+* `packaging/spec/windows.spec` 打开 `disable_windowed_traceback=True`：启动阶段的
+  异常由 launcher 自己写进 stderr 并以非零码退出（要给人看的提示由它用
+  `MessageBoxW` 弹，`CI=true` 时不弹）；命令行模式跑完直接结束进程，免得退出阶段的
+  Qt / OpenMP 清理把一条命令拖成超时（`GENOPHE3D_NO_FAST_EXIT=1` 可关掉，
+  `GENOPHE3D_NO_DIALOG=1` 可关掉弹窗，都在排查时用）；
+* `packaging/verify_bundle.py` 改成**边跑边回显**子进程输出，超时后连子孙进程一起结束，
+  并把子进程最后的输出一起打出来（同时写进 `build/verify/install-data.log`，
+  失败时随 `<artifact>-logs` 一起上传）。`--install-data` 的上限是 600 秒
+  （只复制 150 MB 上下的母本），不再等满 1800 秒。
+
+再遇到卡住，先看日志最后一行：写着「复制：builtin/models/xxx.pt」就是卡在复制；
+一行输出都没有，说明卡在程序启动阶段（对话框、DLL 之类），而不是数据本身。
+
 **冻结后的程序一启动就报 `ModuleNotFoundError: No module named 'backports'`**
 setuptools 78–80 的 `pkg_resources` 会以顶层名字导入 vendored 的 `jaraco.*` 与
 `backports.tarfile`，而 PyInstaller 的静态分析收不全 `backports`，于是冻结后的程序

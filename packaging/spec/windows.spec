@@ -65,11 +65,16 @@ exe = EXE(
     exclude_binaries=True,
     name=APP_NAME,
     debug=False,
+    # 启动阶段的异常不要丢给 bootloader 去弹对话框：窗口模式（console=False）下
+    # 弹出的 MessageBox 需要有人点确定，CI 上没人点，进程就一直卡在那里，
+    # 验证脚本只能看到一个「超时」，连异常内容都拿不到。
+    # 现在由 packaging/launcher.py 自己兜底：异常写进 stderr 并以非零码退出，
+    # 需要给用户看的提示由它用 MessageBoxW 弹（CI 与无界面环境下不弹）。
+    disable_windowed_traceback=True,
     bootloader_ignore_signals=False,
     strip=False,
     upx=False,
     console=False,
-    disable_windowed_traceback=False,
     argv_emulation=False,
     target_arch=None,
     codesign_identity=None,

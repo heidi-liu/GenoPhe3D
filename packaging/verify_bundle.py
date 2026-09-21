@@ -25,9 +25,11 @@ import argparse
 import json
 import os
 import re
+import signal
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from pathlib import Path
 from typing import NoReturn, Sequence
@@ -53,6 +55,10 @@ FALLBACK_MODULES = (
 )
 #: 示例照片张数下限
 DEMO_IMAGE_MIN = 20
+#: ``--install-data`` 的时间上限：这项只复制 150 MB 上下的母本，正常几秒到几分钟。
+#: 超过它一定是卡住了（例如 Windows 窗口模式的产物弹了没人能点的对话框），
+#: 早点失败、并把子进程已经打印出来的进度留在日志里，好过等满 1800 秒。
+INSTALL_DATA_TIMEOUT = 600.0
 
 
 def note(message: str) -> None:
@@ -127,8 +133,36 @@ def demo_image_count() -> int:
     return DEMO_IMAGE_MIN
 
 
+def kill_tree(process: subprocess.Popen) -> None:
+    """超时后连子孙进程一起结束。
+
+    打包后的程序会再启动自己跑分析 / 环境自检，只杀掉父进程会留下后台进程，
+    既占着日志管道，也会拖慢后面的检查项。
+    """
+    if os.name == "nt":
+        subprocess.run(
+            ["taskkill", "/F", "/T", "/PID", str(process.pid)],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            check=False,
+        )
+    else:
+        try:
+            os.killpg(os.getpgid(process.pid), signal.SIGKILL)
+        except OSError:  # pragma: no cover - 进程组已经没了时直接杀进程
+            process.kill()
+    try:
+        process.wait(timeout=15)
+    except subprocess.TimeoutExpired:  # pragma: no cover - 极端情况兜底
+        process.kill()
+
+
 class Runner:
-    """统一的子进程执行器：超时、输出回显、环境变量一次性配好。"""
+    """统一的子进程执行器：流式回显、超时、环境变量一次性配好。
+
+    输出是**边跑边回显**的（而不是等子进程结束才打印）：万一产物真的卡住，CI 日志
+    里也能看到它最后停在哪一行，而不是只有一个「超时」和一个空的输出。
+    """
 
     def __init__(self, work: Path, timeout: float) -> None:
         self.work = work
@@ -151,11 +185,19 @@ class Runner:
             }
         )
 
-    def __call__(self, command: Sequence[object], *, name: str, log: Path | None = None) -> str:
+    def __call__(
+        self,
+        command: Sequence[object],
+        *,
+        name: str,
+        log: Path | None = None,
+        timeout: float | None = None,
+    ) -> str:
         printable = " ".join(str(item) for item in command)
+        limit = self.timeout if timeout is None else timeout
         started = time.time()
         try:
-            completed = subprocess.run(
+            process = subprocess.Popen(
                 [str(item) for item in command],
                 cwd=str(REPO),
                 stdin=subprocess.DEVNULL,
@@ -164,23 +206,56 @@ class Runner:
                 text=True,
                 encoding="utf-8",
                 errors="replace",
-                timeout=self.timeout,
+                bufsize=1,
                 env=self.env,
+                # POSIX 下单独开一个进程组：超时时可以连它启动的子孙进程一起结束
+                start_new_session=(os.name != "nt"),
             )
-        except subprocess.TimeoutExpired:
-            fail(f"{name} 超时（超过 {self.timeout:.0f} 秒）：{printable}")
         except OSError as exc:
             fail(f"{name} 无法启动：{printable}（{exc}）")
 
-        output = completed.stdout or ""
+        lines: list[str] = []
+
+        def pump() -> None:
+            assert process.stdout is not None  # noqa: S101 - Popen 已指定 PIPE
+            for raw in process.stdout:
+                line = raw.rstrip("\r\n")
+                lines.append(line)
+                print(f"    | {line}", flush=True)
+
+        reader = threading.Thread(target=pump, daemon=True)
+        reader.start()
+
+        timed_out = False
+        try:
+            process.wait(timeout=limit)
+        except subprocess.TimeoutExpired:
+            timed_out = True
+            kill_tree(process)
+        reader.join(timeout=15)
+
+        output = "\n".join(lines)
         if log is not None:
             log.parent.mkdir(parents=True, exist_ok=True)
             log.write_text(output, encoding="utf-8", errors="replace")
+        if timed_out:
+            last = next((line.strip() for line in reversed(lines) if line.strip()), "")
+            if last:
+                fail(
+                    f"{name} 超时（超过 {limit:.0f} 秒还没有退出）：{printable}"
+                    f"；最后一行输出是「{last}」，卡在这一步"
+                )
+            fail(
+                f"{name} 超时（超过 {limit:.0f} 秒）且没有任何输出：{printable}"
+                "。一行输出都没有说明程序在启动阶段就卡住了（Windows 窗口模式的产物"
+                "弹出没人能点的对话框时就是这样），而不是在复制数据；"
+                "需要更长时间可以用 --timeout 调大再试。"
+            )
         elapsed = time.time() - started
-        print(f"    （{name} 完成，用时 {elapsed:.1f} 秒，退出码 {completed.returncode}）")
-        if completed.returncode != 0:
+        print(f"    （{name} 完成，用时 {elapsed:.1f} 秒，退出码 {process.returncode}）")
+        if process.returncode != 0:
             print(tail(output))
-            fail(f"{name} 失败（退出码 {completed.returncode}）：{printable}")
+            fail(f"{name} 失败（退出码 {process.returncode}）：{printable}")
         return output
 
 
@@ -229,7 +304,12 @@ def check_probe(runner: Runner, executable: Path, modules: Sequence[str], lax: b
 
 
 def check_install_data(runner: Runner, executable: Path, builtin_files: Sequence[str], images: int) -> Path:
-    runner([executable, "--install-data"], name="--install-data")
+    runner(
+        [executable, "--install-data"],
+        name="--install-data",
+        log=runner.work / "install-data.log",
+        timeout=min(runner.timeout, INSTALL_DATA_TIMEOUT),
+    )
     data_home = Path(runner.env["GENOPHE3D_DATA_HOME"])
     missing = [item for item in builtin_files if not (data_home / item).is_file()]
     if missing:

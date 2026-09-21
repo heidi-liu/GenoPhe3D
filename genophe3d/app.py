@@ -6,11 +6,15 @@
 * ``GenoPhe3D --run-pipeline genophe3d.pipeline.xxx …`` → 作为分析子进程运行
   （打包运行时界面用它启动每一步分析）；
 * ``GenoPhe3D --probe-env`` → 输出运行环境自检 JSON。
+
+命令行分支（``--version`` / ``--probe-env`` / ``--install-data`` / ``--help``）的
+实现都在 :mod:`genophe3d.cli`：打包入口 ``packaging/launcher.py`` 会在导入 PySide6
+**之前**先把它们处理掉（Windows 窗口模式下 Qt 的启动失败 / 退出清理都可能让进程
+卡住不退出，而 ``--install-data`` 只是复制文件，不该被牵连），两处共用同一份分派表。
 """
 
 from __future__ import annotations
 
-import json
 import os
 import sys
 import traceback
@@ -21,30 +25,13 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication
 
 from .branding import APP_NAME, APP_ORGANIZATION, APP_VERSION
+from .cli import dispatch
 from .core import datastore, runtime
 from .core.settings import Settings
 from .i18n import set_language
 from .ui.icons import app_icon
 from .ui.main_window import MainWindow
 from .ui.theme import apply_theme
-
-USAGE = f"""{APP_NAME} — MTRN-iPP 桌面分析平台
-
-用法：
-  {APP_NAME}                              打开图形界面
-  {APP_NAME} --run-pipeline <模块> [参数…]  运行单个分析步骤（供界面调用）
-  {APP_NAME} --probe-env                  输出运行环境自检 JSON
-  {APP_NAME} --install-data               只在安装目录里准备内置数据与示例数据
-  {APP_NAME} --self-test [输出目录]        离屏渲染界面并自检（打包验证用）
-  {APP_NAME} --version                    显示版本
-
-分析模块：
-  genophe3d.pipeline.segmentation_yolo    Step 1 图像分割
-  genophe3d.pipeline.color_calibration    Step 2 颜色校正
-  genophe3d.pipeline.mtrn_resnet          Step 3/4 Multi-ResNet 预测与解释
-  genophe3d.pipeline.interpretation_plots Step 4 图件绘制
-"""
-
 
 def run_self_test(out_dir: str) -> int:
     """离屏渲染界面并检查关键环节，用于打包产物的自动化验证。
@@ -231,34 +218,12 @@ def main(argv: list[str] | None = None) -> int:
     # 否则 --version / --install-data / --self-test 等分支里的 print 会抛 AttributeError。
     runtime.ensure_std_streams()
 
-    if "--version" in argv[1:]:
-        print(f"{APP_NAME} {APP_VERSION}")
-        return 0
-    if runtime.PIPELINE_FLAG in argv[1:]:
-        index = argv.index(runtime.PIPELINE_FLAG)
-        return runtime.dispatch_pipeline(argv[index + 1 :])
-    if runtime.PROBE_FLAG in argv[1:]:
-        from .core import env_check
-
-        runtime.ensure_std_streams()
-        print(json.dumps(env_check.collect_report(), ensure_ascii=False), flush=True)
-        return 0
-    if "--self-test" in argv[1:]:
-        index = argv.index("--self-test")
-        rest = argv[index + 1 :]
-        return run_self_test(rest[0] if rest and not rest[0].startswith("-") else "")
-    if "--install-data" in argv[1:]:
-        # 安装脚本（Windows 安装包）用它把内置数据准备到安装目录里
-        report = datastore.ensure_data()
-        print(f"{APP_NAME} 数据目录：{datastore.data_root()}（{report.summary()}）")
-        return 0 if report.ok else 1
-    if "--help" in argv[1:] or "-h" in argv[1:]:
-        print(USAGE)
-        return 0
-    unknown = [item for item in argv[1:] if item.startswith("-")]
-    if unknown:
-        print(f"未知参数：{' '.join(unknown)}\n\n{USAGE}", file=sys.stderr)
-        return 2
+    # 命令行模式（版本 / 环境自检 / 安装内置数据 / 帮助）统一由 genophe3d.cli 处理；
+    # 返回 None 才是「没有命令行参数，打开界面」。打包入口会先用同一张分派表在
+    # 导入 PySide6 之前处理一遍，所以源码运行与打包运行的命令行行为完全一致。
+    code = dispatch(argv, self_test=run_self_test)
+    if code is not None:
+        return code
 
     app = QApplication(argv)
     app.setApplicationName(APP_NAME)

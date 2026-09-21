@@ -230,6 +230,9 @@ jobs:
             "dist/GenoPhe3D-*-win64-portable.zip"
 
       - name: 产物自检（版本 / 打包内环境 / 内置数据 / 界面）
+        # 自检本身很快（几分钟），卡住时不要占到 job 的超时上限：
+        # 脚本会边跑边回显子进程输出，超时也带着最后几行一起失败。
+        timeout-minutes: 60
         run: |
           $extra = @()
           if ('${{ inputs.verify_full }}' -eq 'true') { $extra += '--full' }
