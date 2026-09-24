@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+
+<title data-zh="GenoPhe3D 项目概览 · GenoPhe3D">GenoPhe3D overview · GenoPhe3D</title>
+<meta name="description" content="What the platform does, how the four steps fit together, where project data is written, and how to run it from source." />
+<meta name="theme-color" content="#041a20" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+
+<link rel="stylesheet" href="../css/base.css" />
+<link rel="stylesheet" href="../css/docs.css" />
+
+<script>
+  /* Match the landing page: a reader who chose Chinese should not see a
+     flash of English while i18n.js loads. */
+  (function () {
+    var root = document.documentElement;
+
+    /* Reveal animations start hidden, so they are only switched on when
+       the script that plays them can actually run. */
+    root.classList.add("js");
+
+    try {
+      var chosen = new URLSearchParams(window.location.search).get("lang")
+        || window.localStorage.getItem("genophe3d-lang");
+      if (chosen === "zh") {
+        root.setAttribute("data-lang", "zh");
+        root.classList.add("i18n-pending");
+        window.setTimeout(function () {
+          root.classList.remove("i18n-pending");
+        }, 1500);
+      }
+    } catch (error) { /* storage blocked — English stands */ }
+  })();
+</script>
+
+<script src="../js/i18n.js" defer></script>
+<script src="../js/chrome.js" defer></script>
+</head>
+
+<body class="doc-page">
+<div class="grain" aria-hidden="true"></div>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<a class="visually-hidden" href="#doc-body" data-zh="跳到正文">Skip to content</a>
+
+<header class="topbar" id="topbar">
+  <div class="topbar__inner">
+    <a class="brand" href="../index.html">
+      <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M9 3C9 10 23 10 23 16S9 22 9 29" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" />
+        <path d="M23 3C23 10 9 10 9 16s14 6 14 13" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" opacity="0.4" />
+      </svg>
+      <span>
+        <span class="brand__name">GenoPhe3D</span>
+        <span class="brand__sub" data-zh="MTRN-iPP · 基因型 × 表型">MTRN-iPP · Genotype × Phenotype</span>
+      </span>
+    </a>
+
+    <nav class="topbar__nav" aria-label="Sections" data-zh-aria="页面导航">
+      <a href="../index.html#pipeline" data-zh="分析流程">Pipeline</a>
+      <a href="../index.html#capabilities" data-zh="能力">Capabilities</a>
+      <a href="../index.html#screenshots" data-zh="界面">Screenshots</a>
+      <a href="../index.html#download" data-zh="下载">Download</a>
+      <a href="../index.html#faq" data-zh="常见问题">FAQ</a>
+      <a href="../index.html#docs" aria-current="true" data-zh="文档">Docs</a>
+    </nav>
+
+    <div class="topbar__tools">
+      <div class="lang-switch" role="group" aria-label="Language" data-zh-aria="语言">
+        <button type="button" data-lang-btn="en" aria-pressed="true" lang="en">EN</button>
+        <button type="button" data-lang-btn="zh" aria-pressed="false" lang="zh-CN">中文</button>
+      </div>
+
+      <a class="btn btn--primary btn--sm" href="../index.html#download">
+        <svg class="ico ico--sm" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3v12m0 0 4-4m-4 4-4-4" />
+          <path d="M5 21h14" />
+        </svg>
+        <span data-zh="下载">Download</span>
+      </a>
+
+      <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="drawer" aria-label="Open menu" data-zh-aria="打开菜单">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="drawer" id="drawer" aria-hidden="true">
+          <a href="install.html" data-zh="安装说明">Install guide</a>
+          <a href="readme.html" aria-current="page" data-zh="项目概览">README</a>
+          <a href="build.html" data-zh="构建与打包">Build & packaging</a>
+          <a href="pipeline.html" data-zh="MTRN-iPP 流程笔记">Pipeline notes</a>
+  <a href="../index.html#download" data-zh="下载">Download</a>
+  <a href="../index.html" data-zh="返回网站首页">Back to the site</a>
+</div>
+
+<main>
+  <section class="doc-head">
+    <div class="doc-head__field" aria-hidden="true"></div>
+    <div class="shell">
+      <div class="doc-head__inner">
+        <nav class="doc-head__crumbs" aria-label="Breadcrumb" data-zh-aria="面包屑导航">
+          <a href="../index.html">GenoPhe3D</a>
+          <span aria-hidden="true">/</span>
+          <a href="../index.html#docs" data-zh="文档">Docs</a>
+          <span aria-hidden="true">/</span>
+          <span>README</span>
+        </nav>
+
+        <h1 data-zh="GenoPhe3D 项目概览">GenoPhe3D overview</h1>
+        <p class="doc-head__lede" data-zh="平台做了什么、四个步骤如何衔接、项目数据写在哪里，以及如何从源码运行。">What the platform does, how the four steps fit together, where project data is written, and how to run it from source.</p>
+
+        <div class="doc-head__meta">
+          <span class="tag-lang" data-zh="正文 English">Body in English</span>
+          <a href="https://github.com/heidi-liu/GenoPhe3D/blob/main/README.md" target="_blank" rel="noopener" data-zh="查看 Markdown 源文件">Markdown source</a>
+          <a href="../index.html#docs" data-zh="全部文档">All documentation</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="doc-body" id="doc-body">
+    <div class="shell">
+      <div class="doc-body__grid">
+        <aside class="toc" aria-label="On this page" data-zh-aria="本页目录">
+          <p class="toc__label" data-zh="本页目录">On this page</p>
+          <div class="toc__inner">
+            <ul><li><a href="#key-features">Key features</a></li><li><a href="#interface-tour">Interface tour</a><ul><li><a href="#project-management">Project management</a></li><li><a href="#settings-and-environment">Settings and environment</a></li><li><a href="#step-1-image-segmentation">Step 1 — Image segmentation</a></li><li><a href="#step-2-colour-calibration">Step 2 — Colour calibration</a></li><li><a href="#step-3-phenotype-prediction">Step 3 — Phenotype prediction</a></li><li><a href="#step-4-model-interpretation">Step 4 — Model interpretation</a></li></ul></li><li><a href="#analysis-pipeline">Analysis pipeline</a></li><li><a href="#installation">Installation</a><ul><li><a href="#prebuilt-packages">Prebuilt packages</a></li><li><a href="#first-run">First run</a></li></ul></li><li><a href="#data-locations">Data locations</a></li><li><a href="#running-from-source">Running from source</a></li><li><a href="#building-desktop-packages">Building desktop packages</a><ul><li><a href="#local-builds">Local builds</a></li><li><a href="#ci-builds">CI builds</a></li></ul></li><li><a href="#built-in-data-and-repository-layout">Built-in data and repository layout</a></li><li><a href="#documentation">Documentation</a></li><li><a href="#support">Support</a></li></ul>
+          </div>
+          <a class="toc__back" href="../index.html#docs">
+            <svg class="ico ico--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+            <span data-zh="全部文档">All documentation</span>
+          </a>
+        </aside>
+
+        <div>
+          <article class="prose">
+<p><strong>Genotype × Phenotype 3D analysis platform for abalone colour phenotyping</strong></p>
+<p><strong>Website:</strong> <a target="_blank" rel="noopener" href="https://genophe3d.netlify.app"><strong>https://genophe3d.netlify.app</strong></a></p>
+<p>GenoPhe3D is a cross-platform desktop application that packages the
+<strong>MTRN-iPP</strong> pipeline into a guided, project-based workflow. It turns raw abalone
+ventral photographs into calibrated CIE L*a*b* colour phenotypes, predicts
+colour traits from genotypes with a Multi-ResNet ensemble, and explains those
+predictions with SHAP and GWAS visualisations.</p>
+<p>The application ships with a complete Python analysis environment, two YOLO
+segmentation weights, colour-calibration references, a trained prediction model,
+and demo data. End users do <strong>not</strong> need to install Python or conda: they run a
+normal desktop installer and work through four steps.</p>
+<h2 id="key-features">Key features</h2>
+<ul>
+<li><strong>Four-step guided workflow</strong> — segmentation, colour calibration, phenotype
+prediction, and model interpretation are presented as four connected pages.</li>
+<li><strong>Project-based organisation</strong> — all outputs are written into a single project
+folder, so each run is easy to locate and reproduce.</li>
+<li><strong>Self-contained runtime</strong> — the packaged application embeds PyTorch,
+TensorFlow, Ultralytics, SHAP, and the YOLO weights used by the pipeline.</li>
+<li><strong>Built-in demo and reference data</strong> — sample photos, colour cards, reference
+genotype/phenotype tables, a trained model, SHAP tables, and sampled GWAS
+results are included.</li>
+<li><strong>Bilingual interface</strong> — the UI can switch between Chinese and English.</li>
+<li><strong>Cross-platform</strong> — macOS, Windows, and Linux installers are built from one
+CI workflow.</li>
+<li><strong>Crash isolation</strong> — every analysis step runs in a separate subprocess, so a
+deep-learning failure never takes the user interface down.</li>
+</ul>
+<h2 id="interface-tour">Interface tour</h2>
+<h3 id="project-management">Project management</h3>
+<p><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="../Shots/01-Projects.png" alt="Project management"></p>
+<p>The home page is the entry point for every analysis. It shows the current
+project (name, location, creation time, and the bundled sample-photo folder),
+provides a form for creating a new project, and lists recently used projects.
+The data and uninstall card at the bottom reports where built-in data is stored
+and how much space it occupies. Creating a project automatically fills in the
+input and output paths for all four steps.</p>
+<h3 id="settings-and-environment">Settings and environment</h3>
+<p><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="../Shots/02-Setting.png" alt="Settings and environment"></p>
+<p>This dialog groups project information, interface language, built-in data,
+runtime environment, and paths into one place. The environment table shows the
+dependencies required by each step, their status, and their versions. In the
+packaged build the Python interpreter row is shown as built-in and disabled;
+in source mode it points to the external interpreter used to run the pipeline.
+The dialog is also where built-in data can be inspected or restored and where
+all advanced parameters can be reset to their validated defaults.</p>
+<h3 id="step-1-image-segmentation">Step 1 — Image segmentation</h3>
+<p><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="../Shots/03-Segment.png" alt="Step 1 - Image segmentation"></p>
+<p>Step 1 segments abalone ventral photos with two YOLO models: one detects the
+sole (<code>pedalsole</code>), margins (<code>pedal_margins</code>), and epipodium (<code>epipodium</code>); the
+other detects surface patterns and further splits them into dark and light
+patterns. The results area shows the original image alongside the region masks
+and representative colour patches, with area metrics and a share-of-epipodium
+bar. The final table and the exported <code>region_data.csv</code> hold area, colour, and
+pattern-share statistics for every sample.</p>
+<h3 id="step-2-colour-calibration">Step 2 — Colour calibration</h3>
+<p><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="../Shots/04-LAB.png" alt="Step 2 - Colour calibration"></p>
+<p>Step 2 converts the camera-dependent colours from Step 1 into final
+CIE L*a*b* phenotypes. It combines the measured sole Lab values with a
+standard colour-card comparison to correct lighting, white-balance, and camera
+drift. The results table shows, for each region, the segmentation preview, the
+representative colour before calibration, and the calibrated L*a*b* value.
+<code>pred_calibrated.tsv</code> is the input for downstream colour-phenotype statistics.</p>
+<h3 id="step-3-phenotype-prediction">Step 3 — Phenotype prediction</h3>
+<p><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="../Shots/05-Pred.png" alt="Step 3 - Phenotype prediction"></p>
+<p>Step 3 trains a Multi-ResNet ensemble on the reference population and predicts
+colour phenotypes for the candidate population. Inputs include reference and
+candidate SNP matrices and the reference Lab phenotype; an optional observed
+phenotype file enables automatic accuracy evaluation. The page reports the
+predicted Lab values, predicted-versus-observed comparison, and overall
+accuracy (Pearson r, p-value, MAE, RMSE). Existing <code>MTRN_model_*.h5</code> models can
+be reused to skip training.</p>
+<h3 id="step-4-model-interpretation">Step 4 — Model interpretation</h3>
+<p><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="../Shots/06-Vis.png" alt="Step 4 - Model interpretation"></p>
+<p>Step 4 explains the predictions. It computes Kernel SHAP contributions for the
+SNPs used by the ensemble, ranks them by importance for L*, a*, b*, and an
+overall score, and produces three figures: a SHAP contribution heatmap, a top
+SNP bar chart, and a GWAS Manhattan plot with important SNPs highlighted. The
+step can reuse an existing SHAP table for fast plotting or recompute SHAP from
+the trained models.</p>
+<h2 id="analysis-pipeline">Analysis pipeline</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Name</th>
+<th>What it does</th>
+<th>Main outputs</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>Image segmentation</td>
+<td>Detects sole, margins, epipodium, and surface patterns; extracts initial areas and colours</td>
+<td><code>region_data.csv</code>, region masks, colour patches</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Colour calibration</td>
+<td>Corrects camera colours to CIE L*a*b* using measured sole Lab and a colour card</td>
+<td><code>pred_calibrated.tsv</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Phenotype prediction</td>
+<td>Trains a Multi-ResNet ensemble and predicts candidate colour phenotypes</td>
+<td><code>pred_lab.txt</code>, <code>MTRN_model_*.h5</code>, accuracy metrics</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Model interpretation</td>
+<td>Computes SHAP SNP contributions and visualises them with GWAS results</td>
+<td>SHAP heatmap, top SNP bar chart, Manhattan plot</td>
+</tr>
+</tbody></table>
+</div><h2 id="installation">Installation</h2>
+<h3 id="prebuilt-packages">Prebuilt packages</h3>
+<p>Download the release artifact for your platform and run it. No Python or conda
+installation is required.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Platform</th>
+<th>Artifact</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>macOS</td>
+<td><code>GenoPhe3D-&lt;version&gt;-macOS.dmg</code></td>
+<td>Drag the app into Applications</td>
+</tr>
+<tr>
+<td>Windows</td>
+<td><code>GenoPhe3D-&lt;version&gt;-win64-setup.exe</code></td>
+<td>Guided installer with uninstaller</td>
+</tr>
+<tr>
+<td>Windows</td>
+<td><code>GenoPhe3D-&lt;version&gt;-win64-portable.zip</code></td>
+<td>Portable build (top-level <code>GenoPhe3D\</code> folder)</td>
+</tr>
+<tr>
+<td>Linux</td>
+<td><code>GenoPhe3D-&lt;version&gt;-linux-x86_64.tar.gz</code></td>
+<td>Extract and run <code>GenoPhe3D/GenoPhe3D</code></td>
+</tr>
+</tbody></table>
+</div><p>On macOS the temporary signature only guarantees that the app can be opened on
+the machine that built it. On another machine, right-click the app in Finder
+and choose <strong>Open</strong>, or run:</p>
+<pre data-lang="bash"><code class="language-bash">xattr -dr com.apple.quarantine /Applications/GenoPhe3D.app
+</code></pre>
+<h3 id="first-run">First run</h3>
+<ol>
+<li>Open the application and enter a project name and save location on the
+<strong>Project management</strong> page, then choose <strong>Create project and start
+analysis</strong>. The inputs and outputs for all four steps are filled in
+automatically.</li>
+<li>In Step 1, the <strong>Demo photos</strong> button fills in the bundled sample-photo
+folder. The other steps already point to built-in reference data; replace
+them with your own files when needed.</li>
+<li>Run the four steps in order: image segmentation → colour calibration →
+phenotype prediction → model interpretation.</li>
+</ol>
+<h2 id="data-locations">Data locations</h2>
+<p>Projects and results are created by default under the user home directory:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Platform</th>
+<th>Default project root</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>macOS</td>
+<td><code>~/GenoPhe3D/&lt;project&gt;</code></td>
+</tr>
+<tr>
+<td>Windows</td>
+<td><code>%USERPROFILE%\GenoPhe3D\&lt;project&gt;</code></td>
+</tr>
+<tr>
+<td>Linux</td>
+<td><code>~/GenoPhe3D/&lt;project&gt;</code></td>
+</tr>
+</tbody></table>
+</div><p>Built-in data (model weights, colour cards, reference tables, demo photos) is
+copied from a read-only payload into an editable data folder next to the
+installed application:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Platform</th>
+<th>Data folder</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>macOS</td>
+<td><code>&lt;GenoPhe3D.app location&gt;/GenoPhe3D-Data</code></td>
+</tr>
+<tr>
+<td>Windows</td>
+<td><code>&lt;install dir&gt;\GenoPhe3D-Data</code></td>
+</tr>
+<tr>
+<td>Linux</td>
+<td><code>&lt;install dir&gt;/GenoPhe3D-Data</code></td>
+</tr>
+</tbody></table>
+</div><p>The files in that folder can be freely modified, for example to swap in your
+own colour card or model weights. If the install folder is not writable the
+application falls back to the system user-data directory, and
+<code>GENOPHE3D_DATA_HOME</code> can override the location. The settings file is stored at:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Platform</th>
+<th>Settings file</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>macOS</td>
+<td><code>~/Library/Preferences/GenoPhe3D/settings.json</code></td>
+</tr>
+<tr>
+<td>Windows</td>
+<td><code>%APPDATA%\GenoPhe3D\settings.json</code></td>
+</tr>
+<tr>
+<td>Linux</td>
+<td><code>~/.config/GenoPhe3D/settings.json</code></td>
+</tr>
+</tbody></table>
+</div><h2 id="running-from-source">Running from source</h2>
+<p>The full environment (GUI + analysis + packaging) uses Python 3.10 with pinned
+versions in <code>environment.yml</code> and <code>requirements-build.txt</code>:</p>
+<pre data-lang="bash"><code class="language-bash">conda env create -f environment.yml
+conda activate genophe3d
+python -m genophe3d
+</code></pre>
+<p>Without conda, a clean virtual environment works the same way:</p>
+<pre data-lang="bash"><code class="language-bash">python -m venv .venv &amp;&amp; source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements-build.txt
+python -m genophe3d
+</code></pre>
+<p>For UI-only development, install the minimal dependency set instead:</p>
+<pre data-lang="bash"><code class="language-bash">pip install -r requirements-gui.txt
+</code></pre>
+<p>With only <code>requirements-gui.txt</code> installed, the environment check will report
+the analysis and packaging dependencies as missing, which is expected.</p>
+<h2 id="building-desktop-packages">Building desktop packages</h2>
+<p>PyInstaller cannot cross-compile: Windows packages must be built on Windows and
+Linux packages on Linux. The repository provides one GitHub Actions workflow
+plus three per-platform specs:</p>
+<pre data-lang="text"><code class="language-text">packaging/spec/
+├── _common.py     shared hidden imports, exclusions, and payload collection
+├── macos.spec     → dist/GenoPhe3D.app (build_macos.sh creates the .dmg)
+├── windows.spec   → dist/GenoPhe3D/GenoPhe3D.exe (build_windows.py creates the installer)
+└── linux.spec     → dist/GenoPhe3D/GenoPhe3D (build_linux.sh creates the tar.gz)
+</code></pre>
+<h3 id="local-builds">Local builds</h3>
+<pre data-lang="bash"><code class="language-bash">packaging/build_macos.sh      # macOS: .app + .dmg
+packaging\build_windows.bat   # Windows: portable folder + installer
+packaging/build_linux.sh      # Linux: binary folder + tar.gz
+</code></pre>
+<p>Each script checks build dependencies, generates the application icon, gathers
+the payload into <code>build/stage/payload</code>, runs PyInstaller, and then verifies that
+the produced binary starts with <code>--version</code>. Full logs are written under
+<code>build/logs/</code>.</p>
+<h3 id="ci-builds">CI builds</h3>
+<p>The workflow <code>.github/workflows/build-desktop.yml</code> can be triggered manually or
+by pushing a version tag. It runs the three platforms as separate jobs, installs
+the pinned dependencies, dry-runs all three specs, calls the matching build
+script, checks the artifacts by name, and verifies each bundle before uploading
+it. Pushing a tag such as <code>v1.0.0</code> attaches the complete set of installers to a
+GitHub Release once all three platforms succeed.</p>
+<p>See <a href="build.html">docs/BUILD.md</a> for the full packaging guide, including
+size-reduction notes, macOS signing and notarisation, the verification
+checklist, and common failure modes.</p>
+<h2 id="built-in-data-and-repository-layout">Built-in data and repository layout</h2>
+<p>The bundled data is copied from <code>data/</code> into the installed <code>GenoPhe3D-Data</code>
+folder on first run:</p>
+<pre data-lang="text"><code class="language-text">data/
+├── builtin/
+│   ├── models/                 # two YOLO segmentation weights (Step 1)
+│   ├── color_calibration/      # colour card, measured sole Lab, reference region table (Step 2)
+│   ├── step3/                  # reference/candidate genotype &amp; phenotype + trained model (Step 3)
+│   │   └── models/MTRN_model_1.h5
+│   └── step4/                  # SHAP importance table + sampled GWAS results (Step 4)
+└── demo/step1_images/          # 20 sample abalone photos (photos only)
+</code></pre>
+<p>Repository structure:</p>
+<pre data-lang="text"><code class="language-text">genophe3d/          application source (UI, core services, pipeline wrappers)
+data/               built-in data source (payload master)
+docs/               documentation and UI screenshots
+packaging/          PyInstaller specs, build scripts, and bundle verification
+tools/              build, CI, payload, and plotting helper scripts
+launch/             source-mode launchers
+step1_image_segmentation/   standalone Step 1 reference script and demo photos
+step2_color_calibration/    standalone Step 2 reference script and sample output
+step3_phenotype_prediction.zip   archived Step 3 reference scripts
+step4_model_interpretation.zip   archived Step 4 reference scripts
+.github/workflows/build-desktop.yml   cross-platform CI build workflow
+</code></pre>
+<h2 id="documentation">Documentation</h2>
+<ul>
+<li><a href="build.html">docs/BUILD.md</a> — build and packaging guide.</li>
+<li><a href="pipeline.html">docs/MTRN-iPP.md</a> — detailed MTRN-iPP pipeline notes,
+including the original command-line scripts, parameters, and interpretation
+plotting instructions.</li>
+<li><a href="../Shots/">docs/Shots/</a> — the UI screenshots used in this README.</li>
+</ul>
+<h2 id="support">Support</h2>
+<p>When reporting a problem, open the in-app <strong>Run log</strong> panel (⌘/Ctrl+L) and
+include the full log with the report.</p>
+
+          </article>
+
+          <nav class="doc-pager" aria-label="Documentation pages" data-zh-aria="文档翻页">
+        <a class="doc-pager--prev" href="install.html">
+          <span class="doc-pager__dir"><span data-zh="上一篇">Previous</span></span>
+          <span class="doc-pager__title">Install guide</span>
+        </a>
+        <a class="doc-pager--next" href="build.html">
+          <span class="doc-pager__dir"><span data-zh="下一篇">Next</span></span>
+          <span class="doc-pager__title">Build & packaging</span>
+        </a>
+      </nav>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="shell">
+    <div class="site-footer__grid">
+      <div>
+        <span class="brand">
+          <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M9 3C9 10 23 10 23 16S9 22 9 29" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" />
+        <path d="M23 3C23 10 9 10 9 16s14 6 14 13" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" opacity="0.4" />
+      </svg>
+          <span class="brand__name">GenoPhe3D</span>
+        </span>
+        <p class="site-footer__blurb" data-zh="面向 MTRN-iPP 项目的基因型 × 表型三维分析平台：从鲍鱼照片到经过校正、可解释的颜色表型。">
+          A genotype × phenotype 3D analysis platform for the MTRN-iPP project:
+          from abalone photographs to calibrated, explained colour phenotypes.
+        </p>
+      </div>
+
+      <div>
+        <h3 data-zh="文档">Documentation</h3>
+        <ul>
+          <li><a href="install.html" data-zh="安装说明">Install guide</a></li>
+          <li><a href="readme.html" data-zh="项目概览">README</a></li>
+          <li><a href="build.html" data-zh="构建与打包">Build & packaging</a></li>
+          <li><a href="pipeline.html" data-zh="MTRN-iPP 流程笔记">Pipeline notes</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 data-zh="项目">Project</h3>
+        <ul>
+          <li><a href="../index.html" data-zh="首页">Home</a></li>
+          <li><a href="../index.html#capabilities" data-zh="能力">Capabilities</a></li>
+          <li><a href="../index.html#faq" data-zh="常见问题">FAQ</a></li>
+          <li><a href="https://github.com/heidi-liu/GenoPhe3D" target="_blank" rel="noopener">GitHub</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="site-footer__base">
+      <span>© 2026 GenoPhe3D · MTRN-iPP</span>
+      <span data-zh="基因型 × 表型三维分析平台">Genotype × Phenotype 3D analysis platform</span>
+    </div>
+  </div>
+</footer>
+
+<button class="to-top" id="to-top" type="button" aria-label="Back to top" data-zh-aria="回到顶部">
+  <svg class="ico ico--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6" /></svg>
+</button>
+
+</body>
+</html>

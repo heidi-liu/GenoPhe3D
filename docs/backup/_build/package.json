@@ -1,0 +1,13 @@
+{
+  "name": "genophe3d-docs-build",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Turns the Markdown sources in docs/ into the styled HTML pages under docs/docs/.",
+  "scripts": {
+    "build": "node build-docs.mjs"
+  },
+  "dependencies": {
+    "marked": "^12.0.2"
+  }
+}

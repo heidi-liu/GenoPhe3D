@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+
+<title data-zh="GenoPhe3D — 基因型 × 表型三维分析平台（MTRN-iPP）">GenoPhe3D — Genotype × Phenotype 3D Analysis Platform</title>
+<meta name="description" data-zh-content="GenoPhe3D 是面向 MTRN-iPP 的鲍鱼颜色表型分析桌面平台：图像分割、颜色校正、Multi-ResNet 表型预测，以及 SHAP 与 GWAS 模型解释四步流程。" content="GenoPhe3D is a four-step desktop platform for abalone colour phenotyping: image segmentation, colour calibration, Multi-ResNet phenotype prediction, and SHAP + GWAS interpretation." />
+<meta name="theme-color" content="#041a20" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+
+<link rel="stylesheet" href="css/base.css" />
+<link rel="stylesheet" href="css/site.css" />
+
+<script>
+  /* Runs before first paint: a reader who chose Chinese should not see a
+     flash of English while i18n.js loads. The timeout is a safety net so
+     content can never stay hidden if that script fails. */
+  (function () {
+    var root = document.documentElement;
+
+    /* Reveal animations start hidden, so they are only switched on when
+       the script that plays them can actually run. */
+    root.classList.add("js");
+
+    try {
+      var chosen = new URLSearchParams(window.location.search).get("lang")
+        || window.localStorage.getItem("genophe3d-lang");
+      if (chosen === "zh") {
+        root.setAttribute("data-lang", "zh");
+        root.classList.add("i18n-pending");
+        window.setTimeout(function () {
+          root.classList.remove("i18n-pending");
+        }, 1500);
+      }
+    } catch (error) { /* storage blocked — English stands */ }
+  })();
+</script>
+
+<script src="js/i18n.js" defer></script>
+<script src="js/chrome.js" defer></script>
+<script src="js/main.js" defer></script>
+</head>
+
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<a class="visually-hidden" href="#main" data-zh="跳到主要内容">Skip to content</a>
+
+<!-- ==================================================================== -->
+<!-- Top bar                                                              -->
+<!-- ==================================================================== -->
+<header class="topbar" id="topbar">
+  <div class="topbar__inner">
+    <a class="brand" href="#top">
+      <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M9 3C9 10 23 10 23 16S9 22 9 29" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" />
+        <path d="M23 3C23 10 9 10 9 16s14 6 14 13" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" opacity="0.4" />
+      </svg>
+      <span>
+        <span class="brand__name">GenoPhe3D</span>
+        <span class="brand__sub" data-zh="MTRN-iPP · 基因型 × 表型">MTRN-iPP · Genotype × Phenotype</span>
+      </span>
+    </a>
+
+    <nav class="topbar__nav" aria-label="Sections" data-zh-aria="页面导航">
+      <a href="#pipeline" data-zh="分析流程">Pipeline</a>
+      <a href="#capabilities" data-zh="能力">Capabilities</a>
+      <a href="#screenshots" data-zh="界面">Screenshots</a>
+      <a href="#download" data-zh="下载">Download</a>
+      <a href="#faq" data-zh="常见问题">FAQ</a>
+      <a href="#docs" data-zh="文档">Docs</a>
+    </nav>
+
+    <div class="topbar__tools">
+      <div class="lang-switch" role="group" aria-label="Language" data-zh-aria="语言">
+        <button type="button" data-lang-btn="en" aria-pressed="true" lang="en">EN</button>
+        <button type="button" data-lang-btn="zh" aria-pressed="false" lang="zh-CN">中文</button>
+      </div>
+
+      <a class="btn btn--primary btn--sm" href="#download" data-magnetic="3">
+        <svg class="ico ico--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11.5m0 0 4.2-4.2M12 15 7.8 10.8"/><path d="M4.5 20h15"/></svg>
+        <span data-zh="下载">Download</span>
+      </a>
+
+      <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="drawer" aria-label="Open menu" data-zh-aria="打开菜单">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="drawer" id="drawer" aria-hidden="true">
+  <a href="#pipeline" data-zh="分析流程">Pipeline</a>
+  <a href="#capabilities" data-zh="能力">Capabilities</a>
+  <a href="#screenshots" data-zh="界面">Screenshots</a>
+  <a href="#download" data-zh="下载">Download</a>
+  <a href="#faq" data-zh="常见问题">FAQ</a>
+  <a href="#docs" data-zh="文档">Docs</a>
+  <a class="btn btn--primary" href="#download">
+    <svg class="ico ico--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11.5m0 0 4.2-4.2M12 15 7.8 10.8"/><path d="M4.5 20h15"/></svg>
+    <span data-zh="下载 GenoPhe3D">Download GenoPhe3D</span>
+  </a>
+</div>
+
+<main id="main">
+  <span id="top"></span>
+
+  <!-- ================================================================== -->
+  <!-- Hero                                                               -->
+  <!-- ================================================================== -->
+  <section class="hero">
+    <div class="hero__field" aria-hidden="true"></div>
+    <div class="hero__sheen" aria-hidden="true"></div>
+
+    <div class="shell">
+      <div class="hero__grid">
+        <div class="hero__copy">
+          <div class="hero__kicker reveal">
+            <span class="eyebrow" data-zh="桌面分析平台">Desktop analysis platform</span>
+            <span class="chip">v1.0.0</span>
+          </div>
+
+          <h1 class="reveal" data-delay="1"
+              data-zh-html="从一张照片，到<em>可解释的颜色表型</em>。">From a photograph to an <em>explained phenotype</em>.</h1>
+
+          <p class="hero__lede reveal" data-delay="2"
+             data-zh="GenoPhe3D 把鲍鱼腹面照片转成经过校正的 CIE L*a*b* 颜色表型，用 Multi-ResNet 集成模型从基因型预测性状，并用 SHAP 与 GWAS 解释每一次预测。">
+            GenoPhe3D turns abalone ventral photographs into calibrated CIE L*a*b*
+            colour phenotypes, predicts traits from genotypes with a Multi-ResNet
+            ensemble, and explains every prediction with SHAP and GWAS.
+          </p>
+
+          <div class="hero__actions reveal" data-delay="3">
+            <a class="btn btn--primary btn--lg" href="#download" data-magnetic="4">
+              <svg class="ico ico--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11.5m0 0 4.2-4.2M12 15 7.8 10.8"/><path d="M4.5 20h15"/></svg>
+              <span data-zh="下载">Download</span>
+            </a>
+            <a class="btn btn--ghost btn--lg" href="docs/pipeline.html" data-zh="阅读流程说明">Read the pipeline notes</a>
+          </div>
+
+          <p class="hero__note reveal" data-delay="4"
+             data-zh="macOS · Windows · Linux —— 无需安装 Python 或 conda">
+            macOS · Windows · Linux — no Python or conda required
+          </p>
+        </div>
+
+        <!-- Specimen plate: tilts with the pointer and steps through the six screens -->
+        <figure class="plate reveal" data-delay="2">
+          <span class="plate__halo" aria-hidden="true"></span>
+
+          <div class="plate__stage" data-tilt="6">
+            <figcaption class="plate__caption">
+              <b id="plate-no">Plate 01</b>
+              <span id="plate-title">Project management</span>
+            </figcaption>
+
+            <div class="plate__frame" data-pointer>
+              <img id="plate-img" src="Shots/01-Projects.png" width="3456" height="2170"
+                   alt="GenoPhe3D project management screen" data-zh-alt="GenoPhe3D 项目管理界面"
+                   decoding="async" fetchpriority="high" />
+              <span class="plate__glare" aria-hidden="true"></span>
+              <span class="plate__tick plate__tick--tl" aria-hidden="true"></span>
+              <span class="plate__tick plate__tick--tr" aria-hidden="true"></span>
+              <span class="plate__tick plate__tick--bl" aria-hidden="true"></span>
+              <span class="plate__tick plate__tick--br" aria-hidden="true"></span>
+            </div>
+
+            <p class="plate__foot"><span id="plate-file">Shots/01-Projects.png</span></p>
+          </div>
+        </figure>
+      </div>
+
+      <div class="hero__stats reveal" data-delay="3">
+        <div class="stat">
+          <span class="stat__value"><span data-count="4">4</span><sup>steps</sup></span>
+          <span class="stat__label" data-zh="分析步骤">analysis steps</span>
+        </div>
+        <div class="stat">
+          <span class="stat__value"><span data-count="3">3</span><sup>OS</sup></span>
+          <span class="stat__label" data-zh="桌面平台">desktop platforms</span>
+        </div>
+        <div class="stat">
+          <span class="stat__value"><span data-count="6">6</span><sup>views</sup></span>
+          <span class="stat__label" data-zh="界面视图">interface views</span>
+        </div>
+        <div class="stat">
+          <span class="stat__value"><span data-count="2">2</span><sup>YOLO</sup></span>
+          <span class="stat__label" data-zh="分割模型权重">segmentation weights</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================================== -->
+  <!-- Marquee strip                                                      -->
+  <!-- ================================================================== -->
+  <div class="hero__strip">
+    <div class="marquee">
+      <div class="marquee__track">
+        <span class="marquee__item"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5V6a3 3 0 0 1 3-3h2.5"/><path d="M15.5 3H18a3 3 0 0 1 3 3v2.5"/><path d="M21 15.5V18a3 3 0 0 1-3 3h-2.5"/><path d="M8.5 21H6a3 3 0 0 1-3-3v-2.5"/><path d="M3 12h18"/></svg><span data-zh="YOLO 图像分割">YOLO segmentation</span></span>
+        <span class="marquee__item"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 2.3 2.3 0 0 0 1.9-3.6 2.3 2.3 0 0 1 1.9-3.6h2.9a3.3 3.3 0 0 0 3.3-3.3C22 6.4 17.5 3 12 3Z"/><circle cx="7.8" cy="10.2" r="1.1"/><circle cx="12" cy="7.6" r="1.1"/><circle cx="16.2" cy="10.2" r="1.1"/></svg><span data-zh="校正到 CIE L*a*b*">Calibrated CIE L*a*b*</span></span>
+        <span class="marquee__item"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="19" cy="6.5" r="2"/><circle cx="19" cy="17.5" r="2"/><path d="M6.9 11.1 17.1 7.4M6.9 12.9l10.2 3.7"/></svg><span data-zh="Multi-ResNet 集成模型">Multi-ResNet ensemble</span></span>
+        <span class="marquee__item"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5h17"/><path d="M7 20.5v-6M12 20.5v-10M17 20.5v-7"/><path d="m7 11 5-4 5 3"/></svg><span>Kernel SHAP</span></span>
+        <span class="marquee__item"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 3.5 7.6 12 12l8.5-4.4L12 3.2Z"/><path d="m3.5 12.4 8.5 4.4 8.5-4.4M3.5 16.8 12 21.2l8.5-4.4"/></svg><span>GWAS Manhattan</span></span>
+        <span class="marquee__item"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.2"/><circle cx="8.8" cy="10.2" r="1.6"/><path d="m4.5 17.5 4.4-4.2 3.6 3.5 2.9-2.7 4.1 3.9"/></svg><span data-zh="20 张示例照片">20 demo photos</span></span>
+        <span class="marquee__item"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7.5" ry="2.8"/><path d="M4.5 6v12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8V6"/><path d="M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/></svg><span data-zh="可编辑的内置数据">Editable built-in data</span></span>
+        <span class="marquee__item"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5.2 5.8v5.4c0 4.2 2.8 7.6 6.8 9.3 4-1.7 6.8-5.1 6.8-9.3V5.8L12 3Z"/><path d="m9.3 11.9 2 2 3.5-3.6"/></svg><span data-zh="子进程隔离">Subprocess isolation</span></span>
+        <span class="marquee__item"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5h8.6M7.8 3.5v2c0 4.4-1.9 7.4-4.3 8.7M5.6 10.6c1.4 2.7 3.6 4.4 6 5.2"/><path d="m13.4 20.5 3.8-9 3.8 9M15 17.6h4.4"/></svg><span data-zh="中文 / English 界面">中文 / English</span></span>
+        <span class="marquee__item"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M3.4 12h17.2M12 3.4c2.6 3.2 2.6 14 0 17.2M12 3.4c-2.6 3.2-2.6 14 0 17.2"/></svg><span data-zh="三平台安装包">macOS · Windows · Linux</span></span>
+        <span class="marquee__item"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="7.5" y="7.5" width="9" height="9" rx="1.7"/><rect x="10.6" y="10.6" width="2.8" height="2.8" rx="0.8"/><path d="M10 3.5v4M14 3.5v4M10 16.5v4M14 16.5v4M3.5 10h4M3.5 14h4M16.5 10h4M16.5 14h4"/></svg><span>Python 3.10</span></span>
+        <span class="marquee__item"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 20.5 7v10L12 21.2 3.5 17V7L12 2.8Z"/><path d="M3.5 7 12 11.2 20.5 7M12 11.2v10"/></svg><span>PySide6 6.9.3</span></span>
+        <span class="marquee__item"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2.5 5 13.5h6L10.5 21.5 19 10.5h-6l.5-8Z"/></svg><span>PyTorch · TensorFlow</span></span>
+        <span class="marquee__item"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8V5.4M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5 7.3 7.3M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/></svg><span>PyInstaller</span></span>
+
+        <!-- Second run: identical, hidden from assistive tech, so the drift loops seamlessly. -->
+        <span class="marquee__item" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5V6a3 3 0 0 1 3-3h2.5"/><path d="M15.5 3H18a3 3 0 0 1 3 3v2.5"/><path d="M21 15.5V18a3 3 0 0 1-3 3h-2.5"/><path d="M8.5 21H6a3 3 0 0 1-3-3v-2.5"/><path d="M3 12h18"/></svg><span data-zh="YOLO 图像分割">YOLO segmentation</span></span>
+        <span class="marquee__item" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 2.3 2.3 0 0 0 1.9-3.6 2.3 2.3 0 0 1 1.9-3.6h2.9a3.3 3.3 0 0 0 3.3-3.3C22 6.4 17.5 3 12 3Z"/><circle cx="7.8" cy="10.2" r="1.1"/><circle cx="12" cy="7.6" r="1.1"/><circle cx="16.2" cy="10.2" r="1.1"/></svg><span data-zh="校正到 CIE L*a*b*">Calibrated CIE L*a*b*</span></span>
+        <span class="marquee__item" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="19" cy="6.5" r="2"/><circle cx="19" cy="17.5" r="2"/><path d="M6.9 11.1 17.1 7.4M6.9 12.9l10.2 3.7"/></svg><span data-zh="Multi-ResNet 集成模型">Multi-ResNet ensemble</span></span>
+        <span class="marquee__item" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5h17"/><path d="M7 20.5v-6M12 20.5v-10M17 20.5v-7"/><path d="m7 11 5-4 5 3"/></svg><span>Kernel SHAP</span></span>
+        <span class="marquee__item" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 3.5 7.6 12 12l8.5-4.4L12 3.2Z"/><path d="m3.5 12.4 8.5 4.4 8.5-4.4M3.5 16.8 12 21.2l8.5-4.4"/></svg><span>GWAS Manhattan</span></span>
+        <span class="marquee__item" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.2"/><circle cx="8.8" cy="10.2" r="1.6"/><path d="m4.5 17.5 4.4-4.2 3.6 3.5 2.9-2.7 4.1 3.9"/></svg><span data-zh="20 张示例照片">20 demo photos</span></span>
+        <span class="marquee__item" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7.5" ry="2.8"/><path d="M4.5 6v12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8V6"/><path d="M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/></svg><span data-zh="可编辑的内置数据">Editable built-in data</span></span>
+        <span class="marquee__item" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5.2 5.8v5.4c0 4.2 2.8 7.6 6.8 9.3 4-1.7 6.8-5.1 6.8-9.3V5.8L12 3Z"/><path d="m9.3 11.9 2 2 3.5-3.6"/></svg><span data-zh="子进程隔离">Subprocess isolation</span></span>
+        <span class="marquee__item" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5h8.6M7.8 3.5v2c0 4.4-1.9 7.4-4.3 8.7M5.6 10.6c1.4 2.7 3.6 4.4 6 5.2"/><path d="m13.4 20.5 3.8-9 3.8 9M15 17.6h4.4"/></svg><span data-zh="中文 / English 界面">中文 / English</span></span>
+        <span class="marquee__item" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M3.4 12h17.2M12 3.4c2.6 3.2 2.6 14 0 17.2M12 3.4c-2.6 3.2-2.6 14 0 17.2"/></svg><span data-zh="三平台安装包">macOS · Windows · Linux</span></span>
+        <span class="marquee__item" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="7.5" y="7.5" width="9" height="9" rx="1.7"/><rect x="10.6" y="10.6" width="2.8" height="2.8" rx="0.8"/><path d="M10 3.5v4M14 3.5v4M10 16.5v4M14 16.5v4M3.5 10h4M3.5 14h4M16.5 10h4M16.5 14h4"/></svg><span>Python 3.10</span></span>
+        <span class="marquee__item" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 20.5 7v10L12 21.2 3.5 17V7L12 2.8Z"/><path d="M3.5 7 12 11.2 20.5 7M12 11.2v10"/></svg><span>PySide6 6.9.3</span></span>
+        <span class="marquee__item" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2.5 5 13.5h6L10.5 21.5 19 10.5h-6l.5-8Z"/></svg><span>PyTorch · TensorFlow</span></span>
+        <span class="marquee__item" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8V5.4M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5 7.3 7.3M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/></svg><span>PyInstaller</span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================== -->
+  <!-- 01 · Pipeline                                                      -->
+  <!-- ================================================================== -->
+  <section class="band band--paper" id="pipeline">
+    <div class="bloom" aria-hidden="true"></div>
+    <div class="shell">
+      <div class="section-head reveal">
+        <span class="section-head__num">01 / Pipeline</span>
+        <h2 data-zh="从原始照片到可解释预测，四步完成。">Four steps from raw photograph to explained prediction.</h2>
+        <p class="section-head__lede" data-zh="每一步读取上一步的输出、写出下一步的输入，全部在一个项目文件夹内完成，结果容易定位与重跑。每一步都在独立子进程中运行。">
+          Each step reads the previous step's output and writes the next step's
+          input, inside a single project folder — so results are easy to locate
+          and rerun. Every step runs in its own subprocess.
+        </p>
+      </div>
+
+      <ol class="pipeline">
+        <li class="step reveal" data-delay="1">
+          <span class="step__node">01</span>
+          <div class="step__card glass" data-tilt="4" data-spotlight>
+            <span class="step__icon">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5V6a3 3 0 0 1 3-3h2.5"/><path d="M15.5 3H18a3 3 0 0 1 3 3v2.5"/><path d="M21 15.5V18a3 3 0 0 1-3 3h-2.5"/><path d="M8.5 21H6a3 3 0 0 1-3-3v-2.5"/><path d="M3 12h18"/></svg>
+            </span>
+            <h3 data-zh="图像分割">Image segmentation</h3>
+            <p class="step__body" data-zh="两个 YOLO 模型识别足底、边缘与上足区域，再把表面斑纹分成深色与浅色，输出面积与初步颜色。">
+              Two YOLO models detect the sole, margins, and epipodium, then split
+              surface patterns into dark and light and extract areas and initial
+              colours.
+            </p>
+            <ul class="step__out">
+              <li>region_data.csv</li>
+              <li data-zh="区域掩膜 · 颜色块">region masks · colour patches</li>
+            </ul>
+          </div>
+        </li>
+
+        <li class="step reveal" data-delay="2">
+          <span class="step__node">02</span>
+          <div class="step__card glass" data-tilt="4" data-spotlight>
+            <span class="step__icon">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 2.3 2.3 0 0 0 1.9-3.6 2.3 2.3 0 0 1 1.9-3.6h2.9a3.3 3.3 0 0 0 3.3-3.3C22 6.4 17.5 3 12 3Z"/><circle cx="7.8" cy="10.2" r="1.1"/><circle cx="12" cy="7.6" r="1.1"/><circle cx="16.2" cy="10.2" r="1.1"/></svg>
+            </span>
+            <h3 data-zh="颜色校正">Colour calibration</h3>
+            <p class="step__body" data-zh="用实测足底 Lab 与标准色卡，把光照、白平衡与相机漂移校正掉，得到最终的 CIE L*a*b* 表型。">
+              Measured sole Lab values and a standard colour card correct
+              lighting, white balance, and camera drift into the final
+              CIE L*a*b* phenotype.
+            </p>
+            <ul class="step__out">
+              <li>pred_calibrated.tsv</li>
+            </ul>
+          </div>
+        </li>
+
+        <li class="step reveal" data-delay="3">
+          <span class="step__node">03</span>
+          <div class="step__card glass" data-tilt="4" data-spotlight>
+            <span class="step__icon">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="19" cy="6.5" r="2"/><circle cx="19" cy="17.5" r="2"/><path d="M6.9 11.1 17.1 7.4M6.9 12.9l10.2 3.7"/></svg>
+            </span>
+            <h3 data-zh="表型预测">Phenotype prediction</h3>
+            <p class="step__body" data-zh="Multi-ResNet 集成模型在参考群体上训练，为候选群体预测颜色表型，并提供预测值与实测值的比较。">
+              A Multi-ResNet ensemble trains on the reference population and
+              predicts colour phenotypes for the candidates, with an optional
+              predicted-versus-observed accuracy report.
+            </p>
+            <ul class="step__out">
+              <li>pred_lab.txt</li>
+              <li>MTRN_model_*.h5</li>
+            </ul>
+          </div>
+        </li>
+
+        <li class="step reveal" data-delay="4">
+          <span class="step__node">04</span>
+          <div class="step__card glass" data-tilt="4" data-spotlight>
+            <span class="step__icon">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5h17"/><path d="M7 20.5v-6M12 20.5v-10M17 20.5v-7"/><path d="m7 11 5-4 5 3"/></svg>
+            </span>
+            <h3 data-zh="模型解释">Model interpretation</h3>
+            <p class="step__body" data-zh="Kernel SHAP 对每个预测背后的 SNP 排序，并结合 GWAS 结果绘制三张图。">
+              Kernel SHAP ranks the SNPs behind each prediction and plots them
+              against GWAS results in three figures.
+            </p>
+            <ul class="step__out">
+              <li data-zh="SHAP 贡献热图">SHAP heatmap</li>
+              <li data-zh="重要 SNP 柱状图">top-SNP bar chart</li>
+              <li data-zh="曼哈顿图">Manhattan plot</li>
+            </ul>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ================================================================== -->
+  <!-- 02 · Capabilities                                                  -->
+  <!-- ================================================================== -->
+  <section class="band band--white" id="capabilities">
+    <div class="bloom" aria-hidden="true"></div>
+    <div class="shell">
+      <div class="section-head reveal">
+        <span class="section-head__num">02 / Capabilities</span>
+        <h2 data-zh="为不想折腾 Python 环境的人而做。">Built for researchers who would rather not manage a Python environment.</h2>
+        <p class="section-head__lede" data-zh="分析环境、模型权重和示例数据都随安装包一起提供，装完就能跑；每一步的产物都留在同一个项目文件夹里。">
+          The analysis environment, the model weights, and the demo data all
+          travel inside the installer. Every artefact a step produces stays in
+          one project folder.
+        </p>
+      </div>
+
+      <div class="caps">
+        <article class="cap cap--3 glass reveal" data-delay="1" data-tilt="3" data-spotlight>
+          <span class="icon-tile">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5V6a3 3 0 0 1 3-3h2.5"/><path d="M15.5 3H18a3 3 0 0 1 3 3v2.5"/><path d="M21 15.5V18a3 3 0 0 1-3 3h-2.5"/><path d="M8.5 21H6a3 3 0 0 1-3-3v-2.5"/><path d="M3 12h18"/></svg>
+          </span>
+          <h3 data-zh="两个 YOLO 分割模型">Two YOLO segmentation models</h3>
+          <p data-zh="一个模型识别足底、足部边缘与上足三个身体区域，另一个识别表面斑纹并进一步分成深色与浅色，两者共同给出面积、颜色与面积占比统计。">
+            One model finds the three body regions — sole, margins, and
+            epipodium. The other finds surface patterns, which the pipeline then
+            splits into dark and light. Together they yield area, colour, and
+            share-of-region statistics for every sample.
+          </p>
+          <p class="cap__detail">threeparts_best.pt · patterns_best.pt</p>
+        </article>
+
+        <article class="cap cap--3 glass reveal" data-delay="2" data-tilt="3" data-spotlight>
+          <span class="icon-tile">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 2.3 2.3 0 0 0 1.9-3.6 2.3 2.3 0 0 1 1.9-3.6h2.9a3.3 3.3 0 0 0 3.3-3.3C22 6.4 17.5 3 12 3Z"/><circle cx="7.8" cy="10.2" r="1.1"/><circle cx="12" cy="7.6" r="1.1"/><circle cx="16.2" cy="10.2" r="1.1"/></svg>
+          </span>
+          <h3 data-zh="相机颜色校正到 CIE L*a*b*">Camera colours corrected to CIE L*a*b*</h3>
+          <p data-zh="相机拍到的颜色依赖光照与白平衡。这一步用实测足底 Lab 值配标准色卡，把光照、白平衡与相机漂移校正掉，得到可跨批次比较的最终表型。">
+            A camera's colours depend on lighting and white balance. This step
+            pairs measured sole Lab values with a standard colour card to remove
+            lighting, white-balance, and camera drift — producing a phenotype
+            that can be compared across batches.
+          </p>
+          <p class="cap__detail">pred_calibrated.tsv</p>
+        </article>
+
+        <article class="cap cap--2 glass reveal" data-delay="1" data-tilt="3" data-spotlight>
+          <span class="icon-tile">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="19" cy="6.5" r="2"/><circle cx="19" cy="17.5" r="2"/><path d="M6.9 11.1 17.1 7.4M6.9 12.9l10.2 3.7"/></svg>
+          </span>
+          <h3 data-zh="Multi-ResNet 集成预测">Multi-ResNet ensemble</h3>
+          <p data-zh="在参考群体上训练，为候选群体预测颜色表型。已有模型可以复用，跳过训练。">
+            Trains on the reference population and predicts candidate phenotypes.
+            An existing model can be reused to skip training entirely.
+          </p>
+          <p class="cap__detail">MTRN_model_*.h5</p>
+        </article>
+
+        <article class="cap cap--2 glass reveal" data-delay="2" data-tilt="3" data-spotlight>
+          <span class="icon-tile">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5h17"/><path d="M7 20.5v-6M12 20.5v-10M17 20.5v-7"/><path d="m7 11 5-4 5 3"/></svg>
+          </span>
+          <h3 data-zh="SHAP 与 GWAS 解释">SHAP and GWAS interpretation</h3>
+          <p data-zh="Kernel SHAP 排序重要 SNP，并绘制贡献热图、柱状图与曼哈顿图。">
+            Kernel SHAP ranks the important SNPs and draws a contribution
+            heatmap, a bar chart, and a Manhattan plot.
+          </p>
+          <p class="cap__detail">heatmap · bar · Manhattan</p>
+        </article>
+
+        <article class="cap cap--2 glass reveal" data-delay="3" data-tilt="3" data-spotlight>
+          <span class="icon-tile">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7A2.5 2.5 0 0 1 6 4.5h3.4l2 2.2H18A2.5 2.5 0 0 1 20.5 9.2v7.3A2.5 2.5 0 0 1 18 19H6a2.5 2.5 0 0 1-2.5-2.5V7Z"/></svg>
+          </span>
+          <h3 data-zh="一次运行一个文件夹">One folder per run</h3>
+          <p data-zh="创建项目后四步的输入输出自动填好，结果集中在一处，便于定位、分享与重跑。">
+            Creating a project fills in all four steps' paths. Everything lands in
+            one place, easy to locate, share, and rerun.
+          </p>
+          <p class="cap__detail">~/GenoPhe3D/&lt;project&gt;</p>
+        </article>
+
+        <article class="cap cap--2 glass reveal" data-delay="1" data-tilt="3" data-spotlight>
+          <span class="icon-tile">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5.2 5.8v5.4c0 4.2 2.8 7.6 6.8 9.3 4-1.7 6.8-5.1 6.8-9.3V5.8L12 3Z"/><path d="m9.3 11.9 2 2 3.5-3.6"/></svg>
+          </span>
+          <h3 data-zh="崩溃隔离">Crash isolation</h3>
+          <p data-zh="每个分析步骤在独立子进程中运行，深度学习环节出错不会带崩界面，日志仍可复制。">
+            Each step runs in its own subprocess, so a deep-learning failure
+            never takes the interface down — and the log stays copyable.
+          </p>
+          <p class="cap__detail">step 1 → 4 · ⌘L</p>
+        </article>
+
+        <article class="cap cap--2 glass reveal" data-delay="2" data-tilt="3" data-spotlight>
+          <span class="icon-tile">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7.5" ry="2.8"/><path d="M4.5 6v12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8V6"/><path d="M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/></svg>
+          </span>
+          <h3 data-zh="可编辑的内置数据">Editable built-in data</h3>
+          <p data-zh="色卡、模型权重与参考表都放在安装目录的数据文件夹里，可以直接替换成自己的。">
+            The colour card, model weights, and reference tables live in an
+            editable data folder next to the app — swap in your own at any time.
+          </p>
+          <p class="cap__detail">GenoPhe3D-Data</p>
+        </article>
+
+        <article class="cap cap--2 glass reveal" data-delay="3" data-tilt="3" data-spotlight>
+          <span class="icon-tile">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5h8.6M7.8 3.5v2c0 4.4-1.9 7.4-4.3 8.7M5.6 10.6c1.4 2.7 3.6 4.4 6 5.2"/><path d="m13.4 20.5 3.8-9 3.8 9M15 17.6h4.4"/></svg>
+          </span>
+          <h3 data-zh="中英双语界面">Bilingual interface</h3>
+          <p data-zh="界面可在中文与英文之间切换，同一个安装包，三套平台，两种语言。">
+            Switch the interface between Chinese and English — one installer,
+            three platforms, two languages.
+          </p>
+          <p class="cap__detail">中文 / English</p>
+        </article>
+      </div>
+
+      <div class="stack glass reveal">
+        <div class="stack__head">
+          <span class="stack__title" data-zh="随安装包一起提供的运行环境">Runtime shipped in the installer</span>
+          <span class="stack__note" data-zh="版本号取自仓库中的 environment.yml、requirements-gui.txt 与打包配置。">
+            Versions come from environment.yml, requirements-gui.txt, and the
+            packaging configuration in the repository.
+          </span>
+        </div>
+        <ul class="stack__list">
+          <li class="stack__item"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="7.5" y="7.5" width="9" height="9" rx="1.7"/><rect x="10.6" y="10.6" width="2.8" height="2.8" rx="0.8"/><path d="M10 3.5v4M14 3.5v4M10 16.5v4M14 16.5v4M3.5 10h4M3.5 14h4M16.5 10h4M16.5 14h4"/></svg>Python <b>3.10</b></li>
+          <li class="stack__item"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="12" rx="1.8"/><path d="M2 19.5h20"/></svg>PySide6 <b>6.9.3</b></li>
+          <li class="stack__item"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2.5 5 13.5h6L10.5 21.5 19 10.5h-6l.5-8Z"/></svg>PyTorch</li>
+          <li class="stack__item"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 3.5 7.6 12 12l8.5-4.4L12 3.2Z"/><path d="m3.5 12.4 8.5 4.4 8.5-4.4M3.5 16.8 12 21.2l8.5-4.4"/></svg>TensorFlow</li>
+          <li class="stack__item"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="19" cy="6.5" r="2"/><circle cx="19" cy="17.5" r="2"/><path d="M6.9 11.1 17.1 7.4M6.9 12.9l10.2 3.7"/></svg>Ultralytics <b>YOLO</b></li>
+          <li class="stack__item"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5h17"/><path d="M7 20.5v-6M12 20.5v-10M17 20.5v-7"/><path d="m7 11 5-4 5 3"/></svg>SHAP</li>
+          <li class="stack__item"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.2"/><circle cx="8.8" cy="10.2" r="1.6"/><path d="m4.5 17.5 4.4-4.2 3.6 3.5 2.9-2.7 4.1 3.9"/></svg>OpenCV <b>4.11</b></li>
+          <li class="stack__item"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8V5.4M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5 7.3 7.3M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/></svg>PyInstaller</li>
+          <li class="stack__item"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M3.4 12h17.2M12 3.4c2.6 3.2 2.6 14 0 17.2M12 3.4c-2.6 3.2-2.6 14 0 17.2"/></svg>GitHub Actions <b>CI</b></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================================== -->
+  <!-- 03 · Screenshots                                                   -->
+  <!-- ================================================================== -->
+  <section class="band band--dark" id="screenshots">
+    <div class="shell">
+      <div class="section-head reveal">
+        <span class="section-head__num">03 / Screenshots</span>
+        <h2 data-zh="应用内部">Inside the application</h2>
+        <p class="section-head__lede" data-zh="贯穿整个流程的六个界面。选择其中一个查看该步骤在程序中的样子，点击图片可以放大。">
+          Six views across the whole workflow. Pick one to see how that step
+          appears in the app — the image opens full size when clicked.
+        </p>
+      </div>
+
+      <div class="gallery reveal">
+        <div class="shot-list" role="tablist" aria-label="Application screens" data-zh-aria="程序界面">
+          <button class="shot-tab" type="button" role="tab" id="tab-0" aria-controls="shot-panel" aria-selected="true" data-index="0">
+            <span class="shot-tab__no">01</span>
+            <span class="shot-tab__labels"><span class="shot-tab__label" data-zh="项目管理">Project management</span></span>
+          </button>
+          <button class="shot-tab" type="button" role="tab" id="tab-1" aria-controls="shot-panel" aria-selected="false" tabindex="-1" data-index="1">
+            <span class="shot-tab__no">02</span>
+            <span class="shot-tab__labels"><span class="shot-tab__label" data-zh="设置与环境">Settings &amp; environment</span></span>
+          </button>
+          <button class="shot-tab" type="button" role="tab" id="tab-2" aria-controls="shot-panel" aria-selected="false" tabindex="-1" data-index="2">
+            <span class="shot-tab__no">03</span>
+            <span class="shot-tab__labels"><span class="shot-tab__label" data-zh="图像分割">Image segmentation</span></span>
+          </button>
+          <button class="shot-tab" type="button" role="tab" id="tab-3" aria-controls="shot-panel" aria-selected="false" tabindex="-1" data-index="3">
+            <span class="shot-tab__no">04</span>
+            <span class="shot-tab__labels"><span class="shot-tab__label" data-zh="颜色校正">Colour calibration</span></span>
+          </button>
+          <button class="shot-tab" type="button" role="tab" id="tab-4" aria-controls="shot-panel" aria-selected="false" tabindex="-1" data-index="4">
+            <span class="shot-tab__no">05</span>
+            <span class="shot-tab__labels"><span class="shot-tab__label" data-zh="表型预测">Phenotype prediction</span></span>
+          </button>
+          <button class="shot-tab" type="button" role="tab" id="tab-5" aria-controls="shot-panel" aria-selected="false" tabindex="-1" data-index="5">
+            <span class="shot-tab__no">06</span>
+            <span class="shot-tab__labels"><span class="shot-tab__label" data-zh="模型解释">Model interpretation</span></span>
+          </button>
+        </div>
+
+        <div class="viewer">
+          <div class="viewer__frame" id="shot-panel" role="tabpanel" aria-labelledby="tab-0" data-tilt="4" data-pointer>
+            <img id="shot-img" src="Shots/01-Projects.png" width="3456" height="2170"
+                 alt="GenoPhe3D project management screen" decoding="async" />
+            <span class="viewer__zoom" aria-hidden="true">
+              <svg class="ico ico--sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6M11 8.2v5.6M8.2 11h5.6"/></svg>
+            </span>
+          </div>
+
+          <div class="viewer__meta">
+            <div class="viewer__nav">
+              <button class="viewer__arrow" id="shot-prev" type="button" aria-label="Previous screen" data-zh-aria="上一张">
+                <svg class="ico ico--sm" viewBox="0 0 24 24"><path d="m14.5 18-6-6 6-6"/></svg>
+              </button>
+              <button class="viewer__arrow" id="shot-next" type="button" aria-label="Next screen" data-zh-aria="下一张">
+                <svg class="ico ico--sm" viewBox="0 0 24 24"><path d="m9.5 18 6-6-6-6"/></svg>
+              </button>
+              <span class="viewer__count" id="shot-count">01 / 06</span>
+            </div>
+
+            <div>
+              <!-- Owned by main.js, which keeps it in step with the language. -->
+              <h3 class="viewer__title" id="shot-title">Project management</h3>
+              <p class="viewer__desc" id="shot-desc">
+                Create or open a project. All four steps read and write inside a
+                single project folder, so their inputs and outputs are filled in
+                automatically.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================================== -->
+  <!-- 04 · Download                                                      -->
+  <!-- ================================================================== -->
+  <section class="band band--dark section--continued" id="download">
+    <div class="shell">
+      <div class="section-head reveal">
+        <span class="section-head__num">04 / Download</span>
+        <h2 data-zh="下载 GenoPhe3D">Download GenoPhe3D</h2>
+        <p class="section-head__lede" data-zh="选择对应平台的安装包。每个包都内置分析环境与示例数据，安装后按四步流程操作即可。">
+          Pick the package for your platform. Every build bundles the analysis
+          environment and the demo data. Release filenames carry the version
+          number.
+        </p>
+      </div>
+
+      <div class="downloads">
+        <a class="dl-card reveal" data-delay="1" href="https://github.com/heidi-liu/GenoPhe3D/releases" target="_blank" rel="noopener" data-spotlight>
+          <span class="dl-card__os">
+            macOS
+            <svg class="ico ico--sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="12" rx="1.8"/><path d="M2 19.5h20"/></svg>
+          </span>
+          <span class="dl-card__file">GenoPhe3D-&lt;version&gt;-macOS.dmg</span>
+          <span class="dl-card__go" data-zh="下载 DMG">Download DMG
+            <svg class="ico ico--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11.5m0 0 4.2-4.2M12 15 7.8 10.8"/><path d="M4.5 20h15"/></svg>
+          </span>
+        </a>
+
+        <a class="dl-card dl-card--current reveal" data-delay="2" href="https://github.com/heidi-liu/GenoPhe3D/releases" target="_blank" rel="noopener" data-spotlight>
+          <span class="dl-card__os">
+            Windows
+            <svg class="ico ico--sm" viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:none"><path d="M3 5.6l7.2-1v7.2H3V5.6Zm9.2-1.3L21 3v8.8h-8.8V4.3ZM3 12.9h7.2v7.2L3 19V12.9Zm9.2 0H21V21l-8.8-1.2v-6.9Z"/></svg>
+          </span>
+          <span class="dl-card__file">GenoPhe3D-&lt;version&gt;-win64-setup.exe</span>
+          <span class="dl-card__go" data-zh="下载安装程序">Download installer
+            <svg class="ico ico--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11.5m0 0 4.2-4.2M12 15 7.8 10.8"/><path d="M4.5 20h15"/></svg>
+          </span>
+        </a>
+
+        <a class="dl-card reveal" data-delay="3" href="https://github.com/heidi-liu/GenoPhe3D/releases" target="_blank" rel="noopener" data-spotlight>
+          <span class="dl-card__os">
+            <span data-zh="Windows · 免安装">Windows · portable</span>
+            <svg class="ico ico--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 20.5 7v10L12 21.2 3.5 17V7L12 2.8Z"/><path d="M3.5 7 12 11.2 20.5 7M12 11.2v10"/></svg>
+          </span>
+          <span class="dl-card__file">GenoPhe3D-&lt;version&gt;-win64-portable.zip</span>
+          <span class="dl-card__go" data-zh="下载 ZIP">Download ZIP
+            <svg class="ico ico--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11.5m0 0 4.2-4.2M12 15 7.8 10.8"/><path d="M4.5 20h15"/></svg>
+          </span>
+        </a>
+
+        <a class="dl-card reveal" data-delay="4" href="https://github.com/heidi-liu/GenoPhe3D/releases" target="_blank" rel="noopener" data-spotlight>
+          <span class="dl-card__os">
+            Linux
+            <svg class="ico ico--sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.2"/><path d="m7.2 10 2.8 2.8-2.8 2.8M13 15.6h4"/></svg>
+          </span>
+          <span class="dl-card__file">GenoPhe3D-&lt;version&gt;-linux-x86_64.tar.gz</span>
+          <span class="dl-card__go" data-zh="下载 tar.gz">Download tar.gz
+            <svg class="ico ico--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11.5m0 0 4.2-4.2M12 15 7.8 10.8"/><path d="M4.5 20h15"/></svg>
+          </span>
+        </a>
+      </div>
+
+      <div class="dl-note reveal">
+        <svg class="ico ico--sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M12 8h.01M11.4 11.6h1.2v4.4h1"/></svg>
+        <p data-zh-html="安装包文件名带版本号。macOS 上首次打开未签名程序时，请在「访达」里右键点击应用 → 打开；或在终端执行 <code>xattr -dr com.apple.quarantine /Applications/GenoPhe3D.app</code>。用源码构建请参考打包文档。">
+          Release filenames include the version number. On macOS a first open of
+          the unsigned build needs <strong>right-click → Open</strong> in Finder,
+          or <code>xattr -dr com.apple.quarantine /Applications/GenoPhe3D.app</code>.
+          Building from source is covered in the packaging guide.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================================== -->
+  <!-- 05 · FAQ                                                           -->
+  <!-- ================================================================== -->
+  <section class="band band--paper" id="faq">
+    <div class="bloom" aria-hidden="true"></div>
+    <div class="shell">
+      <div class="faq-wrap">
+        <div class="faq-intro reveal">
+          <span class="section-head__num">05 / FAQ</span>
+          <h2 data-zh="常见问题">Questions that come up first.</h2>
+          <p class="section-head__lede" data-zh="下面是第一次使用 GenoPhe3D 时最常问到的几个问题。">
+            The handful of things people ask before their first run.
+          </p>
+          <div class="faq-intro__note glass">
+            <span data-zh="没有找到答案？打开程序内的「运行日志」面板（⌘ / Ctrl + L），复制完整日志一并发到 GitHub Issues。">
+              Nothing here answers it? Open the in-app <strong>Run log</strong> panel
+              (<code>⌘ / Ctrl + L</code>), copy the full log, and post it on
+              <a href="https://github.com/heidi-liu/GenoPhe3D/issues" target="_blank" rel="noopener">GitHub Issues</a>.
+            </span>
+          </div>
+        </div>
+
+        <div class="faq reveal" data-delay="1">
+          <details class="faq__item glass">
+            <summary class="faq__q">
+              <span data-zh="需要先安装 Python 或 conda 吗？">Do I need to install Python or conda?</span>
+              <span class="faq__sign" aria-hidden="true"></span>
+            </summary>
+            <div class="faq__a">
+              <div class="faq__a-inner" data-zh="不需要。安装包内置了完整的分析环境：Python 3.10、PyTorch、TensorFlow、Ultralytics、SHAP、OpenCV，以及两个 YOLO 分割权重。装好就能直接跑四个步骤。">
+                No. The installer embeds the whole analysis environment —
+                Python 3.10, PyTorch, TensorFlow, Ultralytics, SHAP, OpenCV, and
+                both YOLO segmentation weights. Install it and run the four
+                steps.
+              </div>
+            </div>
+          </details>
+
+          <details class="faq__item glass">
+            <summary class="faq__q">
+              <span data-zh="结果文件写在哪里？">Where are my results written?</span>
+              <span class="faq__sign" aria-hidden="true"></span>
+            </summary>
+            <div class="faq__a">
+              <div class="faq__a-inner" data-zh="全部写进一个项目文件夹，默认位于 ~/GenoPhe3D/&lt;项目名称&gt;（Windows 为 %USERPROFILE%\GenoPhe3D\&lt;项目名称&gt;）。创建项目后，四个步骤的输入输出路径会自动填好。">
+                Into one project folder, by default
+                <code>~/GenoPhe3D/&lt;project&gt;</code> (on Windows
+                <code>%USERPROFILE%\GenoPhe3D\&lt;project&gt;</code>). Creating a
+                project fills in all four steps' input and output paths for you.
+              </div>
+            </div>
+          </details>
+
+          <details class="faq__item glass">
+            <summary class="faq__q">
+              <span data-zh="macOS 提示「无法验证开发者」怎么办？">macOS says the app can't be verified. What now?</span>
+              <span class="faq__sign" aria-hidden="true"></span>
+            </summary>
+            <div class="faq__a">
+              <div class="faq__a-inner" data-zh-html="安装包用的是临时签名，只保证在构建它的机器上可以直接打开。在其他机器上，请在「访达」里右键点击 GenoPhe3D.app → 打开 → 再点一次「打开」；或在终端执行 <code>xattr -dr com.apple.quarantine /Applications/GenoPhe3D.app</code>。">
+                The build carries a temporary signature, which only guarantees a
+                clean first open on the machine that built it. Elsewhere,
+                right-click <code>GenoPhe3D.app</code> in Finder → <strong>Open</strong>
+                → <strong>Open</strong> again, or run
+                <code>xattr -dr com.apple.quarantine /Applications/GenoPhe3D.app</code>.
+              </div>
+            </div>
+          </details>
+
+          <details class="faq__item glass">
+            <summary class="faq__q">
+              <span data-zh="可以换成自己的色卡或模型权重吗？">Can I use my own colour card or model weights?</span>
+              <span class="faq__sign" aria-hidden="true"></span>
+            </summary>
+            <div class="faq__a">
+              <div class="faq__a-inner" data-zh-html="可以。内置数据放在安装目录旁的 <code>GenoPhe3D-Data</code> 文件夹里，文件可以随意修改或替换。如果安装目录不可写，程序会退回到系统用户数据目录；也可以用环境变量 <code>GENOPHE3D_DATA_HOME</code> 指定位置。">
+                Yes. Built-in data lives in the <code>GenoPhe3D-Data</code> folder
+                next to the installed application and can be modified or replaced
+                freely. If the install folder is not writable the app falls back
+                to the system user-data directory, and
+                <code>GENOPHE3D_DATA_HOME</code> overrides the location.
+              </div>
+            </div>
+          </details>
+
+          <details class="faq__item glass">
+            <summary class="faq__q">
+              <span data-zh="模型必须重新训练吗？">Do I have to retrain the model every time?</span>
+              <span class="faq__sign" aria-hidden="true"></span>
+            </summary>
+            <div class="faq__a">
+              <div class="faq__a-inner" data-zh="不必。第 3 步可以复用已有的 MTRN_model_*.h5 直接跳过训练；第 4 步也可以复用已有的 SHAP 表，只重新绘图，速度快很多。">
+                No. Step 3 can reuse an existing <code>MTRN_model_*.h5</code> and
+                skip training entirely, and step 4 can reuse an existing SHAP
+                table to redraw the figures — much faster than recomputing.
+              </div>
+            </div>
+          </details>
+
+          <details class="faq__item glass">
+            <summary class="faq__q">
+              <span data-zh="分析崩了会把界面一起带崩吗？">Will a failed analysis take the app down?</span>
+              <span class="faq__sign" aria-hidden="true"></span>
+            </summary>
+            <div class="faq__a">
+              <div class="faq__a-inner" data-zh="不会。四个步骤都在独立子进程中运行，某个深度学习环节失败时界面仍然可用，「运行日志」里也能看到完整报错。">
+                No. All four steps run in separate subprocesses, so if a
+                deep-learning step fails the interface stays usable and the full
+                error is still readable in the <strong>Run log</strong> panel.
+              </div>
+            </div>
+          </details>
+
+          <details class="faq__item glass">
+            <summary class="faq__q">
+              <span data-zh="窗口最小能收到多小？">How small can the window get?</span>
+              <span class="faq__sign" aria-hidden="true"></span>
+            </summary>
+            <div class="faq__a">
+              <div class="faq__a-inner" data-zh="默认窗口 1360 × 900，最小 1180 × 780。英文界面文案更长，所以最小宽度比中文界面留得宽一些。">
+                The window opens at 1360 × 900 and can be resized down to a
+                minimum of 1180 × 780 — the English interface needs a little more
+                room than the Chinese one.
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================================== -->
+  <!-- 06 · Documentation                                                 -->
+  <!-- ================================================================== -->
+  <section class="band band--white" id="docs">
+    <div class="bloom" aria-hidden="true"></div>
+    <div class="shell">
+      <div class="section-head reveal">
+        <span class="section-head__num">06 / Documentation</span>
+        <h2 data-zh="文档">Documentation</h2>
+        <p class="section-head__lede" data-zh="安装、运行、打包与理解分析流程所需的全部材料，都在这几页里。">
+          Everything needed to install, run, and build GenoPhe3D — and to
+          understand what the pipeline does at each step.
+        </p>
+      </div>
+
+      <div class="doc-cards">
+        <a class="doc-card reveal" data-delay="1" href="docs/install.html" data-spotlight>
+          <span class="doc-card__icon">
+            <svg class="ico ico--sm" viewBox="0 0 24 24"><path d="M12 3.5v11.5m0 0 4.2-4.2M12 15 7.8 10.8"/><path d="M4.5 20h15"/></svg>
+          </span>
+          <span class="doc-card__body">
+            <span class="doc-card__head">
+              <h3 data-zh="安装说明">Install guide</h3>
+              <span class="tag-lang tag-lang--zh" data-zh="中文">中文</span>
+            </span>
+            <span class="doc-card__zh" data-zh="安装 / 首次打开 / 卸载">安装 / 首次打开 / 卸载</span>
+            <p data-zh="三个平台的安装步骤、macOS 未签名程序的首次打开方法、文件位置与卸载说明。">
+              Install, first-run, file locations, and uninstall notes for all
+              three platforms.
+            </p>
+          </span>
+        </a>
+
+        <a class="doc-card reveal" data-delay="2" href="docs/readme.html" data-spotlight>
+          <span class="doc-card__icon">
+            <svg class="ico ico--sm" viewBox="0 0 24 24"><path d="M4 6a2 2 0 0 1 2-2h5v16H6a2 2 0 0 1-2-2V6Z"/><path d="M20 6a2 2 0 0 0-2-2h-5v16h5a2 2 0 0 0 2-2V6Z"/></svg>
+          </span>
+          <span class="doc-card__body">
+            <span class="doc-card__head">
+              <h3>README</h3>
+              <span class="tag-lang">EN</span>
+            </span>
+            <span class="doc-card__zh" data-zh="概览 / 快速开始 / 目录结构">概览 / 快速开始 / 目录结构</span>
+            <p data-zh="项目概览、关键特性、界面导览、安装与数据位置、仓库结构。">
+              Project overview, key features, interface tour, installation,
+              data locations, and repository layout.
+            </p>
+          </span>
+        </a>
+
+        <a class="doc-card reveal" data-delay="1" href="docs/build.html" data-spotlight>
+          <span class="doc-card__icon">
+            <svg class="ico ico--sm" viewBox="0 0 24 24"><path d="M12 2.8 20.5 7v10L12 21.2 3.5 17V7L12 2.8Z"/><path d="M3.5 7 12 11.2 20.5 7M12 11.2v10"/></svg>
+          </span>
+          <span class="doc-card__body">
+            <span class="doc-card__head">
+              <h3 data-zh="构建与打包">Build &amp; packaging</h3>
+              <span class="tag-lang tag-lang--zh" data-zh="中文">中文</span>
+            </span>
+            <span class="doc-card__zh" data-zh="PyInstaller / CI / 验证清单">PyInstaller / CI / 验证清单</span>
+            <p data-zh="打包原理、各平台构建脚本、GitHub Actions 流程、体积控制与发布前验证清单。">
+              How packaging works, per-platform build scripts, the CI workflow,
+              size control, and the pre-release verification checklist.
+            </p>
+          </span>
+        </a>
+
+        <a class="doc-card reveal" data-delay="2" href="docs/pipeline.html" data-spotlight>
+          <span class="doc-card__icon">
+            <svg class="ico ico--sm" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.4"/><circle cx="6" cy="18" r="2.4"/><circle cx="18" cy="12" r="2.4"/><path d="M6 8.4v7.2M8.4 6h3.4a3 3 0 0 1 3 3v.6M8.4 18h3.4a3 3 0 0 0 3-3v-.6"/></svg>
+          </span>
+          <span class="doc-card__body">
+            <span class="doc-card__head">
+              <h3 data-zh="MTRN-iPP 流程笔记">MTRN-iPP pipeline notes</h3>
+              <span class="tag-lang tag-lang--zh" data-zh="中文">中文</span>
+            </span>
+            <span class="doc-card__zh" data-zh="原始脚本 / 参数 / 绘图">原始脚本 / 参数 / 绘图</span>
+            <p data-zh="四个步骤的原始脚本、运行命令、参数解释、输出文件说明与解释性绘图代码。">
+              The original scripts, commands, parameter references, output
+              descriptions, and interpretation plotting code for all four steps.
+            </p>
+          </span>
+        </a>
+
+        <a class="doc-card reveal" data-delay="3" href="https://github.com/heidi-liu/GenoPhe3D" target="_blank" rel="noopener" data-spotlight>
+          <span class="doc-card__icon">
+            <svg class="ico ico--sm" viewBox="0 0 24 24"><path d="m8.5 8-4 4 4 4M15.5 8l4 4-4 4"/></svg>
+          </span>
+          <span class="doc-card__body">
+            <span class="doc-card__head">
+              <h3 data-zh="GitHub 仓库">GitHub repository</h3>
+              <span class="tag-lang">EN</span>
+            </span>
+            <span class="doc-card__zh" data-zh="源码 / Release / 问题反馈">源码 / Release / 问题反馈</span>
+            <p data-zh="源代码、Release 安装包与问题反馈入口，包含跨平台构建工作流。">
+              Source code, release artifacts, and the issue tracker, including
+              the cross-platform build workflow.
+            </p>
+          </span>
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ==================================================================== -->
+<!-- Footer                                                               -->
+<!-- ==================================================================== -->
+<footer class="site-footer">
+  <div class="shell">
+    <div class="site-footer__grid">
+      <div>
+        <span class="brand">
+          <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M9 3C9 10 23 10 23 16S9 22 9 29" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" />
+            <path d="M23 3C23 10 9 10 9 16s14 6 14 13" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" opacity="0.4" />
+          </svg>
+          <span class="brand__name">GenoPhe3D</span>
+        </span>
+        <p class="site-footer__blurb" data-zh="面向 MTRN-iPP 项目的基因型 × 表型三维分析平台：从鲍鱼照片到经过校正、可解释的颜色表型。">
+          A genotype × phenotype 3D analysis platform for the MTRN-iPP project:
+          from abalone photographs to calibrated, explained colour phenotypes.
+        </p>
+      </div>
+
+      <div>
+        <h3 data-zh="文档">Documentation</h3>
+        <ul>
+          <li><a href="docs/install.html" data-zh="安装说明">Install guide</a></li>
+          <li><a href="docs/readme.html">README</a></li>
+          <li><a href="docs/build.html" data-zh="构建与打包">Build &amp; packaging</a></li>
+          <li><a href="docs/pipeline.html" data-zh="MTRN-iPP 流程笔记">Pipeline notes</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 data-zh="项目">Project</h3>
+        <ul>
+          <li><a href="#pipeline" data-zh="分析流程">Pipeline</a></li>
+          <li><a href="#capabilities" data-zh="能力">Capabilities</a></li>
+          <li><a href="#screenshots" data-zh="界面">Screenshots</a></li>
+          <li><a href="#faq" data-zh="常见问题">FAQ</a></li>
+          <li><a href="https://github.com/heidi-liu/GenoPhe3D" target="_blank" rel="noopener">GitHub</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="site-footer__base">
+      <span>© 2026 GenoPhe3D · MTRN-iPP</span>
+      <span data-zh="基因型 × 表型三维分析平台">Genotype × Phenotype 3D analysis platform</span>
+    </div>
+  </div>
+</footer>
+
+<button class="to-top" id="to-top" type="button" aria-label="Back to top" data-zh-aria="回到顶部">
+  <svg class="ico ico--sm" viewBox="0 0 24 24"><path d="m6 14.5 6-6 6 6"/></svg>
+</button>
+
+<!-- ==================================================================== -->
+<!-- Lightbox                                                             -->
+<!-- ==================================================================== -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot viewer" data-zh-aria="界面大图查看" aria-hidden="true">
+  <button class="lightbox__close" type="button" aria-label="Close" data-zh-aria="关闭">
+    <svg class="ico ico--sm" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+  </button>
+  <button class="lightbox__arrow lightbox__arrow--prev" type="button" aria-label="Previous screen" data-zh-aria="上一张">
+    <svg class="ico ico--sm" viewBox="0 0 24 24"><path d="m14.5 18-6-6 6-6"/></svg>
+  </button>
+  <div>
+    <img class="lightbox__img" id="lightbox-img" src="Shots/01-Projects.png" alt="GenoPhe3D project management screen" />
+    <p class="lightbox__cap" id="lightbox-cap">01 / 06 · Project management</p>
+  </div>
+  <button class="lightbox__arrow lightbox__arrow--next" type="button" aria-label="Next screen" data-zh-aria="下一张">
+    <svg class="ico ico--sm" viewBox="0 0 24 24"><path d="m9.5 18 6-6-6-6"/></svg>
+  </button>
+</div>
+
+</body>
+</html>
