@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -11,6 +11,22 @@
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/i18n.css" />
+
+  <script>
+    /* Paint the remembered language before anything is shown. */
+    (function () {
+      try {
+        var chosen = new URLSearchParams(window.location.search).get("lang")
+          || window.localStorage.getItem("genophe3d-lang");
+        if (chosen === "zh") {
+          var root = document.documentElement;
+          root.setAttribute("data-lang", "zh");
+          root.setAttribute("lang", "zh-CN");
+        }
+      } catch (error) { /* English stands */ }
+    })();
+  </script>
 </head>
 <body>
   <div class="ambient" aria-hidden="true">
@@ -32,16 +48,22 @@
     </a>
 
     <nav class="site-nav" aria-label="Primary navigation">
-      <a href="#overview">Overview</a>
-      <a href="#workflow">Workflow</a>
-      <a href="#screenshots">Screenshots</a>
-      <a href="#features">Features</a>
-      <a href="#download">Download</a>
-      <a href="#docs">Docs</a>
+      <a href="#overview"><span class="i18n-en">Overview</span><span class="i18n-zh">概览</span></a>
+      <a href="#workflow"><span class="i18n-en">Workflow</span><span class="i18n-zh">流程</span></a>
+      <a href="#screenshots"><span class="i18n-en">Screenshots</span><span class="i18n-zh">界面</span></a>
+      <a href="#features"><span class="i18n-en">Features</span><span class="i18n-zh">特性</span></a>
+      <a href="#download"><span class="i18n-en">Download</span><span class="i18n-zh">下载</span></a>
+      <a href="#docs"><span class="i18n-en">Docs</span><span class="i18n-zh">文档</span></a>
     </nav>
 
     <div class="header-actions">
-      <a class="button button-small button-primary" href="#download">Download</a>
+      <div class="lang-switch" role="group" aria-label="Language / 语言">
+        <button type="button" data-lang-btn="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang-btn="zh" aria-pressed="false" lang="zh-CN">中文</button>
+      </div>
+      <a class="button button-small button-primary" href="#download">
+        <span class="i18n-en">Download</span><span class="i18n-zh">下载</span>
+      </a>
       <button class="menu-toggle" id="menu-toggle" aria-label="Open menu" aria-expanded="false">
         <span></span><span></span><span></span>
       </button>
@@ -49,15 +71,15 @@
   </header>
 
   <div class="mobile-nav" id="mobile-nav" aria-hidden="true">
-    <a href="#overview">Overview</a>
-    <a href="#workflow">Workflow</a>
-    <a href="#screenshots">Screenshots</a>
-    <a href="#features">Features</a>
-    <a href="#download">Download</a>
-    <a href="#docs">Docs</a>
+    <a href="#overview"><span class="i18n-en">Overview</span><span class="i18n-zh">概览</span></a>
+    <a href="#workflow"><span class="i18n-en">Workflow</span><span class="i18n-zh">流程</span></a>
+    <a href="#screenshots"><span class="i18n-en">Screenshots</span><span class="i18n-zh">界面</span></a>
+    <a href="#features"><span class="i18n-en">Features</span><span class="i18n-zh">特性</span></a>
+    <a href="#download"><span class="i18n-en">Download</span><span class="i18n-zh">下载</span></a>
+    <a href="#docs"><span class="i18n-en">Docs</span><span class="i18n-zh">文档</span></a>
     <a class="button button-primary mobile-nav-cta" href="#download">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 21h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-      Download GenoPhe3D
+      <span class="i18n-en">Download GenoPhe3D</span><span class="i18n-zh">下载 GenoPhe3D</span>
     </a>
   </div>
 
@@ -89,37 +111,41 @@
       <div class="hero-glow hero-glow-2" aria-hidden="true"></div>
 
       <div class="hero-content">
-        <h1 class="hero-title reveal">Turn abalone photographs into explained colour phenotypes.</h1>
+        <h1 class="hero-title reveal">
+          <span class="i18n-en">Turn abalone photographs into explained colour phenotypes.</span>
+          <span class="i18n-zh">把鲍鱼照片变成可解释的颜色表型。</span>
+        </h1>
         <p class="hero-sub reveal reveal-delay-1">
-          GenoPhe3D wraps the MTRN-iPP pipeline into a four-step desktop workflow:
-          image segmentation, colour calibration, Multi-ResNet prediction, and
-          SHAP + GWAS interpretation.
+          <span class="i18n-en">GenoPhe3D wraps the MTRN-iPP pipeline into a four-step desktop workflow: image segmentation, colour calibration, Multi-ResNet prediction, and SHAP + GWAS interpretation.</span>
+          <span class="i18n-zh">GenoPhe3D 把 MTRN-iPP 流程封装为四步桌面工作流：图像分割、颜色校正、Multi-ResNet 表型预测，以及 SHAP 与 GWAS 解释。</span>
         </p>
         <div class="hero-actions reveal reveal-delay-2">
           <a class="button button-primary button-large" href="#download">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 21h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-            Download
+            <span class="i18n-en">Download</span><span class="i18n-zh">下载</span>
           </a>
-          <a class="button button-ghost button-large" href="#workflow">Explore the workflow</a>
+          <a class="button button-ghost button-large" href="#workflow">
+            <span class="i18n-en">Explore the workflow</span><span class="i18n-zh">了解流程</span>
+          </a>
         </div>
       </div>
 
       <div class="hero-facts reveal reveal-delay-3">
         <div class="fact">
           <span class="fact-value" data-count="4">0</span>
-          <span class="fact-label">analysis steps</span>
+          <span class="fact-label"><span class="i18n-en">analysis steps</span><span class="i18n-zh">个分析步骤</span></span>
         </div>
         <div class="fact">
           <span class="fact-value" data-count="3">0</span>
-          <span class="fact-label">desktop platforms</span>
+          <span class="fact-label"><span class="i18n-en">desktop platforms</span><span class="i18n-zh">个桌面平台</span></span>
         </div>
         <div class="fact">
           <span class="fact-value" data-count="6">0</span>
-          <span class="fact-label">interface views</span>
+          <span class="fact-label"><span class="i18n-en">interface views</span><span class="i18n-zh">个界面视图</span></span>
         </div>
         <div class="fact">
           <span class="fact-value" data-count="2">0</span>
-          <span class="fact-label">YOLO models</span>
+          <span class="fact-label"><span class="i18n-en">YOLO models</span><span class="i18n-zh">个 YOLO 模型</span></span>
         </div>
       </div>
     </section>
@@ -128,40 +154,55 @@
     <section class="section section-light" id="workflow">
       <div class="section-inner">
         <div class="section-heading reveal">
-          <h2>The four-step pipeline</h2>
-          <p>Each step reads the previous output and produces the next input, from raw photos to explained predictions.</p>
+          <h2><span class="i18n-en">The four-step pipeline</span><span class="i18n-zh">四步分析流程</span></h2>
+          <p>
+            <span class="i18n-en">Each step reads the previous output and produces the next input, from raw photos to explained predictions.</span>
+            <span class="i18n-zh">每一步读取上一步的输出并生成下一步的输入，从原始照片一路走到可解释的预测结果。</span>
+          </p>
         </div>
 
         <ol class="workflow">
           <li class="workflow-step reveal">
             <div class="step-marker">1</div>
             <div class="step-body">
-              <h3>Image segmentation</h3>
-              <p>Two YOLO models detect the sole, margins, epipodium, and surface patterns, then extract areas and initial colours.</p>
+              <h3><span class="i18n-en">Image segmentation</span><span class="i18n-zh">图像分割</span></h3>
+              <p>
+                <span class="i18n-en">Two YOLO models detect the sole, margins, epipodium, and surface patterns, then extract areas and initial colours.</span>
+                <span class="i18n-zh">两个 YOLO 模型检测足底、唇边、上足与表面斑纹，并提取面积与初步颜色。</span>
+              </p>
               <code>region_data.csv · masks · colour patches</code>
             </div>
           </li>
           <li class="workflow-step reveal">
             <div class="step-marker">2</div>
             <div class="step-body">
-              <h3>Colour calibration</h3>
-              <p>Camera colours are corrected into final CIE L*a*b* phenotypes using measured sole Lab values and a standard colour card.</p>
+              <h3><span class="i18n-en">Colour calibration</span><span class="i18n-zh">颜色校正</span></h3>
+              <p>
+                <span class="i18n-en">Camera colours are corrected into final CIE L*a*b* phenotypes using measured sole Lab values and a standard colour card.</span>
+                <span class="i18n-zh">利用足底实测 Lab 与标准色卡，把相机颜色校正为最终的 CIE L*a*b* 表型。</span>
+              </p>
               <code>pred_calibrated.tsv</code>
             </div>
           </li>
           <li class="workflow-step reveal">
             <div class="step-marker">3</div>
             <div class="step-body">
-              <h3>Phenotype prediction</h3>
-              <p>A Multi-ResNet ensemble is trained on the reference population and predicts colour phenotypes for candidate samples.</p>
+              <h3><span class="i18n-en">Phenotype prediction</span><span class="i18n-zh">表型预测</span></h3>
+              <p>
+                <span class="i18n-en">A Multi-ResNet ensemble is trained on the reference population and predicts colour phenotypes for candidate samples.</span>
+                <span class="i18n-zh">在参考群体上训练 Multi-ResNet 集成模型，并预测候选样本的颜色表型。</span>
+              </p>
               <code>pred_lab.txt · MTRN_model_*.h5</code>
             </div>
           </li>
           <li class="workflow-step reveal">
             <div class="step-marker">4</div>
             <div class="step-body">
-              <h3>Model interpretation</h3>
-              <p>Kernel SHAP computes SNP contributions, which are visualised as a heatmap, a top SNP bar chart, and a GWAS Manhattan plot.</p>
+              <h3><span class="i18n-en">Model interpretation</span><span class="i18n-zh">模型解释</span></h3>
+              <p>
+                <span class="i18n-en">Kernel SHAP computes SNP contributions, which are visualised as a heatmap, a top SNP bar chart, and a GWAS Manhattan plot.</span>
+                <span class="i18n-zh">Kernel SHAP 计算位点贡献，并以热图、重要位点条形图与 GWAS 曼哈顿图呈现。</span>
+              </p>
               <code>heatmap · bar chart · Manhattan plot</code>
             </div>
           </li>
@@ -173,35 +214,56 @@
     <section class="section section-dark" id="screenshots">
       <div class="section-inner">
         <div class="section-heading reveal">
-          <h2>Inside the application</h2>
-          <p>Six views across the workflow. Select a view to see how each step appears in the app.</p>
+          <h2><span class="i18n-en">Inside the application</span><span class="i18n-zh">软件界面</span></h2>
+          <p>
+            <span class="i18n-en">Six views across the workflow. Select a view to see how each step appears in the app.</span>
+            <span class="i18n-zh">六个界面视图覆盖整个工作流。选择任一视图即可查看该步骤在软件中的样子。</span>
+          </p>
         </div>
 
         <div class="gallery reveal">
           <div class="shot-list" role="tablist" aria-label="Application screenshots">
             <button class="shot-item is-active" data-index="0" role="tab" aria-selected="true">
               <span class="shot-number">01</span>
-              <span class="shot-label"><strong>Project management</strong><small>Projects &amp; data</small></span>
+              <span class="shot-label">
+                <strong><span class="i18n-en">Project management</span><span class="i18n-zh">项目管理</span></strong>
+                <small><span class="i18n-en">Projects &amp; data</span><span class="i18n-zh">项目与数据</span></small>
+              </span>
             </button>
             <button class="shot-item" data-index="1" role="tab" aria-selected="false">
               <span class="shot-number">02</span>
-              <span class="shot-label"><strong>Settings &amp; environment</strong><small>Language, data, runtime</small></span>
+              <span class="shot-label">
+                <strong><span class="i18n-en">Settings &amp; environment</span><span class="i18n-zh">设置与环境</span></strong>
+                <small><span class="i18n-en">Language, data, runtime</span><span class="i18n-zh">语言、数据、运行环境</span></small>
+              </span>
             </button>
             <button class="shot-item" data-index="2" role="tab" aria-selected="false">
               <span class="shot-number">03</span>
-              <span class="shot-label"><strong>Image segmentation</strong><small>Step 1</small></span>
+              <span class="shot-label">
+                <strong><span class="i18n-en">Image segmentation</span><span class="i18n-zh">图像分割</span></strong>
+                <small><span class="i18n-en">Step 1</span><span class="i18n-zh">第 1 步</span></small>
+              </span>
             </button>
             <button class="shot-item" data-index="3" role="tab" aria-selected="false">
               <span class="shot-number">04</span>
-              <span class="shot-label"><strong>Colour calibration</strong><small>Step 2</small></span>
+              <span class="shot-label">
+                <strong><span class="i18n-en">Colour calibration</span><span class="i18n-zh">颜色校正</span></strong>
+                <small><span class="i18n-en">Step 2</span><span class="i18n-zh">第 2 步</span></small>
+              </span>
             </button>
             <button class="shot-item" data-index="4" role="tab" aria-selected="false">
               <span class="shot-number">05</span>
-              <span class="shot-label"><strong>Phenotype prediction</strong><small>Step 3</small></span>
+              <span class="shot-label">
+                <strong><span class="i18n-en">Phenotype prediction</span><span class="i18n-zh">表型预测</span></strong>
+                <small><span class="i18n-en">Step 3</span><span class="i18n-zh">第 3 步</span></small>
+              </span>
             </button>
             <button class="shot-item" data-index="5" role="tab" aria-selected="false">
               <span class="shot-number">06</span>
-              <span class="shot-label"><strong>Model interpretation</strong><small>Step 4</small></span>
+              <span class="shot-label">
+                <strong><span class="i18n-en">Model interpretation</span><span class="i18n-zh">模型解释</span></strong>
+                <small><span class="i18n-en">Step 4</span><span class="i18n-zh">第 4 步</span></small>
+              </span>
             </button>
           </div>
 
@@ -210,6 +272,11 @@
               <img id="shot-image" src="Shots/01-Projects.png" alt="GenoPhe3D project management screen" />
               <span class="viewer-shine" aria-hidden="true"></span>
             </div>
+            <p class="viewer-note" id="shot-link-wrap">
+              <a id="shot-link" href="docs/tour.html">
+                <span class="i18n-en">Read the interface tour →</span><span class="i18n-zh">阅读界面导览 →</span>
+              </a>
+            </p>
             <div class="viewer-caption">
               <div class="viewer-nav">
                 <button class="viewer-arrow" id="shot-prev" aria-label="Previous screenshot">
@@ -234,8 +301,11 @@
     <section class="section section-light" id="features">
       <div class="section-inner">
         <div class="section-heading reveal">
-          <h2>Why GenoPhe3D</h2>
-          <p>Designed for researchers who want a reproducible pipeline without managing a Python environment.</p>
+          <h2><span class="i18n-en">Why GenoPhe3D</span><span class="i18n-zh">为什么选择 GenoPhe3D</span></h2>
+          <p>
+            <span class="i18n-en">Designed for researchers who want a reproducible pipeline without managing a Python environment.</span>
+            <span class="i18n-zh">为希望获得可复现流程、又不想维护 Python 环境的研究者设计。</span>
+          </p>
         </div>
 
         <div class="features">
@@ -244,8 +314,11 @@
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m3 12 9 5 9-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </div>
             <div class="feature-body">
-              <h3>Self-contained runtime</h3>
-              <p>Ships with PyTorch, TensorFlow, Ultralytics, SHAP, and the YOLO weights. End users never install Python or conda.</p>
+              <h3><span class="i18n-en">Self-contained runtime</span><span class="i18n-zh">自带完整运行环境</span></h3>
+              <p>
+                <span class="i18n-en">Ships with PyTorch, TensorFlow, Ultralytics, SHAP, and the YOLO weights. End users never install Python or conda.</span>
+                <span class="i18n-zh">随包提供 PyTorch、TensorFlow、Ultralytics、SHAP 与 YOLO 权重，最终用户无需安装 Python 或 conda。</span>
+              </p>
             </div>
           </article>
 
@@ -254,8 +327,11 @@
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
             </div>
             <div class="feature-body">
-              <h3>Project-based and reproducible</h3>
-              <p>Every run lives in one folder with a clear four-step structure, so results are easy to locate, share, and rerun.</p>
+              <h3><span class="i18n-en">Project-based and reproducible</span><span class="i18n-zh">项目制、可复现</span></h3>
+              <p>
+                <span class="i18n-en">Every run lives in one folder with a clear four-step structure, so results are easy to locate, share, and rerun.</span>
+                <span class="i18n-zh">每次运行都存放在同一个文件夹中，四步结构清晰，结果易于查找、分享与重跑。</span>
+              </p>
             </div>
           </article>
 
@@ -264,8 +340,11 @@
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
             </div>
             <div class="feature-body">
-              <h3>Crash isolation</h3>
-              <p>Analyses run in separate subprocesses, so a deep-learning failure never takes the user interface down.</p>
+              <h3><span class="i18n-en">Crash isolation</span><span class="i18n-zh">崩溃隔离</span></h3>
+              <p>
+                <span class="i18n-en">Analyses run in separate subprocesses, so a deep-learning failure never takes the user interface down.</span>
+                <span class="i18n-zh">分析在独立子进程中运行，深度学习报错不会导致界面崩溃。</span>
+              </p>
             </div>
           </article>
 
@@ -274,8 +353,11 @@
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
             </div>
             <div class="feature-body">
-              <h3>Bilingual and cross-platform</h3>
-              <p>Switch between Chinese and English, with installers for macOS, Windows, and Linux.</p>
+              <h3><span class="i18n-en">Bilingual and cross-platform</span><span class="i18n-zh">中英双语、跨平台</span></h3>
+              <p>
+                <span class="i18n-en">Switch between Chinese and English, with installers for macOS, Windows, and Linux.</span>
+                <span class="i18n-zh">界面可在中文与英文之间切换，并提供 macOS、Windows 与 Linux 安装包。</span>
+              </p>
             </div>
           </article>
         </div>
@@ -286,36 +368,39 @@
     <section class="section section-download" id="download">
       <div class="section-inner">
         <div class="section-heading reveal">
-          <h2>Download GenoPhe3D</h2>
-          <p>Pick the installer for your platform. All packages bundle the analysis environment and demo data.</p>
+          <h2><span class="i18n-en">Download GenoPhe3D</span><span class="i18n-zh">下载 GenoPhe3D</span></h2>
+          <p>
+            <span class="i18n-en">Pick the installer for your platform. All packages bundle the analysis environment and demo data.</span>
+            <span class="i18n-zh">选择对应平台的安装包。所有安装包都已包含分析环境与示例数据。</span>
+          </p>
         </div>
 
         <div class="download-grid">
           <a class="download-card reveal" href="https://github.com/heidi-liu/GenoPhe3D/releases" target="_blank" rel="noopener">
             <span class="download-os">macOS</span>
             <span class="download-file">GenoPhe3D-&lt;version&gt;-macOS.dmg</span>
-            <span class="download-action">Download DMG</span>
+            <span class="download-action"><span class="i18n-en">Download DMG</span><span class="i18n-zh">下载 DMG</span></span>
           </a>
           <a class="download-card download-card-featured reveal" href="https://github.com/heidi-liu/GenoPhe3D/releases" target="_blank" rel="noopener">
             <span class="download-os">Windows</span>
             <span class="download-file">GenoPhe3D-&lt;version&gt;-win64-setup.exe</span>
-            <span class="download-action">Download installer</span>
+            <span class="download-action"><span class="i18n-en">Download installer</span><span class="i18n-zh">下载安装程序</span></span>
           </a>
           <a class="download-card reveal" href="https://github.com/heidi-liu/GenoPhe3D/releases" target="_blank" rel="noopener">
-            <span class="download-os">Windows · portable</span>
+            <span class="download-os"><span class="i18n-en">Windows · portable</span><span class="i18n-zh">Windows · 免安装版</span></span>
             <span class="download-file">GenoPhe3D-&lt;version&gt;-win64-portable.zip</span>
-            <span class="download-action">Download ZIP</span>
+            <span class="download-action"><span class="i18n-en">Download ZIP</span><span class="i18n-zh">下载 ZIP</span></span>
           </a>
           <a class="download-card reveal" href="https://github.com/heidi-liu/GenoPhe3D/releases" target="_blank" rel="noopener">
             <span class="download-os">Linux</span>
             <span class="download-file">GenoPhe3D-&lt;version&gt;-linux-x86_64.tar.gz</span>
-            <span class="download-action">Download tar.gz</span>
+            <span class="download-action"><span class="i18n-en">Download tar.gz</span><span class="i18n-zh">下载 tar.gz</span></span>
           </a>
         </div>
 
         <p class="download-note reveal">
-          Release filenames include the version number. On macOS, a first-time open may require
-          <strong>right-click → Open</strong>. Source builds are documented in the repository.
+          <span class="i18n-en">Release filenames include the version number. On macOS, a first-time open may require <strong>right-click → Open</strong>. Source builds are documented in the repository.</span>
+          <span class="i18n-zh">发行文件名包含版本号。macOS 首次打开可能需要<strong>右键 → 打开</strong>。从源码构建的方式见仓库文档。</span>
         </p>
       </div>
     </section>
@@ -324,26 +409,69 @@
     <section class="section section-light" id="docs">
       <div class="section-inner">
         <div class="section-heading reveal">
-          <h2>Documentation</h2>
-          <p>Everything needed to install, run, and build GenoPhe3D.</p>
+          <h2><span class="i18n-en">Documentation</span><span class="i18n-zh">文档</span></h2>
+          <p>
+            <span class="i18n-en">Everything needed to install, run and build GenoPhe3D &mdash; with screenshots, diagrams and bilingual text.</span>
+            <span class="i18n-zh">安装、使用与构建 GenoPhe3D 所需的全部内容，含界面截图、流程图与中英双语说明。</span>
+          </p>
         </div>
 
         <div class="docs-links">
-          <a class="docs-link reveal" href="../README.md">
+          <a class="docs-link reveal" href="docs/index.html">
             <span class="docs-link-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-            <span><strong>README</strong><small>Overview, quick start, and repository layout</small></span>
+            <span>
+              <strong><span class="i18n-en">Platform overview</span><span class="i18n-zh">平台概览</span></strong>
+              <small><span class="i18n-en">What the software does, its framework and supported platforms</span><span class="i18n-zh">软件定位、开发框架与支持平台</span></small>
+            </span>
           </a>
-          <a class="docs-link reveal" href="BUILD.md">
+          <a class="docs-link reveal" href="docs/install.html">
             <span class="docs-link-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-            <span><strong>Build &amp; packaging</strong><small>PyInstaller specs, CI, and verification guide</small></span>
+            <span>
+              <strong><span class="i18n-en">Install &amp; first run</span><span class="i18n-zh">安装与首次使用</span></strong>
+              <small><span class="i18n-en">Downloads, macOS first open, data locations, uninstall</span><span class="i18n-zh">下载、macOS 首次打开、数据位置、卸载</span></small>
+            </span>
           </a>
-          <a class="docs-link reveal" href="MTRN-iPP.md">
+          <a class="docs-link reveal" href="docs/pipeline.html">
             <span class="docs-link-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-            <span><strong>MTRN-iPP pipeline notes</strong><small>Original scripts, parameters, and plotting details</small></span>
+            <span>
+              <strong><span class="i18n-en">Analysis workflow</span><span class="i18n-zh">分析流程</span></strong>
+              <small><span class="i18n-en">The four steps, their parameters and a worked example</span><span class="i18n-zh">四个步骤、参数说明与真实示例</span></small>
+            </span>
           </a>
-          <a class="docs-link reveal" href="https://github.com/heidi-liu/GenoPhe3D" target="_blank" rel="noopener">
+          <a class="docs-link reveal" href="docs/data.html">
             <span class="docs-link-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-            <span><strong>GitHub repository</strong><small>Source code, releases, and issue tracker</small></span>
+            <span>
+              <strong><span class="i18n-en">Data types &amp; files</span><span class="i18n-zh">数据类型与文件</span></strong>
+              <small><span class="i18n-en">Input formats, project folder layout and every output column</span><span class="i18n-zh">输入格式、项目目录结构与全部输出列说明</span></small>
+            </span>
+          </a>
+          <a class="docs-link reveal" href="docs/reference.html">
+            <span class="docs-link-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span>
+              <strong><span class="i18n-en">Reference data</span><span class="i18n-zh">参考数据与内置数据</span></strong>
+              <small><span class="i18n-en">Models, colour card, genotypes and tables that ship with the software</span><span class="i18n-zh">随软件提供的模型、色卡、基因型与参考表</span></small>
+            </span>
+          </a>
+          <a class="docs-link reveal" href="docs/tour.html">
+            <span class="docs-link-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span>
+              <strong><span class="i18n-en">Interface &amp; panels</span><span class="i18n-zh">界面与面板说明</span></strong>
+              <small><span class="i18n-en">Screenshots, parameters and operating steps for all six panels</span><span class="i18n-zh">六个面板的截图、参数说明与操作步骤</span></small>
+            </span>
+          </a>
+          <a class="docs-link reveal" href="docs/resources.html">
+            <span class="docs-link-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span>
+              <strong><span class="i18n-en">Settings &amp; resources</span><span class="i18n-zh">设置与资源</span></strong>
+              <small><span class="i18n-en">Language, file locations, environment check, logs and support</span><span class="i18n-zh">语言、文件位置、环境检测、日志与技术支持</span></small>
+            </span>
+          </a>
+          <a class="docs-link reveal" href="docs/faq.html">
+            <span class="docs-link-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span>
+              <strong><span class="i18n-en">FAQ</span><span class="i18n-zh">常见问题</span></strong>
+              <small><span class="i18n-en">Install warnings, custom data, run times and result questions</span><span class="i18n-zh">安装提示、自定义数据、运行时长与结果疑问</span></small>
+            </span>
           </a>
         </div>
       </div>
@@ -354,15 +482,20 @@
     <div class="footer-inner">
       <div class="footer-brand">
         <span class="brand-name">GenoPhe3D</span>
-        <p>A genotype × phenotype 3D analysis platform for the MTRN-iPP project.</p>
+        <p>
+          <span class="i18n-en">A genotype × phenotype 3D analysis platform for the MTRN-iPP project.</span>
+          <span class="i18n-zh">面向 MTRN-iPP 项目的基因型 × 表型三维分析平台。</span>
+        </p>
       </div>
       <nav class="footer-nav" aria-label="Footer navigation">
-        <a href="#overview">Overview</a>
-        <a href="#workflow">Workflow</a>
-        <a href="#screenshots">Screenshots</a>
-        <a href="#features">Features</a>
-        <a href="#download">Download</a>
-        <a href="#docs">Docs</a>
+        <a href="#overview"><span class="i18n-en">Overview</span><span class="i18n-zh">概览</span></a>
+        <a href="#workflow"><span class="i18n-en">Workflow</span><span class="i18n-zh">流程</span></a>
+        <a href="#screenshots"><span class="i18n-en">Screenshots</span><span class="i18n-zh">界面</span></a>
+        <a href="#features"><span class="i18n-en">Features</span><span class="i18n-zh">特性</span></a>
+        <a href="docs/index.html"><span class="i18n-en">Documentation</span><span class="i18n-zh">文档</span></a>
+        <a href="docs/faq.html"><span class="i18n-en">FAQ</span><span class="i18n-zh">常见问题</span></a>
+        <a href="#download"><span class="i18n-en">Download</span><span class="i18n-zh">下载</span></a>
+        <a href="https://github.com/heidi-liu/GenoPhe3D" target="_blank" rel="noopener">GitHub</a>
       </nav>
       <div class="footer-meta">
         <span>© 2026 GenoPhe3D</span>
@@ -375,6 +508,7 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
   </button>
 
-  <script src="js/main.js"></script>
+  <script src="js/i18n.js" defer></script>
+  <script src="js/main.js" defer></script>
 </body>
 </html>

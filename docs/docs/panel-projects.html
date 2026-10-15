@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Project management panel · GenoPhe3D Documentation</title>
+<meta name="description" content="The GenoPhe3D project page: current project card, new-project form, recent projects, and the data and uninstall card." />
+<meta name="theme-color" content="#0a1120" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+<link rel="stylesheet" href="../css/styles.css" />
+<link rel="stylesheet" href="../css/i18n.css" />
+<link rel="stylesheet" href="../css/docs.css" />
+
+<script>
+  (function () {
+    try {
+      var chosen = new URLSearchParams(window.location.search).get("lang")
+        || window.localStorage.getItem("genophe3d-lang");
+      if (chosen === "zh") {
+        var root = document.documentElement;
+        root.setAttribute("data-lang", "zh");
+        root.setAttribute("lang", "zh-CN");
+      }
+    } catch (error) { /* English stands */ }
+  })();
+</script>
+</head>
+
+<body class="doc-page">
+  <div class="ambient" aria-hidden="true">
+    <span class="orb-wrap orb-wrap-a" data-speed="0.16"><span class="orb orb-a"></span></span>
+    <span class="orb-wrap orb-wrap-b" data-speed="0.26"><span class="orb orb-b"></span></span>
+    <span class="orb-wrap orb-wrap-c" data-speed="0.12"><span class="orb orb-c"></span></span>
+    <span class="orb-wrap orb-wrap-d" data-speed="0.22"><span class="orb orb-d"></span></span>
+  </div>
+  <div class="scroll-progress" aria-hidden="true"></div>
+
+  <header class="site-header" id="site-header">
+    <a class="brand" href="../index.html" aria-label="GenoPhe3D home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M9 3 C9 9.5 23 9.5 23 16 C23 22.5 9 22.5 9 29" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+        <path d="M23 3 C23 9.5 9 9.5 9 16 C9 22.5 23 22.5 23 29" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity="0.45" />
+      </svg>
+      <span class="brand-name">GenoPhe3D</span>
+    </a>
+
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="../index.html#overview"><span class="i18n-en">Overview</span><span class="i18n-zh">概览</span></a>
+      <a href="../index.html#workflow"><span class="i18n-en">Workflow</span><span class="i18n-zh">流程</span></a>
+      <a href="../index.html#screenshots"><span class="i18n-en">Screenshots</span><span class="i18n-zh">界面</span></a>
+      <a href="../index.html#features"><span class="i18n-en">Features</span><span class="i18n-zh">特性</span></a>
+      <a href="../index.html#download"><span class="i18n-en">Download</span><span class="i18n-zh">下载</span></a>
+      <a href="index.html" class="is-active"><span class="i18n-en">Docs</span><span class="i18n-zh">文档</span></a>
+    </nav>
+
+    <div class="header-actions">
+      <div class="lang-switch" role="group" aria-label="Language / 语言">
+        <button type="button" data-lang-btn="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang-btn="zh" aria-pressed="false" lang="zh-CN">中文</button>
+      </div>
+      <a class="button button-small button-primary" href="../index.html#download">
+        <span class="i18n-en">Download</span><span class="i18n-zh">下载</span>
+      </a>
+      <button class="menu-toggle" id="menu-toggle" aria-label="Open the documentation menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="doc-hero">
+      <div class="doc-hero__inner">
+        <nav class="doc-crumbs" aria-label="Breadcrumb">
+          <a href="../index.html">GenoPhe3D</a>
+          <span aria-hidden="true">/</span>
+          <a href="index.html"><span class="i18n-en">Documentation</span><span class="i18n-zh">文档</span></a>
+          <span aria-hidden="true">/</span>
+          <span><span class="i18n-en">Project management</span><span class="i18n-zh">项目管理</span></span>
+        </nav>
+
+        <h1>
+          <span class="i18n-en">Project management panel</span>
+          <span class="i18n-zh">项目管理面板</span>
+        </h1>
+        <p class="doc-hero__lede">
+          <span class="i18n-en">The home page of the application: create a project, reopen a previous one, and see where the built-in data lives.</span>
+          <span class="i18n-zh">软件首页：创建项目、重新打开历史项目，以及查看内置数据的存放位置。</span>
+        </p>
+      </div>
+    </section>
+
+    <div class="doc-shell">
+      <button class="doc-sidebar__toggle" id="doc-sidebar-toggle" aria-expanded="false" aria-controls="doc-sidebar" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+        <span class="i18n-en">Documentation menu</span><span class="i18n-zh">文档目录</span>
+      </button>
+
+      <aside class="doc-sidebar" id="doc-sidebar">
+        <div class="doc-sidebar__panel">
+          <p class="doc-nav-label doc-nav-title"><span class="i18n-en">Documentation</span><span class="i18n-zh">文档导航</span></p>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">The software</span><span class="i18n-zh">软件概况</span></p>
+            <ul>
+              <li><a href="index.html"><span class="i18n-en">Platform overview</span><span class="i18n-zh">平台概览</span></a></li>
+              <li><a href="install.html"><span class="i18n-en">Install &amp; first run</span><span class="i18n-zh">安装与首次使用</span></a></li>
+            </ul>
+          </div>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">Workflow and data</span><span class="i18n-zh">流程与数据</span></p>
+            <ul>
+              <li><a href="pipeline.html"><span class="i18n-en">Analysis workflow</span><span class="i18n-zh">分析流程</span></a></li>
+              <li><a href="data.html"><span class="i18n-en">Data types &amp; files</span><span class="i18n-zh">数据类型与文件</span></a></li>
+              <li><a href="reference.html"><span class="i18n-en">Reference data</span><span class="i18n-zh">参考数据与内置数据</span></a></li>
+            </ul>
+          </div>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">Interface and panels</span><span class="i18n-zh">界面与操作</span></p>
+            <ul>
+              <li><a href="tour.html"><span class="i18n-en">Interface overview</span><span class="i18n-zh">界面总览</span></a></li>
+              <li><a href="panel-projects.html" class="is-active"><span class="i18n-en">Project management</span><span class="i18n-zh">项目管理</span></a></li>
+              <li><a href="panel-step1.html"><span class="i18n-en">Step 1 · Image segmentation</span><span class="i18n-zh">第 1 步 · 图像分割</span></a></li>
+              <li><a href="panel-step2.html"><span class="i18n-en">Step 2 · Colour calibration</span><span class="i18n-zh">第 2 步 · 颜色校正</span></a></li>
+              <li><a href="panel-step3.html"><span class="i18n-en">Step 3 · Phenotype prediction</span><span class="i18n-zh">第 3 步 · 表型预测</span></a></li>
+              <li><a href="panel-step4.html"><span class="i18n-en">Step 4 · Model interpretation</span><span class="i18n-zh">第 4 步 · 模型解释</span></a></li>
+            </ul>
+          </div>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">Settings and resources</span><span class="i18n-zh">设置与资源</span></p>
+            <ul>
+              <li><a href="panel-settings.html"><span class="i18n-en">Settings &amp; environment</span><span class="i18n-zh">设置与环境</span></a></li>
+              <li><a href="resources.html"><span class="i18n-en">Resources &amp; support</span><span class="i18n-zh">资源与支持</span></a></li>
+              <li><a href="faq.html"><span class="i18n-en">FAQ</span><span class="i18n-zh">常见问题</span></a></li>
+            </ul>
+          </div>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">Appendix</span><span class="i18n-zh">附录（开发）</span></p>
+            <ul>
+              <li><a href="source.html"><span class="i18n-en">Run from source</span><span class="i18n-zh">从源码运行</span></a></li>
+              <li><a href="build.html"><span class="i18n-en">Build &amp; packaging</span><span class="i18n-zh">构建与打包</span></a></li>
+              <li><a href="notes.html"><span class="i18n-en">MTRN-iPP notes</span><span class="i18n-zh">MTRN-iPP 原始笔记</span></a></li>
+            </ul>
+          </div>
+          <nav class="doc-toc" aria-label="On this page">
+            <p class="doc-nav-label"><span class="i18n-en">On this page</span><span class="i18n-zh">本页目录</span></p>
+            <ul>
+              <li><a href="#purpose"><span class="i18n-en">What this panel is for</span><span class="i18n-zh">面板用途</span></a></li>
+              <li><a href="#blocks"><span class="i18n-en">Blocks on the page</span><span class="i18n-zh">页面区块</span></a></li>
+              <li><a href="#fields"><span class="i18n-en">Fields and options</span><span class="i18n-zh">字段与选项</span></a></li>
+              <li><a href="#steps"><span class="i18n-en">Step by step</span><span class="i18n-zh">操作流程</span></a></li>
+              <li><a href="#data"><span class="i18n-en">Data and uninstall card</span><span class="i18n-zh">数据与卸载卡片</span></a></li>
+              <li><a href="#notes"><span class="i18n-en">Things to know</span><span class="i18n-zh">注意事项</span></a></li>
+            </ul>
+          </nav>
+
+          <div class="doc-sidebar__actions">
+            <a class="doc-sidebar__link" href="panel-step1.html">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span class="i18n-en">Next: Step 1 panel</span><span class="i18n-zh">下一步：第 1 步面板</span>
+            </a>
+            <a class="doc-sidebar__link" href="data.html#project">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+              <span class="i18n-en">Folder it creates</span><span class="i18n-zh">生成的目录结构</span>
+            </a>
+          </div>
+        </div>
+      </aside>
+
+      <div class="doc-article">
+        <article class="doc-card prose">
+          <section id="purpose">
+            <h2><span class="i18n-en">What this panel is for</span><span class="i18n-zh">面板用途</span></h2>
+
+            <div class="i18n-en">
+              <p>The project page is where every analysis begins. A project is simply a folder; creating one builds the four step directories and fills in the input and output paths on the other pages, so you never type a path by hand.</p>
+              <p>The page status pill in the header shows whether a project is currently open (<em>项目已就绪</em>) or not (<em>尚未创建项目</em>).</p>
+            </div>
+            <div class="i18n-zh">
+              <p>项目页是所有分析的起点。项目本质上就是一个文件夹：创建项目会生成四个步骤的目录，并自动填好其他页面上的输入与输出路径，因此无需手工输入路径。</p>
+              <p>页眉中的状态胶囊会显示当前是否有已打开的项目（<em>项目已就绪</em>）或尚未创建（<em>尚未创建项目</em>）。</p>
+            </div>
+
+            <figure class="figure reveal">
+              <div class="figure__frame">
+                <img src="../Shots/01-Projects.png" alt="Project management page: current project card, new-project form, recent projects list and the data and uninstall card" loading="lazy" decoding="async" />
+              </div>
+              <figcaption>
+                <span class="i18n-en"><strong>Project management.</strong> Four cards, top to bottom: current project, new project, recent projects, data and uninstall.</span>
+                <span class="i18n-zh"><strong>项目管理。</strong>自上而下四张卡片：当前项目、新建项目、最近项目、数据与卸载。</span>
+              </figcaption>
+            </figure>
+          </section>
+
+          <section id="blocks">
+            <h2><span class="i18n-en">Blocks on the page</span><span class="i18n-zh">页面区块</span></h2>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">Block</span><span class="i18n-zh">区块</span></th>
+                    <th><span class="i18n-en">Contents</span><span class="i18n-zh">内容</span></th>
+                    <th><span class="i18n-en">Purpose</span><span class="i18n-zh">作用</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="i18n-en">Current project</span><span class="i18n-zh">当前项目</span></td>
+                    <td><span class="i18n-en">Project name, save location, creation time, sample-photo folder, folder size; buttons <em>进入第一步分析</em>, <em>打开项目文件夹</em>, <em>关闭项目</em></span><span class="i18n-zh">项目名称、保存位置、创建时间、示例照片目录、文件夹体积；按钮「进入第一步分析」「打开项目文件夹」「关闭项目」</span></td>
+                    <td><span class="i18n-en">Shows what is open right now and takes you straight into the workflow</span><span class="i18n-zh">显示当前打开的项目，并直接进入分析流程</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">New project</span><span class="i18n-zh">新建项目</span></td>
+                    <td><span class="i18n-en">Project name field, save location field with <em>选择</em> and <em>恢复默认位置</em>, naming hint, main button</span><span class="i18n-zh">项目名称输入框、带「选择」与「恢复默认位置」的保存位置字段、命名提示、主按钮</span></td>
+                    <td><span class="i18n-en">Creates a project, or opens an existing folder when the name already exists</span><span class="i18n-zh">创建项目；若该文件夹已存在则直接打开它</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">Recent projects</span><span class="i18n-zh">最近项目</span></td>
+                    <td><span class="i18n-en">Name, path, last-opened time or <em>文件夹不存在</em>; buttons <em>打开</em>, <em>定位</em>, <em>移除</em></span><span class="i18n-zh">名称、路径、上次打开时间或「文件夹不存在」；按钮「打开」「定位」「移除」</span></td>
+                    <td><span class="i18n-en">Reopen a previous project in one click, or forget it without touching the files</span><span class="i18n-zh">一键重新打开历史项目，或在不动文件的前提下从列表移除</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">Data and uninstall</span><span class="i18n-zh">数据与卸载</span></td>
+                    <td><span class="i18n-en">Built-in data location and size, demo-photo count, <em>恢复内置数据</em>, <em>删除数据目录</em>, uninstall note</span><span class="i18n-zh">内置数据位置与体积、示例照片数量、「恢复内置数据」「删除数据目录」、卸载说明</span></td>
+                    <td><span class="i18n-en">Keeps reference data editable and makes removal clean</span><span class="i18n-zh">让参考数据可编辑，卸载时也不留残留</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="fields">
+            <h2><span class="i18n-en">Fields and options</span><span class="i18n-zh">字段与选项</span></h2>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">Field</span><span class="i18n-zh">字段</span></th>
+                    <th><span class="i18n-en">Default</span><span class="i18n-zh">默认</span></th>
+                    <th><span class="i18n-en">Notes</span><span class="i18n-zh">说明</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="i18n-en">Project name</span><span class="i18n-zh">项目名称</span></td>
+                    <td><span class="i18n-en">empty (placeholder <code>例如 MTRN-Project-20260920</code>)</span><span class="i18n-zh">空（占位示例 <code>MTRN-Project-20260920</code>）</span></td>
+                    <td><span class="i18n-en">Letters, digits and hyphens are recommended; a name with non-ASCII characters works but triggers a hint</span><span class="i18n-zh">推荐使用英文、数字与连字符；含非英文字符也能使用，但会出现提示</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">Save location</span><span class="i18n-zh">保存位置</span></td>
+                    <td><code>~/GenoPhe3D</code></td>
+                    <td><span class="i18n-en">The project folder is created inside it; <em>恢复默认位置</em> puts it back</span><span class="i18n-zh">项目文件夹在其中创建；「恢复默认位置」可还原</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">Main button</span><span class="i18n-zh">主按钮</span></td>
+                    <td><span class="i18n-en"><em>创建项目并开始分析</em></span><span class="i18n-zh">「创建项目并开始分析」</span></td>
+                    <td><span class="i18n-en">Becomes <em>打开项目</em> when the folder already exists, and warns before reusing it</span><span class="i18n-zh">文件夹已存在时变为「打开项目」，并在复用前给出提示</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">Sample photos</span><span class="i18n-zh">示例照片目录</span></td>
+                    <td><span class="i18n-en">bundled demo folder</span><span class="i18n-zh">内置示例目录</span></td>
+                    <td><span class="i18n-en">Shown as <em>尚未安装</em> when the demo data has not been copied yet; <em>恢复内置数据</em> installs it</span><span class="i18n-zh">示例数据尚未安装时显示「尚未安装」；点击「恢复内置数据」即可安装</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="steps">
+            <h2><span class="i18n-en">Step by step</span><span class="i18n-zh">操作流程</span></h2>
+
+            <ol class="step-list">
+              <li><span class="i18n-en"><strong>Fill in the project name</strong> and, if needed, choose a save location.</span><span class="i18n-zh"><strong>填写项目名称</strong>，必要时选择保存位置。</span></li>
+              <li><span class="i18n-en"><strong>Press <em>创建项目并开始分析</em>.</strong> If the folder exists you are asked first, and it is then opened instead of recreated.</span><span class="i18n-zh"><strong>点击「创建项目并开始分析」</strong>。若文件夹已存在会先提示，随后直接打开而不是重新创建。</span></li>
+              <li><span class="i18n-en"><strong>Check the current-project card</strong> &mdash; name, location and creation time should look right.</span><span class="i18n-zh"><strong>核对「当前项目」卡片</strong>：名称、位置与创建时间是否正确。</span></li>
+              <li><span class="i18n-en"><strong>Press <em>进入第一步分析</em></strong> (or pick any step in the sidebar) to start working.</span><span class="i18n-zh"><strong>点击「进入第一步分析」</strong>（或直接点侧栏中的任一步骤）开始分析。</span></li>
+              <li><span class="i18n-en"><strong>Later, reopen from <em>最近项目</em></strong> with the <em>打开</em> button, or use <em>定位</em> to reveal the folder.</span><span class="i18n-zh"><strong>以后可从「最近项目」中点击「打开」重新进入</strong>，或用「定位」在文件管理器中显示该文件夹。</span></li>
+              <li><span class="i18n-en"><strong><em>关闭项目</em> only clears the paths</strong> in the interface; nothing on disk is deleted.</span><span class="i18n-zh"><strong>「关闭项目」只清空界面上的路径</strong>，磁盘上的文件不会被删除。</span></li>
+            </ol>
+          </section>
+
+          <section id="data">
+            <h2><span class="i18n-en">Data and uninstall card</span><span class="i18n-zh">数据与卸载卡片</span></h2>
+
+            <dl class="def-list">
+              <div class="def-row">
+                <dt><span class="i18n-en">恢复内置数据</span><span class="i18n-zh">恢复内置数据</span></dt>
+                <dd><span class="i18n-en">Copies the original models, colour references and reference tables from the payload back into the data folder, overwriting files with the same names.</span><span class="i18n-zh">把安装包母本中的模型、颜色参考与参考表复制回数据目录，覆盖同名文件。</span></dd>
+              </div>
+              <div class="def-row">
+                <dt><span class="i18n-en">删除数据目录</span><span class="i18n-zh">删除数据目录</span></dt>
+                <dd><span class="i18n-en">Removes the whole data folder. The next time a step needs built-in data it is installed again from the payload.</span><span class="i18n-zh">删除整个数据目录；下次某一步需要内置数据时会再次从母本安装。</span></dd>
+              </div>
+              <div class="def-row">
+                <dt><span class="i18n-en">Uninstall note</span><span class="i18n-zh">卸载说明</span></dt>
+                <dd><span class="i18n-en">Deleting the install directory (and the data folder beside it) removes the software. Project folders live in your home directory and are left untouched.</span><span class="i18n-zh">删除安装目录（及其旁边的数据目录）即完成卸载；项目位于用户主目录，不会被删除。</span></dd>
+              </div>
+            </dl>
+          </section>
+
+          <section id="notes">
+            <h2><span class="i18n-en">Things to know</span><span class="i18n-zh">注意事项</span></h2>
+
+            <div class="callout callout--tip">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-3.5 10.9V17h7v-3.1A6 6 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 20.5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <div>
+                <h4><span class="i18n-en">One project per dataset</span><span class="i18n-zh">一个数据集对应一个项目</span></h4>
+                <p><span class="i18n-en">Starting a new project for a new batch keeps the four step folders tidy and makes it obvious which results belong together.</span><span class="i18n-zh">为新的一批数据新建项目，可以让四个步骤目录保持整洁，也便于明确哪些结果属于同一批分析。</span></p>
+              </div>
+            </div>
+
+            <div class="callout callout--warn">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 3 20h18L12 4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1" fill="currentColor"/></svg>
+              <div>
+                <h4><span class="i18n-en">Reusing an existing folder</span><span class="i18n-zh">复用已有文件夹</span></h4>
+                <p><span class="i18n-en">Opening an existing project folder never deletes files, but a new run in that folder will overwrite the same output names (for example <code>region_data.csv</code>).</span><span class="i18n-zh">打开已有项目文件夹不会删除任何文件，但在其中重新运行会覆盖同名输出文件（例如 <code>region_data.csv</code>）。</span></p>
+              </div>
+            </div>
+          </section>
+        </article>
+
+        <nav class="doc-pager" aria-label="Documentation pages">
+          <a class="doc-pager--prev" href="tour.html">
+            <span class="doc-pager__dir"><span class="i18n-en">Previous</span><span class="i18n-zh">上一篇</span></span>
+            <span class="doc-pager__title"><span class="i18n-en">Interface &amp; panels</span><span class="i18n-zh">界面与面板说明</span></span>
+          </a>
+          <a class="doc-pager--next" href="panel-step1.html">
+            <span class="doc-pager__dir"><span class="i18n-en">Next</span><span class="i18n-zh">下一篇</span></span>
+            <span class="doc-pager__title"><span class="i18n-en">Step 1 · Image segmentation</span><span class="i18n-zh">第 1 步 · 图像分割</span></span>
+          </a>
+        </nav>
+      </div>
+    </div>
+  </main>
+
+  <div class="doc-scrim" id="doc-scrim"></div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="brand-name">GenoPhe3D</span>
+        <p>
+          <span class="i18n-en">A genotype × phenotype 3D analysis platform for the MTRN-iPP project.</span>
+          <span class="i18n-zh">面向 MTRN-iPP 项目的基因型 × 表型三维分析平台。</span>
+        </p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="index.html"><span class="i18n-en">Documentation</span><span class="i18n-zh">文档首页</span></a>
+        <a href="install.html"><span class="i18n-en">Install</span><span class="i18n-zh">安装</span></a>
+        <a href="pipeline.html"><span class="i18n-en">Workflow</span><span class="i18n-zh">流程</span></a>
+        <a href="data.html"><span class="i18n-en">Data</span><span class="i18n-zh">数据</span></a>
+        <a href="../index.html"><span class="i18n-en">Website home</span><span class="i18n-zh">网站首页</span></a>
+        <a href="https://github.com/heidi-liu/GenoPhe3D" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+      <div class="footer-meta">
+        <span>© 2026 GenoPhe3D</span>
+        <span>MTRN-iPP · v1.0.0</span>
+      </div>
+    </div>
+  </footer>
+
+  <button class="to-top" id="to-top" aria-label="Back to top">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="Enlarged image">
+    <button class="lightbox__close" type="button" aria-label="Close">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <img src="" alt="" />
+    <p class="lightbox__caption"></p>
+  </div>
+
+  <script src="../js/i18n.js" defer></script>
+  <script src="../js/docs.js" defer></script>
+</body>
+</html>

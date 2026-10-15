@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Interface overview · GenoPhe3D Documentation</title>
+<meta name="description" content="How the GenoPhe3D window is organised and where each panel is documented: project management, the four analysis steps, and the settings dialog." />
+<meta name="theme-color" content="#0a1120" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+<link rel="stylesheet" href="../css/styles.css" />
+<link rel="stylesheet" href="../css/i18n.css" />
+<link rel="stylesheet" href="../css/docs.css" />
+
+<script>
+  (function () {
+    try {
+      var chosen = new URLSearchParams(window.location.search).get("lang")
+        || window.localStorage.getItem("genophe3d-lang");
+      if (chosen === "zh") {
+        var root = document.documentElement;
+        root.setAttribute("data-lang", "zh");
+        root.setAttribute("lang", "zh-CN");
+      }
+    } catch (error) { /* English stands */ }
+  })();
+</script>
+</head>
+
+<body class="doc-page">
+  <div class="ambient" aria-hidden="true">
+    <span class="orb-wrap orb-wrap-a" data-speed="0.16"><span class="orb orb-a"></span></span>
+    <span class="orb-wrap orb-wrap-b" data-speed="0.26"><span class="orb orb-b"></span></span>
+    <span class="orb-wrap orb-wrap-c" data-speed="0.12"><span class="orb orb-c"></span></span>
+    <span class="orb-wrap orb-wrap-d" data-speed="0.22"><span class="orb orb-d"></span></span>
+  </div>
+  <div class="scroll-progress" aria-hidden="true"></div>
+
+  <header class="site-header" id="site-header">
+    <a class="brand" href="../index.html" aria-label="GenoPhe3D home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M9 3 C9 9.5 23 9.5 23 16 C23 22.5 9 22.5 9 29" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+        <path d="M23 3 C23 9.5 9 9.5 9 16 C9 22.5 23 22.5 23 29" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity="0.45" />
+      </svg>
+      <span class="brand-name">GenoPhe3D</span>
+    </a>
+
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="../index.html#overview"><span class="i18n-en">Overview</span><span class="i18n-zh">概览</span></a>
+      <a href="../index.html#workflow"><span class="i18n-en">Workflow</span><span class="i18n-zh">流程</span></a>
+      <a href="../index.html#screenshots"><span class="i18n-en">Screenshots</span><span class="i18n-zh">界面</span></a>
+      <a href="../index.html#features"><span class="i18n-en">Features</span><span class="i18n-zh">特性</span></a>
+      <a href="../index.html#download"><span class="i18n-en">Download</span><span class="i18n-zh">下载</span></a>
+      <a href="index.html" class="is-active"><span class="i18n-en">Docs</span><span class="i18n-zh">文档</span></a>
+    </nav>
+
+    <div class="header-actions">
+      <div class="lang-switch" role="group" aria-label="Language / 语言">
+        <button type="button" data-lang-btn="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang-btn="zh" aria-pressed="false" lang="zh-CN">中文</button>
+      </div>
+      <a class="button button-small button-primary" href="../index.html#download">
+        <span class="i18n-en">Download</span><span class="i18n-zh">下载</span>
+      </a>
+      <button class="menu-toggle" id="menu-toggle" aria-label="Open the documentation menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="doc-hero">
+      <div class="doc-hero__inner">
+        <nav class="doc-crumbs" aria-label="Breadcrumb">
+          <a href="../index.html">GenoPhe3D</a>
+          <span aria-hidden="true">/</span>
+          <a href="index.html"><span class="i18n-en">Documentation</span><span class="i18n-zh">文档</span></a>
+          <span aria-hidden="true">/</span>
+          <span><span class="i18n-en">Interface overview</span><span class="i18n-zh">界面总览</span></span>
+        </nav>
+
+        <h1>
+          <span class="i18n-en">Interface overview</span>
+          <span class="i18n-zh">界面总览</span>
+        </h1>
+        <p class="doc-hero__lede">
+          <span class="i18n-en">How the window is organised, and where every panel is documented &mdash; screenshots, parameters and operating steps.</span>
+          <span class="i18n-zh">窗口的整体结构，以及各面板的详细说明位置：界面截图、参数说明与操作步骤。</span>
+        </p>
+
+        <div class="doc-hero__meta">
+          <a class="doc-chip" href="#shell"><span class="i18n-en">Window layout</span><span class="i18n-zh">窗口结构</span></a>
+          <a class="doc-chip" href="#panels"><span class="i18n-en">Panel guides</span><span class="i18n-zh">面板说明</span></a>
+        </div>
+      </div>
+    </section>
+
+    <div class="doc-shell">
+      <button class="doc-sidebar__toggle" id="doc-sidebar-toggle" aria-expanded="false" aria-controls="doc-sidebar" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+        <span class="i18n-en">Documentation menu</span><span class="i18n-zh">文档目录</span>
+      </button>
+
+      <aside class="doc-sidebar" id="doc-sidebar">
+        <div class="doc-sidebar__panel">
+          <p class="doc-nav-label doc-nav-title"><span class="i18n-en">Documentation</span><span class="i18n-zh">文档导航</span></p>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">The software</span><span class="i18n-zh">软件概况</span></p>
+            <ul>
+              <li><a href="index.html"><span class="i18n-en">Platform overview</span><span class="i18n-zh">平台概览</span></a></li>
+              <li><a href="install.html"><span class="i18n-en">Install &amp; first run</span><span class="i18n-zh">安装与首次使用</span></a></li>
+            </ul>
+          </div>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">Workflow and data</span><span class="i18n-zh">流程与数据</span></p>
+            <ul>
+              <li><a href="pipeline.html"><span class="i18n-en">Analysis workflow</span><span class="i18n-zh">分析流程</span></a></li>
+              <li><a href="data.html"><span class="i18n-en">Data types &amp; files</span><span class="i18n-zh">数据类型与文件</span></a></li>
+              <li><a href="reference.html"><span class="i18n-en">Reference data</span><span class="i18n-zh">参考数据与内置数据</span></a></li>
+            </ul>
+          </div>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">Interface and panels</span><span class="i18n-zh">界面与操作</span></p>
+            <ul>
+              <li><a href="tour.html" class="is-active"><span class="i18n-en">Interface overview</span><span class="i18n-zh">界面总览</span></a></li>
+              <li><a href="panel-projects.html"><span class="i18n-en">Project management</span><span class="i18n-zh">项目管理</span></a></li>
+              <li><a href="panel-step1.html"><span class="i18n-en">Step 1 · Image segmentation</span><span class="i18n-zh">第 1 步 · 图像分割</span></a></li>
+              <li><a href="panel-step2.html"><span class="i18n-en">Step 2 · Colour calibration</span><span class="i18n-zh">第 2 步 · 颜色校正</span></a></li>
+              <li><a href="panel-step3.html"><span class="i18n-en">Step 3 · Phenotype prediction</span><span class="i18n-zh">第 3 步 · 表型预测</span></a></li>
+              <li><a href="panel-step4.html"><span class="i18n-en">Step 4 · Model interpretation</span><span class="i18n-zh">第 4 步 · 模型解释</span></a></li>
+            </ul>
+          </div>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">Settings and resources</span><span class="i18n-zh">设置与资源</span></p>
+            <ul>
+              <li><a href="panel-settings.html"><span class="i18n-en">Settings &amp; environment</span><span class="i18n-zh">设置与环境</span></a></li>
+              <li><a href="resources.html"><span class="i18n-en">Resources &amp; support</span><span class="i18n-zh">资源与支持</span></a></li>
+              <li><a href="faq.html"><span class="i18n-en">FAQ</span><span class="i18n-zh">常见问题</span></a></li>
+            </ul>
+          </div>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">Appendix</span><span class="i18n-zh">附录（开发）</span></p>
+            <ul>
+              <li><a href="source.html"><span class="i18n-en">Run from source</span><span class="i18n-zh">从源码运行</span></a></li>
+              <li><a href="build.html"><span class="i18n-en">Build &amp; packaging</span><span class="i18n-zh">构建与打包</span></a></li>
+              <li><a href="notes.html"><span class="i18n-en">MTRN-iPP notes</span><span class="i18n-zh">MTRN-iPP 原始笔记</span></a></li>
+            </ul>
+          </div>
+          <nav class="doc-toc" aria-label="On this page">
+            <p class="doc-nav-label"><span class="i18n-en">On this page</span><span class="i18n-zh">本页目录</span></p>
+            <ul>
+              <li><a href="#shell"><span class="i18n-en">Window layout</span><span class="i18n-zh">窗口结构</span></a></li>
+              <li><a href="#shared"><span class="i18n-en">Shared page skeleton</span><span class="i18n-zh">页面公共结构</span></a></li>
+              <li><a href="#panels"><span class="i18n-en">Panel guides</span><span class="i18n-zh">面板说明索引</span></a></li>
+              <li><a href="#navigation"><span class="i18n-en">Navigation and menus</span><span class="i18n-zh">导航与菜单</span></a></li>
+              <li><a href="#tips"><span class="i18n-en">Habits worth having</span><span class="i18n-zh">使用建议</span></a></li>
+            </ul>
+          </nav>
+
+          <div class="doc-sidebar__actions">
+            <a class="doc-sidebar__link" href="panel-projects.html">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+              <span class="i18n-en">Start with the project panel</span><span class="i18n-zh">从项目管理面板开始</span>
+            </a>
+            <a class="doc-sidebar__link" href="pipeline.html">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span class="i18n-en">Analysis workflow</span><span class="i18n-zh">分析流程</span>
+            </a>
+          </div>
+        </div>
+      </aside>
+
+      <div class="doc-article">
+        <article class="doc-card prose">
+          <section id="shell">
+            <h2><span class="i18n-en">Window layout</span><span class="i18n-zh">窗口结构</span></h2>
+
+            <div class="i18n-en">
+              <p>The window has three stable parts: a sidebar that switches between the project page and the four analysis steps, a page area, and a status bar with the current task. The menu bar on top adds the file shortcuts, the run log and the help items.</p>
+            </div>
+            <div class="i18n-zh">
+              <p>窗口由三部分构成：用于在项目页与四个分析步骤之间切换的侧栏、页面区域，以及显示当前任务的状态栏。顶部菜单栏提供文件快捷入口、运行日志与帮助项。</p>
+            </div>
+
+            <figure class="diagram reveal">
+              <svg viewBox="0 0 960 430" role="img" aria-label="Application window: sidebar with project page and four steps, page title and status, content area, and the footer action row">
+                <rect class="d-box" x="20" y="24" width="920" height="382" rx="18" />
+
+                <rect class="d-chip" x="20" y="24" width="920" height="44" rx="18" />
+                <circle cx="48" cy="46" r="5" fill="rgba(13,21,38,0.24)" />
+                <circle cx="66" cy="46" r="5" fill="rgba(13,21,38,0.24)" />
+                <circle cx="84" cy="46" r="5" fill="rgba(13,21,38,0.24)" />
+                <text class="d-title i18n-en" x="392" y="51">GenoPhe3D · four-step desktop workflow</text>
+                <text class="d-title i18n-zh" x="392" y="51">GenoPhe3D · 四步桌面工作流</text>
+
+                <rect class="d-box d-box--accent" x="20" y="68" width="196" height="338" rx="14" />
+                <text class="d-step i18n-en" x="40" y="96">Sidebar</text>
+                <text class="d-step i18n-zh" x="40" y="96">侧栏</text>
+                <text class="d-text i18n-en" x="40" y="126">Project management</text>
+                <text class="d-text i18n-zh" x="40" y="126">项目管理</text>
+                <text class="d-text i18n-en" x="40" y="158">1  Image segmentation</text>
+                <text class="d-text i18n-zh" x="40" y="158">1  图像分割</text>
+                <text class="d-text i18n-en" x="40" y="184">2  Colour calibration</text>
+                <text class="d-text i18n-zh" x="40" y="184">2  颜色校正</text>
+                <text class="d-text i18n-en" x="40" y="210">3  Phenotype prediction</text>
+                <text class="d-text i18n-zh" x="40" y="210">3  表型预测</text>
+                <text class="d-text i18n-en" x="40" y="236">4  Model interpretation</text>
+                <text class="d-text i18n-zh" x="40" y="236">4  模型解释</text>
+                <text class="d-note i18n-en" x="40" y="272">Completed steps keep a</text>
+                <text class="d-note i18n-zh" x="40" y="272">已完成的步骤保留</text>
+                <text class="d-note i18n-en" x="40" y="290">check mark, so the run</text>
+                <text class="d-note i18n-zh" x="40" y="290">勾选标记，便于确认</text>
+                <text class="d-note i18n-en" x="40" y="308">order stays visible</text>
+                <text class="d-note i18n-zh" x="40" y="308">运行顺序</text>
+                <text class="d-note i18n-en" x="40" y="344">Bottom: environment status</text>
+                <text class="d-note i18n-zh" x="40" y="344">底部：环境状态</text>
+                <text class="d-note" x="40" y="366">v1.0.0 · MTRN-iPP</text>
+
+                <rect class="d-chip" x="232" y="68" width="708" height="46" rx="14" />
+                <text class="d-text i18n-en" x="252" y="96">Page title · run-state pill · cancel while a step is running</text>
+                <text class="d-text i18n-zh" x="252" y="96">页面标题 · 运行状态胶囊 · 运行中可取消</text>
+
+                <rect class="d-box" x="232" y="130" width="352" height="176" rx="14" />
+                <text class="d-step i18n-en" x="252" y="158">Inputs and parameters</text>
+                <text class="d-step i18n-zh" x="252" y="158">输入与参数</text>
+                <text class="d-text i18n-en" x="252" y="186">File pickers carry the paths</text>
+                <text class="d-text i18n-zh" x="252" y="186">文件选择框自带路径</text>
+                <text class="d-text i18n-en" x="252" y="208">filled in from the project</text>
+                <text class="d-text i18n-zh" x="252" y="208">来自项目设置</text>
+                <text class="d-text i18n-en" x="252" y="236">Advanced settings keep the</text>
+                <text class="d-text i18n-zh" x="252" y="236">高级设置保留已验证的</text>
+                <text class="d-text i18n-en" x="252" y="258">validated defaults</text>
+                <text class="d-text i18n-zh" x="252" y="258">默认参数</text>
+
+                <rect class="d-box d-box--violet" x="600" y="130" width="340" height="176" rx="14" />
+                <text class="d-step i18n-en" x="620" y="158">Results</text>
+                <text class="d-step i18n-zh" x="620" y="158">结果区</text>
+                <text class="d-text i18n-en" x="620" y="186">Tables, region masks, colour</text>
+                <text class="d-text i18n-zh" x="620" y="186">表格、区域掩膜、颜色块</text>
+                <text class="d-text i18n-en" x="620" y="208">patches and figures, written</text>
+                <text class="d-text i18n-zh" x="620" y="208">与图形结果，并同步写入</text>
+                <text class="d-text i18n-en" x="620" y="230">into the project folder as</text>
+                <text class="d-text i18n-zh" x="620" y="230">项目文件夹，便于后续</text>
+                <text class="d-text i18n-en" x="620" y="252">soon as the run finishes</text>
+                <text class="d-text i18n-zh" x="620" y="252">步骤直接复用</text>
+
+                <rect class="d-box d-box--amber" x="232" y="322" width="708" height="84" rx="14" />
+                <text class="d-step i18n-en" x="252" y="350">Footer actions and progress</text>
+                <text class="d-step i18n-zh" x="252" y="350">底部操作与进度</text>
+                <text class="d-text i18n-en" x="252" y="376">Export buttons and the step navigation, plus the progress card and live log of the analysis subprocess.</text>
+                <text class="d-text i18n-zh" x="252" y="376">导出按钮与步骤导航，以及进度卡片和分析子进程的实时日志。</text>
+              </svg>
+              <figcaption>
+                <span class="i18n-en">The window keeps a minimum size of 1180 &times; 780 so parameters and results stay side by side.</span>
+                <span class="i18n-zh">窗口最小尺寸为 1180 &times; 780，保证参数与结果可以并排显示。</span>
+              </figcaption>
+            </figure>
+          </section>
+
+          <section id="shared">
+            <h2><span class="i18n-en">Shared page skeleton</span><span class="i18n-zh">页面公共结构</span></h2>
+
+            <div class="i18n-en">
+              <p>All six views share one skeleton, so once you have run one step the others feel identical. The four analysis pages differ only in the parameters they expose.</p>
+            </div>
+            <div class="i18n-zh">
+              <p>六个视图共用同一套结构，因此跑通一个步骤后，其余步骤的操作方式完全一致；四个分析页面的差别只在于暴露的参数不同。</p>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">Area</span><span class="i18n-zh">区域</span></th>
+                    <th><span class="i18n-en">What it holds</span><span class="i18n-zh">内容</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td><span class="i18n-en">Sidebar</span><span class="i18n-zh">侧栏</span></td><td><span class="i18n-en">Project page, the four steps with completion marks, environment status and version</span><span class="i18n-zh">项目页、带完成标记的四个步骤、环境状态与版本号</span></td></tr>
+                  <tr><td><span class="i18n-en">Page header</span><span class="i18n-zh">页眉</span></td><td><span class="i18n-en">Title, subtitle, run-state pill, and a cancel button while a task runs</span><span class="i18n-zh">标题、副标题、运行状态胶囊，以及任务运行时的取消按钮</span></td></tr>
+                  <tr><td><span class="i18n-en">Input card</span><span class="i18n-zh">输入卡片</span></td><td><span class="i18n-en">File rows, option selectors, the run buttons, a parameter summary line and a warning strip when something is missing</span><span class="i18n-zh">文件行、选项选择器、运行按钮、参数摘要行，以及缺少内容时的警告条</span></td></tr>
+                  <tr><td><span class="i18n-en">Advanced parameters</span><span class="i18n-zh">高级参数</span></td><td><span class="i18n-en">Collapsible panels with validated defaults; every field has a tooltip in the application</span><span class="i18n-zh">可折叠面板，内含已验证默认值；每个字段在软件中都有提示说明</span></td></tr>
+                  <tr><td><span class="i18n-en">Results area</span><span class="i18n-zh">结果区</span></td><td><span class="i18n-en">Tables, previews and figures written into the project folder as soon as a run finishes</span><span class="i18n-zh">运行结束后写入项目文件夹的表格、预览图与图件</span></td></tr>
+                  <tr><td><span class="i18n-en">Footer</span><span class="i18n-zh">底部</span></td><td><span class="i18n-en">Export buttons and step navigation (<em>上一步</em> / <em>下一步</em>)</span><span class="i18n-zh">导出按钮与步骤导航（「上一步」「下一步」）</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="panels">
+            <h2><span class="i18n-en">Panel guides</span><span class="i18n-zh">面板说明索引</span></h2>
+
+            <div class="i18n-en">
+              <p>Each panel has its own page with the interface screenshot, a block-by-block description, the full parameter tables and the operating steps.</p>
+            </div>
+            <div class="i18n-zh">
+              <p>每个面板都有独立页面，包含界面截图、逐区块说明、完整参数表与操作步骤。</p>
+            </div>
+
+            <div class="shot-strip">
+              <a href="panel-projects.html">
+                <span class="figure__frame"><img src="../Shots/01-Projects.png" alt="Project management panel" loading="lazy" decoding="async" /></span>
+                <span><span class="i18n-en">Project management</span><span class="i18n-zh">项目管理</span></span>
+              </a>
+              <a href="panel-step1.html">
+                <span class="figure__frame"><img src="../Shots/03-Segment.png" alt="Step 1 image segmentation panel" loading="lazy" decoding="async" /></span>
+                <span><span class="i18n-en">Step 1 · Image segmentation</span><span class="i18n-zh">第 1 步 · 图像分割</span></span>
+              </a>
+              <a href="panel-step2.html">
+                <span class="figure__frame"><img src="../Shots/04-LAB.png" alt="Step 2 colour calibration panel" loading="lazy" decoding="async" /></span>
+                <span><span class="i18n-en">Step 2 · Colour calibration</span><span class="i18n-zh">第 2 步 · 颜色校正</span></span>
+              </a>
+              <a href="panel-step3.html">
+                <span class="figure__frame"><img src="../Shots/05-Pred.png" alt="Step 3 phenotype prediction panel" loading="lazy" decoding="async" /></span>
+                <span><span class="i18n-en">Step 3 · Phenotype prediction</span><span class="i18n-zh">第 3 步 · 表型预测</span></span>
+              </a>
+              <a href="panel-step4.html">
+                <span class="figure__frame"><img src="../Shots/06-Vis.png" alt="Step 4 model interpretation panel" loading="lazy" decoding="async" /></span>
+                <span><span class="i18n-en">Step 4 · Model interpretation</span><span class="i18n-zh">第 4 步 · 模型解释</span></span>
+              </a>
+              <a href="panel-settings.html">
+                <span class="figure__frame"><img src="../Shots/02-Setting.png" alt="Settings and environment dialog" loading="lazy" decoding="async" /></span>
+                <span><span class="i18n-en">Settings &amp; environment</span><span class="i18n-zh">设置与环境</span></span>
+              </a>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">Panel</span><span class="i18n-zh">面板</span></th>
+                    <th><span class="i18n-en">What it is for</span><span class="i18n-zh">用途</span></th>
+                    <th><span class="i18n-en">Key parameters</span><span class="i18n-zh">主要参数</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><a href="panel-projects.html"><span class="i18n-en">Project management</span><span class="i18n-zh">项目管理</span></a></td>
+                    <td><span class="i18n-en">Create or open a project; recent projects; data and uninstall card</span><span class="i18n-zh">创建或打开项目；最近项目；数据与卸载卡片</span></td>
+                    <td><span class="i18n-en">Project name, save location</span><span class="i18n-zh">项目名称、保存位置</span></td>
+                  </tr>
+                  <tr>
+                    <td><a href="panel-step1.html"><span class="i18n-en">Step 1 · Image segmentation</span><span class="i18n-zh">第 1 步 · 图像分割</span></a></td>
+                    <td><span class="i18n-en">Segments photos into regions and writes the summary table</span><span class="i18n-zh">把照片分割为各区域并输出汇总表</span></td>
+                    <td><span class="i18n-en">File pattern, confidence thresholds, pattern rules</span><span class="i18n-zh">文件名模式、置信度阈值、斑纹判定规则</span></td>
+                  </tr>
+                  <tr>
+                    <td><a href="panel-step2.html"><span class="i18n-en">Step 2 · Colour calibration</span><span class="i18n-zh">第 2 步 · 颜色校正</span></a></td>
+                    <td><span class="i18n-en">Converts camera colours into CIE L*a*b* phenotypes</span><span class="i18n-zh">把相机颜色转换为 CIE L*a*b* 表型</span></td>
+                    <td><span class="i18n-en">Calibration mode, column prefixes, margin strength</span><span class="i18n-zh">校正模式、列名前缀、唇边校正强度</span></td>
+                  </tr>
+                  <tr>
+                    <td><a href="panel-step3.html"><span class="i18n-en">Step 3 · Phenotype prediction</span><span class="i18n-zh">第 3 步 · 表型预测</span></a></td>
+                    <td><span class="i18n-en">Trains the ensemble and predicts candidate phenotypes</span><span class="i18n-zh">训练集成模型并预测候选群体表型</span></td>
+                    <td><span class="i18n-en">Bagging count, epochs, batch size, model reuse</span><span class="i18n-zh">Bagging 数量、训练轮数、批次大小、模型复用</span></td>
+                  </tr>
+                  <tr>
+                    <td><a href="panel-step4.html"><span class="i18n-en">Step 4 · Model interpretation</span><span class="i18n-zh">第 4 步 · 模型解释</span></a></td>
+                    <td><span class="i18n-en">SHAP contributions and the three interpretation figures</span><span class="i18n-zh">SHAP 贡献与三张解释性图件</span></td>
+                    <td><span class="i18n-en">Run mode, region and trait, top-N, GWAS column names</span><span class="i18n-zh">运行模式、区域与性状、前 N 位数量、GWAS 列名</span></td>
+                  </tr>
+                  <tr>
+                    <td><a href="panel-settings.html"><span class="i18n-en">Settings &amp; environment</span><span class="i18n-zh">设置与环境</span></a></td>
+                    <td><span class="i18n-en">Language, paths, built-in data management, environment check</span><span class="i18n-zh">语言、路径、内置数据管理、环境检测</span></td>
+                    <td><span class="i18n-en">Interface language, data restore, parameter reset</span><span class="i18n-zh">界面语言、数据恢复、参数重置</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="navigation">
+            <h2><span class="i18n-en">Navigation and menus</span><span class="i18n-zh">导航与菜单</span></h2>
+
+            <dl class="def-list">
+              <div class="def-row">
+                <dt><span class="i18n-en">Sidebar</span><span class="i18n-zh">侧栏</span></dt>
+                <dd><span class="i18n-en">Click a step to switch pages. Steps that have produced results show a check mark, which makes the run order easy to keep.</span><span class="i18n-zh">点击步骤即可切换页面。已产生结果的步骤会显示勾选标记，便于把握运行顺序。</span></dd>
+              </div>
+              <div class="def-row">
+                <dt><span class="i18n-en">文件 menu</span><span class="i18n-zh">文件菜单</span></dt>
+                <dd><span class="i18n-en"><em>打开工作目录</em>, <em>显示配置文件</em>, <em>显示最近的结果目录</em> &mdash; jump straight to a folder.</span><span class="i18n-zh">「打开工作目录」「显示配置文件」「显示最近的结果目录」，可直接跳到对应文件夹。</span></dd>
+              </div>
+              <div class="def-row">
+                <dt><span class="i18n-en">视图 menu</span><span class="i18n-zh">视图菜单</span></dt>
+                <dd><span class="i18n-en"><em>运行日志</em> toggles the log panel (also <span class="kbd">⌘</span>/<span class="kbd">Ctrl</span> + <span class="kbd">L</span>).</span><span class="i18n-zh">「运行日志」用于开关日志面板（快捷键 <span class="kbd">⌘</span>/<span class="kbd">Ctrl</span> + <span class="kbd">L</span>）。</span></dd>
+              </div>
+              <div class="def-row">
+                <dt><span class="i18n-en">帮助 menu</span><span class="i18n-zh">帮助菜单</span></dt>
+                <dd><span class="i18n-en"><em>使用说明</em>, <em>环境检测…</em> (the settings dialog), <em>关于</em>.</span><span class="i18n-zh">「使用说明」「环境检测…」（即设置对话框）与「关于」。</span></dd>
+              </div>
+              <div class="def-row">
+                <dt><span class="i18n-en">Status bar</span><span class="i18n-zh">状态栏</span></dt>
+                <dd><span class="i18n-en">Shows the current task, for example which step is running or that a project is ready.</span><span class="i18n-zh">显示当前任务，例如正在运行的步骤，或项目已就绪。</span></dd>
+              </div>
+            </dl>
+          </section>
+
+          <section id="tips">
+            <h2><span class="i18n-en">Habits worth having</span><span class="i18n-zh">使用建议</span></h2>
+
+            <div class="card-grid">
+              <div class="mini-card reveal">
+                <h4><span class="i18n-en">Keep the run log open on long steps</span><span class="i18n-zh">耗时步骤保持日志打开</span></h4>
+                <p><span class="i18n-en">Step 3 trains inside TensorFlow and prints per-epoch progress. The log panel shows that the run is alive rather than stuck.</span><span class="i18n-zh">第 3 步在 TensorFlow 中训练并逐轮打印进度。日志面板可确认程序仍在运行而非卡死。</span></p>
+              </div>
+              <div class="mini-card reveal">
+                <h4><span class="i18n-en">Run the steps in order, once</span><span class="i18n-zh">按顺序一次跑完</span></h4>
+                <p><span class="i18n-en">Step 2 needs Step 1 output, Step 3 needs Step 2 output plus genotypes, and Step 4 needs Step 3 models. Re-running an early step makes the later results stale.</span><span class="i18n-zh">第 2 步依赖第 1 步结果，第 3 步依赖第 2 步结果与基因型，第 4 步依赖第 3 步模型。重跑靠前的步骤会使后续结果失效。</span></p>
+              </div>
+              <div class="mini-card reveal">
+                <h4><span class="i18n-en">Check the environment first</span><span class="i18n-zh">先看环境检测</span></h4>
+                <p><span class="i18n-en">If a step reports a missing dependency, the settings dialog names the module and version before you start debugging.</span><span class="i18n-zh">若某步骤提示缺少依赖，设置对话框会直接给出模块名与版本，便于定位问题。</span></p>
+              </div>
+              <div class="mini-card reveal">
+                <h4><span class="i18n-en">Copy a project folder to share results</span><span class="i18n-zh">用项目文件夹分享结果</span></h4>
+                <p><span class="i18n-en">Everything a collaborator needs &mdash; inputs, intermediate tables and figures &mdash; is inside the project folder.</span><span class="i18n-zh">合作者所需的全部内容（输入、中间结果表与图件）都在项目文件夹内。</span></p>
+              </div>
+            </div>
+          </section>
+        </article>
+
+        <nav class="doc-pager" aria-label="Documentation pages">
+          <a class="doc-pager--prev" href="reference.html">
+            <span class="doc-pager__dir"><span class="i18n-en">Previous</span><span class="i18n-zh">上一篇</span></span>
+            <span class="doc-pager__title"><span class="i18n-en">Reference data</span><span class="i18n-zh">参考数据与内置数据</span></span>
+          </a>
+          <a class="doc-pager--next" href="panel-projects.html">
+            <span class="doc-pager__dir"><span class="i18n-en">Next</span><span class="i18n-zh">下一篇</span></span>
+            <span class="doc-pager__title"><span class="i18n-en">Project management</span><span class="i18n-zh">项目管理</span></span>
+          </a>
+        </nav>
+      </div>
+    </div>
+  </main>
+
+  <div class="doc-scrim" id="doc-scrim"></div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="brand-name">GenoPhe3D</span>
+        <p>
+          <span class="i18n-en">A genotype × phenotype 3D analysis platform for the MTRN-iPP project.</span>
+          <span class="i18n-zh">面向 MTRN-iPP 项目的基因型 × 表型三维分析平台。</span>
+        </p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="index.html"><span class="i18n-en">Documentation</span><span class="i18n-zh">文档首页</span></a>
+        <a href="install.html"><span class="i18n-en">Install</span><span class="i18n-zh">安装</span></a>
+        <a href="pipeline.html"><span class="i18n-en">Workflow</span><span class="i18n-zh">流程</span></a>
+        <a href="data.html"><span class="i18n-en">Data</span><span class="i18n-zh">数据</span></a>
+        <a href="../index.html"><span class="i18n-en">Website home</span><span class="i18n-zh">网站首页</span></a>
+        <a href="https://github.com/heidi-liu/GenoPhe3D" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+      <div class="footer-meta">
+        <span>© 2026 GenoPhe3D</span>
+        <span>MTRN-iPP · v1.0.0</span>
+      </div>
+    </div>
+  </footer>
+
+  <button class="to-top" id="to-top" aria-label="Back to top">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="Enlarged image">
+    <button class="lightbox__close" type="button" aria-label="Close">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <img src="" alt="" />
+    <p class="lightbox__caption"></p>
+  </div>
+
+  <script src="../js/i18n.js" defer></script>
+  <script src="../js/docs.js" defer></script>
+</body>
+</html>

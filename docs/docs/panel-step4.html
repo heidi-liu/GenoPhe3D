@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Step 4 · Model interpretation panel · GenoPhe3D Documentation</title>
+<meta name="description" content="The Step 4 panel of GenoPhe3D: SHAP contributions per SNP, the three interpretation figures, and the plotting parameters behind them." />
+<meta name="theme-color" content="#0a1120" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+<link rel="stylesheet" href="../css/styles.css" />
+<link rel="stylesheet" href="../css/i18n.css" />
+<link rel="stylesheet" href="../css/docs.css" />
+
+<script>
+  (function () {
+    try {
+      var chosen = new URLSearchParams(window.location.search).get("lang")
+        || window.localStorage.getItem("genophe3d-lang");
+      if (chosen === "zh") {
+        var root = document.documentElement;
+        root.setAttribute("data-lang", "zh");
+        root.setAttribute("lang", "zh-CN");
+      }
+    } catch (error) { /* English stands */ }
+  })();
+</script>
+</head>
+
+<body class="doc-page">
+  <div class="ambient" aria-hidden="true">
+    <span class="orb-wrap orb-wrap-a" data-speed="0.16"><span class="orb orb-a"></span></span>
+    <span class="orb-wrap orb-wrap-b" data-speed="0.26"><span class="orb orb-b"></span></span>
+    <span class="orb-wrap orb-wrap-c" data-speed="0.12"><span class="orb orb-c"></span></span>
+    <span class="orb-wrap orb-wrap-d" data-speed="0.22"><span class="orb orb-d"></span></span>
+  </div>
+  <div class="scroll-progress" aria-hidden="true"></div>
+
+  <header class="site-header" id="site-header">
+    <a class="brand" href="../index.html" aria-label="GenoPhe3D home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M9 3 C9 9.5 23 9.5 23 16 C23 22.5 9 22.5 9 29" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+        <path d="M23 3 C23 9.5 9 9.5 9 16 C9 22.5 23 22.5 23 29" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity="0.45" />
+      </svg>
+      <span class="brand-name">GenoPhe3D</span>
+    </a>
+
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="../index.html#overview"><span class="i18n-en">Overview</span><span class="i18n-zh">概览</span></a>
+      <a href="../index.html#workflow"><span class="i18n-en">Workflow</span><span class="i18n-zh">流程</span></a>
+      <a href="../index.html#screenshots"><span class="i18n-en">Screenshots</span><span class="i18n-zh">界面</span></a>
+      <a href="../index.html#features"><span class="i18n-en">Features</span><span class="i18n-zh">特性</span></a>
+      <a href="../index.html#download"><span class="i18n-en">Download</span><span class="i18n-zh">下载</span></a>
+      <a href="index.html" class="is-active"><span class="i18n-en">Docs</span><span class="i18n-zh">文档</span></a>
+    </nav>
+
+    <div class="header-actions">
+      <div class="lang-switch" role="group" aria-label="Language / 语言">
+        <button type="button" data-lang-btn="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang-btn="zh" aria-pressed="false" lang="zh-CN">中文</button>
+      </div>
+      <a class="button button-small button-primary" href="../index.html#download">
+        <span class="i18n-en">Download</span><span class="i18n-zh">下载</span>
+      </a>
+      <button class="menu-toggle" id="menu-toggle" aria-label="Open the documentation menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="doc-hero">
+      <div class="doc-hero__inner">
+        <nav class="doc-crumbs" aria-label="Breadcrumb">
+          <a href="../index.html">GenoPhe3D</a>
+          <span aria-hidden="true">/</span>
+          <a href="index.html"><span class="i18n-en">Documentation</span><span class="i18n-zh">文档</span></a>
+          <span aria-hidden="true">/</span>
+          <span><span class="i18n-en">Step 4 · Model interpretation</span><span class="i18n-zh">第 4 步 · 模型解释</span></span>
+        </nav>
+
+        <h1>
+          <span class="i18n-en">Step 4 · Model interpretation</span>
+          <span class="i18n-zh">第 4 步 · 模型解释</span>
+        </h1>
+        <p class="doc-hero__lede">
+          <span class="i18n-en">Which loci drove the prediction: per-SNP SHAP contributions, a top-SNP ranking, and a GWAS Manhattan plot, all from one table.</span>
+          <span class="i18n-zh">哪些位点驱动了预测结果：逐位点 SHAP 贡献、重要位点排序，以及与 GWAS 结合的曼哈顿图，三张图共用同一份表。</span>
+        </p>
+      </div>
+    </section>
+
+    <div class="doc-shell">
+      <button class="doc-sidebar__toggle" id="doc-sidebar-toggle" aria-expanded="false" aria-controls="doc-sidebar" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+        <span class="i18n-en">Documentation menu</span><span class="i18n-zh">文档目录</span>
+      </button>
+
+      <aside class="doc-sidebar" id="doc-sidebar">
+        <div class="doc-sidebar__panel">
+          <p class="doc-nav-label doc-nav-title"><span class="i18n-en">Documentation</span><span class="i18n-zh">文档导航</span></p>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">The software</span><span class="i18n-zh">软件概况</span></p>
+            <ul>
+              <li><a href="index.html"><span class="i18n-en">Platform overview</span><span class="i18n-zh">平台概览</span></a></li>
+              <li><a href="install.html"><span class="i18n-en">Install &amp; first run</span><span class="i18n-zh">安装与首次使用</span></a></li>
+            </ul>
+          </div>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">Workflow and data</span><span class="i18n-zh">流程与数据</span></p>
+            <ul>
+              <li><a href="pipeline.html"><span class="i18n-en">Analysis workflow</span><span class="i18n-zh">分析流程</span></a></li>
+              <li><a href="data.html"><span class="i18n-en">Data types &amp; files</span><span class="i18n-zh">数据类型与文件</span></a></li>
+              <li><a href="reference.html"><span class="i18n-en">Reference data</span><span class="i18n-zh">参考数据与内置数据</span></a></li>
+            </ul>
+          </div>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">Interface and panels</span><span class="i18n-zh">界面与操作</span></p>
+            <ul>
+              <li><a href="tour.html"><span class="i18n-en">Interface overview</span><span class="i18n-zh">界面总览</span></a></li>
+              <li><a href="panel-projects.html"><span class="i18n-en">Project management</span><span class="i18n-zh">项目管理</span></a></li>
+              <li><a href="panel-step1.html"><span class="i18n-en">Step 1 · Image segmentation</span><span class="i18n-zh">第 1 步 · 图像分割</span></a></li>
+              <li><a href="panel-step2.html"><span class="i18n-en">Step 2 · Colour calibration</span><span class="i18n-zh">第 2 步 · 颜色校正</span></a></li>
+              <li><a href="panel-step3.html"><span class="i18n-en">Step 3 · Phenotype prediction</span><span class="i18n-zh">第 3 步 · 表型预测</span></a></li>
+              <li><a href="panel-step4.html" class="is-active"><span class="i18n-en">Step 4 · Model interpretation</span><span class="i18n-zh">第 4 步 · 模型解释</span></a></li>
+            </ul>
+          </div>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">Settings and resources</span><span class="i18n-zh">设置与资源</span></p>
+            <ul>
+              <li><a href="panel-settings.html"><span class="i18n-en">Settings &amp; environment</span><span class="i18n-zh">设置与环境</span></a></li>
+              <li><a href="resources.html"><span class="i18n-en">Resources &amp; support</span><span class="i18n-zh">资源与支持</span></a></li>
+              <li><a href="faq.html"><span class="i18n-en">FAQ</span><span class="i18n-zh">常见问题</span></a></li>
+            </ul>
+          </div>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">Appendix</span><span class="i18n-zh">附录（开发）</span></p>
+            <ul>
+              <li><a href="source.html"><span class="i18n-en">Run from source</span><span class="i18n-zh">从源码运行</span></a></li>
+              <li><a href="build.html"><span class="i18n-en">Build &amp; packaging</span><span class="i18n-zh">构建与打包</span></a></li>
+              <li><a href="notes.html"><span class="i18n-en">MTRN-iPP notes</span><span class="i18n-zh">MTRN-iPP 原始笔记</span></a></li>
+            </ul>
+          </div>
+          <nav class="doc-toc" aria-label="On this page">
+            <p class="doc-nav-label"><span class="i18n-en">On this page</span><span class="i18n-zh">本页目录</span></p>
+            <ul>
+              <li><a href="#purpose"><span class="i18n-en">What this panel does</span><span class="i18n-zh">面板作用</span></a></li>
+              <li><a href="#blocks"><span class="i18n-en">Blocks on the page</span><span class="i18n-zh">页面区块</span></a></li>
+              <li><a href="#inputs"><span class="i18n-en">Inputs and selectors</span><span class="i18n-zh">输入项与选择器</span></a></li>
+              <li><a href="#params"><span class="i18n-en">SHAP parameters</span><span class="i18n-zh">SHAP 计算参数</span></a></li>
+              <li><a href="#plotting"><span class="i18n-en">Plotting parameters</span><span class="i18n-zh">图件绘制参数</span></a></li>
+              <li><a href="#steps"><span class="i18n-en">Step by step</span><span class="i18n-zh">操作流程</span></a></li>
+              <li><a href="#results"><span class="i18n-en">Results</span><span class="i18n-zh">结果与输出</span></a></li>
+              <li><a href="#notes"><span class="i18n-en">Things to know</span><span class="i18n-zh">注意事项</span></a></li>
+            </ul>
+          </nav>
+
+          <div class="doc-sidebar__actions">
+            <a class="doc-sidebar__link" href="pipeline.html#step4">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8 15v-4M12 15V7M16 15v-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <span class="i18n-en">How the figures are built</span><span class="i18n-zh">图件生成原理</span>
+            </a>
+            <a class="doc-sidebar__link" href="panel-settings.html">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+              <span class="i18n-en">Settings &amp; environment</span><span class="i18n-zh">设置与环境</span>
+            </a>
+          </div>
+        </div>
+      </aside>
+
+      <div class="doc-article">
+        <article class="doc-card prose">
+          <section id="purpose">
+            <h2><span class="i18n-en">What this panel does</span><span class="i18n-zh">面板作用</span></h2>
+
+            <div class="i18n-en">
+              <p>A prediction on its own does not say which loci mattered. Step 4 computes Kernel SHAP contributions for the SNPs the ensemble uses, ranks them for L*, a*, b* and an overall score, and draws three figures: a contribution heatmap, a top-SNP bar chart, and a GWAS Manhattan plot with the important SNPs marked.</p>
+              <p>The figures can also be redrawn from an existing SHAP table, which makes it cheap to adjust the top-N count or the colour scaling while preparing a figure.</p>
+            </div>
+            <div class="i18n-zh">
+              <p>仅有预测结果无法说明哪些位点起了作用。第 4 步为集成模型使用的位点计算 Kernel SHAP 贡献，按 L*、a*、b* 与综合得分排序，并绘制三张图：贡献热图、重要位点条形图，以及标注重要位点的 GWAS 曼哈顿图。</p>
+              <p>三张图也可以基于已有 SHAP 表重新绘制，因此在准备插图时调整前 N 位数量或配色几乎不花时间。</p>
+            </div>
+
+            <figure class="figure reveal">
+              <div class="figure__frame">
+                <img src="../Shots/06-Vis.png" alt="Step 4 page: reference SNP, phenotype, output, model, GWAS and SHAP input fields, region and trait selectors, run mode switch, and the three interpretation figures with the SNP importance table" loading="lazy" decoding="async" />
+              </div>
+              <figcaption>
+                <span class="i18n-en"><strong>Step 4.</strong> Six input fields, three selectors and two parameter panels above; the three figures and the SNP ranking below.</span>
+                <span class="i18n-zh"><strong>第 4 步。</strong>上方为六个输入字段、三个选择器与两组参数面板；下方为三张图与位点排序表。</span>
+              </figcaption>
+            </figure>
+          </section>
+
+          <section id="blocks">
+            <h2><span class="i18n-en">Blocks on the page</span><span class="i18n-zh">页面区块</span></h2>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">Block</span><span class="i18n-zh">区块</span></th>
+                    <th><span class="i18n-en">Contents</span><span class="i18n-zh">内容</span></th>
+                    <th><span class="i18n-en">Purpose</span><span class="i18n-zh">作用</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="i18n-en">Input card</span><span class="i18n-zh">输入卡片</span></td>
+                    <td><span class="i18n-en">Reference SNP, reference Lab, output directory, model directory, GWAS results, SHAP importance table</span><span class="i18n-zh">参考群体 SNP、参考 Lab 表型、输出目录、模型目录、GWAS 结果、SHAP 重要性表</span></td>
+                    <td><span class="i18n-en">Everything needed to compute or re-plot the figures</span><span class="i18n-zh">计算或重新绘图所需的全部内容</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">Selectors</span><span class="i18n-zh">选择器</span></td>
+                    <td><span class="i18n-en">Phenotype region, trait / metric, run mode</span><span class="i18n-zh">表型区域、性状 / 指标、运行模式</span></td>
+                    <td><span class="i18n-en">Decide which region and which colour channel the figures describe</span><span class="i18n-zh">决定图件针对哪个区域、哪个颜色通道</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">SHAP parameters</span><span class="i18n-zh">SHAP 计算参数</span></td>
+                    <td><span class="i18n-en">Collapsible panel <em>高级参数（SHAP 计算）</em></span><span class="i18n-zh">可折叠面板「高级参数（SHAP 计算）」</span></td>
+                    <td><span class="i18n-en">Background size, sampling, batching and fallback training</span><span class="i18n-zh">背景样本、采样、分批与后备训练设置</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">Plot parameters</span><span class="i18n-zh">图件绘制参数</span></td>
+                    <td><span class="i18n-en">Collapsible panel <em>高级参数（图件绘制）</em></span><span class="i18n-zh">可折叠面板「高级参数（图件绘制）」</span></td>
+                    <td><span class="i18n-en">Top-N counts, ranking metrics, scaling, GWAS column names, DPI</span><span class="i18n-zh">前 N 位数量、排序指标、配色、GWAS 列名、DPI</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">Results area</span><span class="i18n-zh">结果区</span></td>
+                    <td><span class="i18n-en">Heatmap, bar chart, Manhattan plot, and the <em>SNP 重要性排序（Top 30）</em> table</span><span class="i18n-zh">热图、条形图、曼哈顿图，以及「SNP 重要性排序（Top 30）」表</span></td>
+                    <td><span class="i18n-en">Read and export the interpretation figures</span><span class="i18n-zh">查看并导出解释性图件</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">Footer buttons</span><span class="i18n-zh">底部按钮</span></td>
+                    <td><span class="i18n-en"><em>上一步：表型预测</em>, <em>导出图件</em>, <em>完成分析</em></span><span class="i18n-zh">「上一步：表型预测」「导出图件」「完成分析」</span></td>
+                    <td><span class="i18n-en">Save the figures, or close out the four-step run</span><span class="i18n-zh">保存图件，或结束四步分析</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="inputs">
+            <h2><span class="i18n-en">Inputs and selectors</span><span class="i18n-zh">输入项与选择器</span></h2>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">Field</span><span class="i18n-zh">字段</span></th>
+                    <th><span class="i18n-en">Required</span><span class="i18n-zh">是否必填</span></th>
+                    <th><span class="i18n-en">Notes</span><span class="i18n-zh">说明</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="i18n-en">参考群体 SNP</span><span class="i18n-zh">参考群体 SNP</span></td>
+                    <td><span class="i18n-en">yes</span><span class="i18n-zh">必填</span></td>
+                    <td><span class="i18n-en">The genotype matrix used to explain the model; using the same one as Step 3 keeps things consistent.</span><span class="i18n-zh">用于解释模型的基因型矩阵；与第 3 步保持一致最稳妥。</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">参考 Lab 表型</span><span class="i18n-zh">参考 Lab 表型</span></td>
+                    <td><span class="i18n-en">yes</span><span class="i18n-zh">必填</span></td>
+                    <td><span class="i18n-en">The measured phenotype the model was trained on.</span><span class="i18n-zh">模型训练所用的实测表型。</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">输出目录</span><span class="i18n-zh">输出目录</span></td>
+                    <td><span class="i18n-en">yes</span><span class="i18n-zh">必填</span></td>
+                    <td><span class="i18n-en">Where the figures and importance tables are written.</span><span class="i18n-zh">图件与重要性表的输出目录。</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">模型目录</span><span class="i18n-zh">模型目录</span></td>
+                    <td><span class="i18n-en">optional</span><span class="i18n-zh">可选</span></td>
+                    <td><span class="i18n-en">Directory holding <code>MTRN_model_*.h5</code>. Empty means: use the output directory, and train on the spot if no model is found there.</span><span class="i18n-zh">包含 <code>MTRN_model_*.h5</code> 的目录。留空时使用输出目录，若其中没有模型则现场训练。</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">GWAS 结果</span><span class="i18n-zh">GWAS 结果</span></td>
+                    <td><span class="i18n-en">yes, for the Manhattan plot</span><span class="i18n-zh">绘制曼哈顿图时必填</span></td>
+                    <td><span class="i18n-en">Association table with chromosome, position and p-value columns.</span><span class="i18n-zh">包含染色体、位置与 P 值列的关联结果表。</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">SHAP 重要性表</span><span class="i18n-zh">SHAP 重要性表</span></td>
+                    <td><span class="i18n-en">yes, in fast mode</span><span class="i18n-zh">快速模式下必填</span></td>
+                    <td><span class="i18n-en">Used for plotting; the file matching the selected trait is located automatically.</span><span class="i18n-zh">用于绘图；软件会按所选性状自动定位对应文件。</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3><span class="i18n-en">Run mode</span><span class="i18n-zh">运行模式</span></h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">Option</span><span class="i18n-zh">选项</span></th>
+                    <th><span class="i18n-en">What happens</span><span class="i18n-zh">执行内容</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="i18n-en">使用已有 SHAP 结果（快速 · 仅绘图）</span><span class="i18n-zh">使用已有 SHAP 结果（快速 · 仅绘图）</span></td>
+                    <td><span class="i18n-en">Reads the SHAP importance table and draws the figures. Takes seconds.</span><span class="i18n-zh">读取 SHAP 重要性表并绘制图件，只需几秒。</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">重新计算 SHAP（基于集成模型 · 耗时）</span><span class="i18n-zh">重新计算 SHAP（基于集成模型 · 耗时）</span></td>
+                    <td><span class="i18n-en">Loads the ensemble, recomputes SHAP contributions, writes a new importance table, then draws the figures.</span><span class="i18n-zh">加载集成模型，重新计算 SHAP 贡献，写出新的重要性表，然后绘制图件。</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3><span class="i18n-en">Region and trait</span><span class="i18n-zh">表型区域与性状</span></h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">Selector</span><span class="i18n-zh">选择器</span></th>
+                    <th><span class="i18n-en">Options</span><span class="i18n-zh">可选项</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="i18n-en">表型区域</span><span class="i18n-zh">表型区域</span></td>
+                    <td><span class="i18n-en">足底, 唇边, 上足整体, 上足深色斑纹, 上足非斑纹 &mdash; the same region set used throughout the workflow</span><span class="i18n-zh">足底、唇边、上足整体、上足深色斑纹、上足非斑纹，与全流程使用的区域划分一致</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">性状 / 指标</span><span class="i18n-zh">性状 / 指标</span></td>
+                    <td><span class="i18n-en">L*（明度）, a*（红—绿）, b*（黄—蓝）, Overall（综合） &mdash; switches between the four SHAP importance tables</span><span class="i18n-zh">L*（明度）、a*（红—绿）、b*（黄—蓝）、Overall（综合），对应四份 SHAP 重要性表</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="params">
+            <h2><span class="i18n-en">SHAP parameters</span><span class="i18n-zh">SHAP 计算参数</span></h2>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">Parameter</span><span class="i18n-zh">参数</span></th>
+                    <th><span class="i18n-en">Default</span><span class="i18n-zh">默认值</span></th>
+                    <th><span class="i18n-en">Meaning</span><span class="i18n-zh">含义</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td><span class="i18n-en">背景样本数</span><span class="i18n-zh">背景样本数</span></td><td>100</td><td><span class="i18n-en">Samples used to approximate the model's baseline output</span><span class="i18n-zh">用于近似模型输出基线的背景样本数</span></td></tr>
+                  <tr><td><span class="i18n-en">解释样本数</span><span class="i18n-zh">解释样本数</span></td><td>0</td><td><span class="i18n-en">0 (or larger than the sample count) means explain every sample</span><span class="i18n-zh">0 或大于样本总数时表示解释全部样本</span></td></tr>
+                  <tr><td><span class="i18n-en">SHAP 采样数</span><span class="i18n-zh">SHAP 采样数</span></td><td>100</td><td><span class="i18n-en">Coalition samples per explanation; higher is more stable and slower</span><span class="i18n-zh">每个样本的联盟采样次数，越大越稳定、越慢</span></td></tr>
+                  <tr><td><span class="i18n-en">分批样本数</span><span class="i18n-zh">分批样本数</span></td><td>50</td><td><span class="i18n-en">Splits the explanation into batches for progress reporting and memory control</span><span class="i18n-zh">把解释样本分批计算，便于显示进度与控制内存</span></td></tr>
+                  <tr><td><span class="i18n-en">Bagging 数量</span><span class="i18n-zh">Bagging 数量</span></td><td>5</td><td><span class="i18n-en">Only used when training on the spot</span><span class="i18n-zh">仅在现场训练时生效</span></td></tr>
+                  <tr><td><span class="i18n-en">训练轮数（现场）</span><span class="i18n-zh">训练轮数（现场）</span></td><td>100</td><td><span class="i18n-en">Only used when training on the spot</span><span class="i18n-zh">仅在现场训练时生效</span></td></tr>
+                  <tr><td><span class="i18n-en">批次大小（现场）</span><span class="i18n-zh">批次大小（现场）</span></td><td>64</td><td><span class="i18n-en">Only used when training on the spot</span><span class="i18n-zh">仅在现场训练时生效</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="plotting">
+            <h2><span class="i18n-en">Plotting parameters</span><span class="i18n-zh">图件绘制参数</span></h2>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">Parameter</span><span class="i18n-zh">参数</span></th>
+                    <th><span class="i18n-en">Default</span><span class="i18n-zh">默认值</span></th>
+                    <th><span class="i18n-en">Meaning</span><span class="i18n-zh">含义</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td><span class="i18n-en">热图排序指标</span><span class="i18n-zh">热图排序指标</span></td><td><code>abs_SHAP_b</code></td><td><span class="i18n-en">Metric used to pick the top SNPs shown as heatmap rows</span><span class="i18n-zh">用于挑选热图行（Top SNP）的指标</span></td></tr>
+                  <tr><td><span class="i18n-en">热图 SNP 数</span><span class="i18n-zh">热图 SNP 数</span></td><td>11</td><td><span class="i18n-en">Number of SNP rows; 11 keeps the labels readable</span><span class="i18n-zh">展示的位点行数，11 行时标签可读性最好</span></td></tr>
+                  <tr><td><span class="i18n-en">热图缩放</span><span class="i18n-zh">热图缩放</span></td><td><code>column</code></td><td><span class="i18n-en"><code>column</code> scales each phenotype column separately (recommended), <code>global</code> shares one range, <code>none</code> shows raw SHAP values</span><span class="i18n-zh"><code>column</code> 按列单独缩放（推荐），<code>global</code> 四列共用范围，<code>none</code> 显示原始 SHAP 值</span></td></tr>
+                  <tr><td><span class="i18n-en">柱状图指标</span><span class="i18n-zh">柱状图指标</span></td><td><code>abs_SHAP_overall</code></td><td><span class="i18n-en">Metric used for ranking and display in the bar chart</span><span class="i18n-zh">条形图排序与展示使用的指标</span></td></tr>
+                  <tr><td><span class="i18n-en">柱状图 SNP 数</span><span class="i18n-zh">柱状图 SNP 数</span></td><td>10</td><td><span class="i18n-en">Number of bars</span><span class="i18n-zh">条形数量</span></td></tr>
+                  <tr><td><span class="i18n-en">柱状图归一化</span><span class="i18n-zh">柱状图归一化</span></td><td><span class="i18n-en">on</span><span class="i18n-zh">开</span></td><td><span class="i18n-en">Sets the largest contribution to 1 and scales the rest proportionally</span><span class="i18n-zh">把最大贡献设为 1，其余按比例缩放</span></td></tr>
+                  <tr><td><span class="i18n-en">高亮 SNP 指标</span><span class="i18n-zh">高亮 SNP 指标</span></td><td><code>abs_SHAP_b</code></td><td><span class="i18n-en">Metric deciding which SNPs are highlighted in red on the Manhattan plot</span><span class="i18n-zh">决定曼哈顿图上红色高亮位点的指标</span></td></tr>
+                  <tr><td><span class="i18n-en">高亮数量</span><span class="i18n-zh">高亮数量</span></td><td>4000</td><td><span class="i18n-en">Top SNPs considered for highlighting; only those matching a GWAS position are drawn</span><span class="i18n-zh">尝试高亮的 Top 位点数量，仅与 GWAS 坐标匹配上的才会被绘制</span></td></tr>
+                  <tr><td><span class="i18n-en">染色体列名</span><span class="i18n-zh">染色体列名</span></td><td><code>chr</code></td><td><span class="i18n-en">Chromosome column in the GWAS file</span><span class="i18n-zh">GWAS 文件中的染色体列</span></td></tr>
+                  <tr><td><span class="i18n-en">位置列名</span><span class="i18n-zh">位置列名</span></td><td><code>ps</code></td><td><span class="i18n-en">Position column in the GWAS file</span><span class="i18n-zh">GWAS 文件中的物理位置列</span></td></tr>
+                  <tr><td><span class="i18n-en">P 值列名</span><span class="i18n-zh">P 值列名</span></td><td><code>p_wald</code></td><td><span class="i18n-en">P-value column, the Wald test by default</span><span class="i18n-zh">P 值列，默认使用 Wald 检验结果</span></td></tr>
+                  <tr><td><span class="i18n-en">背景散点上限</span><span class="i18n-zh">背景散点上限</span></td><td>300000</td><td><span class="i18n-en">Maximum number of ordinary GWAS points drawn; lower it for very large files</span><span class="i18n-zh">普通位点的最大抽样数量，大文件可适当降低</span></td></tr>
+                  <tr><td><span class="i18n-en">GWAS 分块行数</span><span class="i18n-zh">GWAS 分块行数</span></td><td>250000</td><td><span class="i18n-en">Chunk size used when streaming the association file</span><span class="i18n-zh">读取大型关联文件时的分块行数</span></td></tr>
+                  <tr><td><span class="i18n-en">随机种子</span><span class="i18n-zh">随机种子</span></td><td>42</td><td><span class="i18n-en">Fixed seed keeps the sampling of background points reproducible</span><span class="i18n-zh">固定随机种子可保证背景点抽样可重复</span></td></tr>
+                  <tr><td><span class="i18n-en">图片 DPI</span><span class="i18n-zh">图片 DPI</span></td><td>300</td><td><span class="i18n-en">Output resolution of the three figures</span><span class="i18n-zh">三张图的输出分辨率</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="steps">
+            <h2><span class="i18n-en">Step by step</span><span class="i18n-zh">操作流程</span></h2>
+
+            <ol class="step-list">
+              <li><span class="i18n-en"><strong>Choose the run mode first:</strong> fast re-plotting, or a full SHAP recomputation.</span><span class="i18n-zh"><strong>先选择运行模式：</strong>快速重新绘图，或完整重算 SHAP。</span></li>
+              <li><span class="i18n-en"><strong>Select the phenotype region and trait</strong> to define what the figures describe.</span><span class="i18n-zh"><strong>选择表型区域与性状</strong>，确定图件描述的对象。</span></li>
+              <li><span class="i18n-en"><strong>Fill in the inputs</strong> &mdash; reference SNP and phenotype, model directory, GWAS table, and in fast mode the SHAP table. The <em>内置数据</em> button restores the bundled set.</span><span class="i18n-zh"><strong>填写输入项</strong>：参考 SNP 与表型、模型目录、GWAS 表；快速模式下还需 SHAP 表。「内置数据」按钮可恢复内置数据。</span></li>
+              <li><span class="i18n-en"><strong>Press <em>运行解释</em>.</strong> Fast mode takes seconds; a recomputation takes as long as the SHAP calculation needs.</span><span class="i18n-zh"><strong>点击「运行解释」。</strong>快速模式只需几秒；重算模式则取决于 SHAP 计算量。</span></li>
+              <li><span class="i18n-en"><strong>Adjust top-N or scaling and run again</strong> if a figure needs a different emphasis; the underlying numbers stay identical.</span><span class="i18n-zh"><strong>若图件需要不同侧重，可调整前 N 位数量或配色后再次运行</strong>，底层数值不会改变。</span></li>
+              <li><span class="i18n-en"><strong>Export the figures</strong> with <em>导出图件</em>, then finish with <em>完成分析</em>.</span><span class="i18n-zh"><strong>用「导出图件」保存图件</strong>，最后点击「完成分析」结束流程。</span></li>
+            </ol>
+          </section>
+
+          <section id="results">
+            <h2><span class="i18n-en">Results</span><span class="i18n-zh">结果与输出</span></h2>
+
+            <div class="card-grid card-grid--three">
+              <div class="mini-card reveal">
+                <h4><span class="i18n-en">Contribution heatmap</span><span class="i18n-zh">贡献热图</span></h4>
+                <p><span class="i18n-en">Top SNPs on one axis, L*, a*, b* and overall on the other. Answers which SNPs matter for which colour channel.</span><span class="i18n-zh">一个轴为前若干位点，另一个轴为 L*、a*、b* 与综合得分，回答哪些位点对哪个颜色通道重要。</span></p>
+              </div>
+              <div class="mini-card reveal">
+                <h4><span class="i18n-en">Top-SNP bar chart</span><span class="i18n-zh">重要位点条形图</span></h4>
+                <p><span class="i18n-en">An independent ranking for one metric, with values printed on the bars.</span><span class="i18n-zh">针对单一指标的独立排序，条上标注数值。</span></p>
+              </div>
+              <div class="mini-card reveal">
+                <h4><span class="i18n-en">GWAS Manhattan plot</span><span class="i18n-zh">GWAS 曼哈顿图</span></h4>
+                <p><span class="i18n-en">Genome-wide signal per chromosome with the SHAP-important SNPs highlighted.</span><span class="i18n-zh">按染色体的全基因组信号，并高亮 SHAP 重要位点。</span></p>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">Output</span><span class="i18n-zh">输出</span></th>
+                    <th><span class="i18n-en">Contents</span><span class="i18n-zh">内容</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>shap_heatmap.png</code></td><td><span class="i18n-en">Contribution heatmap</span><span class="i18n-zh">贡献热图</span></td></tr>
+                  <tr><td><code>shap_bar.png</code></td><td><span class="i18n-en">Top-N bar chart</span><span class="i18n-zh">前 N 位条形图</span></td></tr>
+                  <tr><td><code>manhattan.png</code></td><td><span class="i18n-en">GWAS Manhattan plot</span><span class="i18n-zh">GWAS 曼哈顿图</span></td></tr>
+                  <tr><td><code>shap_snp_importance_*_sorted.tsv</code></td><td><span class="i18n-en">Per-trait SNP importance tables (<code>L</code>, <code>a</code>, <code>b</code>, <code>overall</code>) &mdash; see the <a href="reference.html#shap">column reference</a></span><span class="i18n-zh">逐性状的位点重要性表（<code>L</code>、<code>a</code>、<code>b</code>、<code>overall</code>），见<a href="reference.html#shap">列说明</a></span></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="i18n-en">
+              <p>The results area also lists the top 30 SNPs with their contribution scores, so a specific locus can be read off without opening the figures.</p>
+            </div>
+            <div class="i18n-zh">
+              <p>结果区还给出前 30 位位点及其贡献值，无需打开图件即可读取具体位点。</p>
+            </div>
+          </section>
+
+          <section id="notes">
+            <h2><span class="i18n-en">Things to know</span><span class="i18n-zh">注意事项</span></h2>
+
+            <div class="callout callout--tip">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-3.5 10.9V17h7v-3.1A6 6 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 20.5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <div>
+                <h4><span class="i18n-en">Re-plot instead of recomputing</span><span class="i18n-zh">优先重新绘图而非重算</span></h4>
+                <p><span class="i18n-en">Keep the SHAP table with the project. Changing top-N, ranking metric or scaling and running again in fast mode takes seconds.</span><span class="i18n-zh">建议把 SHAP 表与项目一起保存。调整前 N 位数量、排序指标或配色后以快速模式重跑只需几秒。</span></p>
+              </div>
+            </div>
+
+            <div class="callout callout--plain">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v6l4 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+              <div>
+                <h4><span class="i18n-en">Highlighting needs matching identifiers</span><span class="i18n-zh">高亮需要标识能够匹配</span></h4>
+                <p><span class="i18n-en">A SNP is highlighted only when its identifier in the SHAP table matches a row of the GWAS file. If nothing is highlighted, check that both files use the same locus naming scheme.</span><span class="i18n-zh">只有 SHAP 表中的位点标识能与 GWAS 文件中的行匹配时才会被高亮。若图中没有高亮点，请检查两个文件的位点命名方式是否一致。</span></p>
+              </div>
+            </div>
+
+            <div class="callout callout--warn">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 3 20h18L12 4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1" fill="currentColor"/></svg>
+              <div>
+                <h4><span class="i18n-en">Large GWAS files</span><span class="i18n-zh">GWAS 文件较大时</span></h4>
+                <p><span class="i18n-en">The Manhattan plot streams the association file. If it feels slow or memory-heavy, lower the background point limit first; the highlighted SNPs are unaffected.</span><span class="i18n-zh">曼哈顿图以分块方式读取关联文件。若感觉较慢或占用内存偏高，可先降低背景散点上限，高亮位点不受影响。</span></p>
+              </div>
+            </div>
+          </section>
+        </article>
+
+        <nav class="doc-pager" aria-label="Documentation pages">
+          <a class="doc-pager--prev" href="panel-step3.html">
+            <span class="doc-pager__dir"><span class="i18n-en">Previous</span><span class="i18n-zh">上一篇</span></span>
+            <span class="doc-pager__title"><span class="i18n-en">Step 3 · Phenotype prediction</span><span class="i18n-zh">第 3 步 · 表型预测</span></span>
+          </a>
+          <a class="doc-pager--next" href="panel-settings.html">
+            <span class="doc-pager__dir"><span class="i18n-en">Next</span><span class="i18n-zh">下一篇</span></span>
+            <span class="doc-pager__title"><span class="i18n-en">Settings &amp; environment</span><span class="i18n-zh">设置与环境</span></span>
+          </a>
+        </nav>
+      </div>
+    </div>
+  </main>
+
+  <div class="doc-scrim" id="doc-scrim"></div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="brand-name">GenoPhe3D</span>
+        <p>
+          <span class="i18n-en">A genotype × phenotype 3D analysis platform for the MTRN-iPP project.</span>
+          <span class="i18n-zh">面向 MTRN-iPP 项目的基因型 × 表型三维分析平台。</span>
+        </p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="index.html"><span class="i18n-en">Documentation</span><span class="i18n-zh">文档首页</span></a>
+        <a href="install.html"><span class="i18n-en">Install</span><span class="i18n-zh">安装</span></a>
+        <a href="pipeline.html"><span class="i18n-en">Workflow</span><span class="i18n-zh">流程</span></a>
+        <a href="data.html"><span class="i18n-en">Data</span><span class="i18n-zh">数据</span></a>
+        <a href="../index.html"><span class="i18n-en">Website home</span><span class="i18n-zh">网站首页</span></a>
+        <a href="https://github.com/heidi-liu/GenoPhe3D" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+      <div class="footer-meta">
+        <span>© 2026 GenoPhe3D</span>
+        <span>MTRN-iPP · v1.0.0</span>
+      </div>
+    </div>
+  </footer>
+
+  <button class="to-top" id="to-top" aria-label="Back to top">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="Enlarged image">
+    <button class="lightbox__close" type="button" aria-label="Close">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <img src="" alt="" />
+    <p class="lightbox__caption"></p>
+  </div>
+
+  <script src="../js/i18n.js" defer></script>
+  <script src="../js/docs.js" defer></script>
+</body>
+</html>

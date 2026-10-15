@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Step 2 · Colour calibration panel · GenoPhe3D Documentation</title>
+<meta name="description" content="The Step 2 panel of GenoPhe3D: the Step 1 table, measured sole Lab, colour card and output file, the calibration mode switch, and the calibrated L*a*b* results." />
+<meta name="theme-color" content="#0a1120" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+<link rel="stylesheet" href="../css/styles.css" />
+<link rel="stylesheet" href="../css/i18n.css" />
+<link rel="stylesheet" href="../css/docs.css" />
+
+<script>
+  (function () {
+    try {
+      var chosen = new URLSearchParams(window.location.search).get("lang")
+        || window.localStorage.getItem("genophe3d-lang");
+      if (chosen === "zh") {
+        var root = document.documentElement;
+        root.setAttribute("data-lang", "zh");
+        root.setAttribute("lang", "zh-CN");
+      }
+    } catch (error) { /* English stands */ }
+  })();
+</script>
+</head>
+
+<body class="doc-page">
+  <div class="ambient" aria-hidden="true">
+    <span class="orb-wrap orb-wrap-a" data-speed="0.16"><span class="orb orb-a"></span></span>
+    <span class="orb-wrap orb-wrap-b" data-speed="0.26"><span class="orb orb-b"></span></span>
+    <span class="orb-wrap orb-wrap-c" data-speed="0.12"><span class="orb orb-c"></span></span>
+    <span class="orb-wrap orb-wrap-d" data-speed="0.22"><span class="orb orb-d"></span></span>
+  </div>
+  <div class="scroll-progress" aria-hidden="true"></div>
+
+  <header class="site-header" id="site-header">
+    <a class="brand" href="../index.html" aria-label="GenoPhe3D home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M9 3 C9 9.5 23 9.5 23 16 C23 22.5 9 22.5 9 29" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+        <path d="M23 3 C23 9.5 9 9.5 9 16 C9 22.5 23 22.5 23 29" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity="0.45" />
+      </svg>
+      <span class="brand-name">GenoPhe3D</span>
+    </a>
+
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="../index.html#overview"><span class="i18n-en">Overview</span><span class="i18n-zh">概览</span></a>
+      <a href="../index.html#workflow"><span class="i18n-en">Workflow</span><span class="i18n-zh">流程</span></a>
+      <a href="../index.html#screenshots"><span class="i18n-en">Screenshots</span><span class="i18n-zh">界面</span></a>
+      <a href="../index.html#features"><span class="i18n-en">Features</span><span class="i18n-zh">特性</span></a>
+      <a href="../index.html#download"><span class="i18n-en">Download</span><span class="i18n-zh">下载</span></a>
+      <a href="index.html" class="is-active"><span class="i18n-en">Docs</span><span class="i18n-zh">文档</span></a>
+    </nav>
+
+    <div class="header-actions">
+      <div class="lang-switch" role="group" aria-label="Language / 语言">
+        <button type="button" data-lang-btn="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang-btn="zh" aria-pressed="false" lang="zh-CN">中文</button>
+      </div>
+      <a class="button button-small button-primary" href="../index.html#download">
+        <span class="i18n-en">Download</span><span class="i18n-zh">下载</span>
+      </a>
+      <button class="menu-toggle" id="menu-toggle" aria-label="Open the documentation menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="doc-hero">
+      <div class="doc-hero__inner">
+        <nav class="doc-crumbs" aria-label="Breadcrumb">
+          <a href="../index.html">GenoPhe3D</a>
+          <span aria-hidden="true">/</span>
+          <a href="index.html"><span class="i18n-en">Documentation</span><span class="i18n-zh">文档</span></a>
+          <span aria-hidden="true">/</span>
+          <span><span class="i18n-en">Step 2 · Colour calibration</span><span class="i18n-zh">第 2 步 · 颜色校正</span></span>
+        </nav>
+
+        <h1>
+          <span class="i18n-en">Step 2 · Colour calibration</span>
+          <span class="i18n-zh">第 2 步 · 颜色校正</span>
+        </h1>
+        <p class="doc-hero__lede">
+          <span class="i18n-en">Turn the camera colours of Step 1 into final CIE L*a*b* phenotypes using the measured sole colour and a standard colour card.</span>
+          <span class="i18n-zh">利用足底实测颜色与标准色卡，把第 1 步的相机颜色转换为最终的 CIE L*a*b* 表型。</span>
+        </p>
+      </div>
+    </section>
+
+    <div class="doc-shell">
+      <button class="doc-sidebar__toggle" id="doc-sidebar-toggle" aria-expanded="false" aria-controls="doc-sidebar" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+        <span class="i18n-en">Documentation menu</span><span class="i18n-zh">文档目录</span>
+      </button>
+
+      <aside class="doc-sidebar" id="doc-sidebar">
+        <div class="doc-sidebar__panel">
+          <p class="doc-nav-label doc-nav-title"><span class="i18n-en">Documentation</span><span class="i18n-zh">文档导航</span></p>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">The software</span><span class="i18n-zh">软件概况</span></p>
+            <ul>
+              <li><a href="index.html"><span class="i18n-en">Platform overview</span><span class="i18n-zh">平台概览</span></a></li>
+              <li><a href="install.html"><span class="i18n-en">Install &amp; first run</span><span class="i18n-zh">安装与首次使用</span></a></li>
+            </ul>
+          </div>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">Workflow and data</span><span class="i18n-zh">流程与数据</span></p>
+            <ul>
+              <li><a href="pipeline.html"><span class="i18n-en">Analysis workflow</span><span class="i18n-zh">分析流程</span></a></li>
+              <li><a href="data.html"><span class="i18n-en">Data types &amp; files</span><span class="i18n-zh">数据类型与文件</span></a></li>
+              <li><a href="reference.html"><span class="i18n-en">Reference data</span><span class="i18n-zh">参考数据与内置数据</span></a></li>
+            </ul>
+          </div>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">Interface and panels</span><span class="i18n-zh">界面与操作</span></p>
+            <ul>
+              <li><a href="tour.html"><span class="i18n-en">Interface overview</span><span class="i18n-zh">界面总览</span></a></li>
+              <li><a href="panel-projects.html"><span class="i18n-en">Project management</span><span class="i18n-zh">项目管理</span></a></li>
+              <li><a href="panel-step1.html"><span class="i18n-en">Step 1 · Image segmentation</span><span class="i18n-zh">第 1 步 · 图像分割</span></a></li>
+              <li><a href="panel-step2.html" class="is-active"><span class="i18n-en">Step 2 · Colour calibration</span><span class="i18n-zh">第 2 步 · 颜色校正</span></a></li>
+              <li><a href="panel-step3.html"><span class="i18n-en">Step 3 · Phenotype prediction</span><span class="i18n-zh">第 3 步 · 表型预测</span></a></li>
+              <li><a href="panel-step4.html"><span class="i18n-en">Step 4 · Model interpretation</span><span class="i18n-zh">第 4 步 · 模型解释</span></a></li>
+            </ul>
+          </div>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">Settings and resources</span><span class="i18n-zh">设置与资源</span></p>
+            <ul>
+              <li><a href="panel-settings.html"><span class="i18n-en">Settings &amp; environment</span><span class="i18n-zh">设置与环境</span></a></li>
+              <li><a href="resources.html"><span class="i18n-en">Resources &amp; support</span><span class="i18n-zh">资源与支持</span></a></li>
+              <li><a href="faq.html"><span class="i18n-en">FAQ</span><span class="i18n-zh">常见问题</span></a></li>
+            </ul>
+          </div>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">Appendix</span><span class="i18n-zh">附录（开发）</span></p>
+            <ul>
+              <li><a href="source.html"><span class="i18n-en">Run from source</span><span class="i18n-zh">从源码运行</span></a></li>
+              <li><a href="build.html"><span class="i18n-en">Build &amp; packaging</span><span class="i18n-zh">构建与打包</span></a></li>
+              <li><a href="notes.html"><span class="i18n-en">MTRN-iPP notes</span><span class="i18n-zh">MTRN-iPP 原始笔记</span></a></li>
+            </ul>
+          </div>
+          <nav class="doc-toc" aria-label="On this page">
+            <p class="doc-nav-label"><span class="i18n-en">On this page</span><span class="i18n-zh">本页目录</span></p>
+            <ul>
+              <li><a href="#purpose"><span class="i18n-en">What this panel does</span><span class="i18n-zh">面板作用</span></a></li>
+              <li><a href="#blocks"><span class="i18n-en">Blocks on the page</span><span class="i18n-zh">页面区块</span></a></li>
+              <li><a href="#inputs"><span class="i18n-en">Inputs and mode</span><span class="i18n-zh">输入项与校正模式</span></a></li>
+              <li><a href="#params"><span class="i18n-en">Parameters</span><span class="i18n-zh">参数说明</span></a></li>
+              <li><a href="#steps"><span class="i18n-en">Step by step</span><span class="i18n-zh">操作流程</span></a></li>
+              <li><a href="#results"><span class="i18n-en">Results</span><span class="i18n-zh">结果与输出</span></a></li>
+              <li><a href="#notes"><span class="i18n-en">Things to know</span><span class="i18n-zh">注意事项</span></a></li>
+            </ul>
+          </nav>
+
+          <div class="doc-sidebar__actions">
+            <a class="doc-sidebar__link" href="pipeline.html#step2">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-3.5 10.9V17h7v-3.1A6 6 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+              <span class="i18n-en">How calibration works</span><span class="i18n-zh">校正原理</span>
+            </a>
+            <a class="doc-sidebar__link" href="panel-step3.html">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span class="i18n-en">Next: Step 3 panel</span><span class="i18n-zh">下一步：第 3 步面板</span>
+            </a>
+          </div>
+        </div>
+      </aside>
+
+      <div class="doc-article">
+        <article class="doc-card prose">
+          <section id="purpose">
+            <h2><span class="i18n-en">What this panel does</span><span class="i18n-zh">面板作用</span></h2>
+
+            <div class="i18n-en">
+              <p>Photographs carry the lighting and white balance of the camera, so the colours measured in Step 1 are not comparable between sessions. Step 2 removes that bias: the measured sole Lab anchors each individual sample, the colour card corrects the systematic camera offset, and the result is a per-region CIE L*a*b* phenotype table.</p>
+            </div>
+            <div class="i18n-zh">
+              <p>照片带有拍摄时的光照与白平衡，因此第 1 步测得的颜色在不同批次之间不可直接比较。第 2 步负责去除这一偏差：足底实测 Lab 为每个样本提供锚定，色卡校正相机引入的系统偏移，最终输出逐区域的 CIE L*a*b* 表型表。</p>
+            </div>
+
+            <figure class="figure reveal">
+              <div class="figure__frame">
+                <img src="../Shots/04-LAB.png" alt="Step 2 page: Step 1 table, measured sole Lab, colour card and output fields, calibration mode switch, and the results table with previews, pre-calibration colours and calibrated L*a*b* values" loading="lazy" decoding="async" />
+              </div>
+              <figcaption>
+                <span class="i18n-en"><strong>Step 2.</strong> Four input fields and a mode switch on top; the results table shows each region before and after calibration.</span>
+                <span class="i18n-zh"><strong>第 2 步。</strong>上方为四个输入字段与模式开关；结果表逐区域展示校正前与校正后的颜色。</span>
+              </figcaption>
+            </figure>
+          </section>
+
+          <section id="blocks">
+            <h2><span class="i18n-en">Blocks on the page</span><span class="i18n-zh">页面区块</span></h2>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">Block</span><span class="i18n-zh">区块</span></th>
+                    <th><span class="i18n-en">Contents</span><span class="i18n-zh">内容</span></th>
+                    <th><span class="i18n-en">Purpose</span><span class="i18n-zh">作用</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="i18n-en">Input card</span><span class="i18n-zh">输入卡片</span></td>
+                    <td><span class="i18n-en">Step 1 table, measured sole Lab, colour card, output file, calibration mode, action buttons</span><span class="i18n-zh">第 1 步结果表、足底实测 Lab、色卡数据、校正结果文件、校正模式、操作按钮</span></td>
+                    <td><span class="i18n-en">Everything a calibration run needs</span><span class="i18n-zh">完成一次校正所需的全部内容</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">Advanced parameters</span><span class="i18n-zh">高级参数</span></td>
+                    <td><span class="i18n-en">Collapsible panel <em>高级参数（列名与唇边校正强度）</em></span><span class="i18n-zh">可折叠面板「高级参数（列名与唇边校正强度）」</span></td>
+                    <td><span class="i18n-en">Column prefixes and the margin correction strength</span><span class="i18n-zh">列名前缀与唇边校正强度</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">Results table</span><span class="i18n-zh">结果表</span></td>
+                    <td><span class="i18n-en">Per region: segmentation preview, pre-calibration colour, calibrated L*, a*, b*; <em>显示全部区域</em> toggle</span><span class="i18n-zh">逐区域：分割预览、校正前颜色、校正后的 L*、a*、b*；「显示全部区域」开关</span></td>
+                    <td><span class="i18n-en">Check that calibration moved the colours the way you expect</span><span class="i18n-zh">确认校正是否按预期调整了颜色</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">Footer buttons</span><span class="i18n-zh">底部按钮</span></td>
+                    <td><span class="i18n-en"><em>上一步：图像分割</em>, <em>查看诊断文件</em>, <em>导出 pred_calibrated.tsv</em>, <em>下一步：表型预测</em></span><span class="i18n-zh">「上一步：图像分割」「查看诊断文件」「导出 pred_calibrated.tsv」「下一步：表型预测」</span></td>
+                    <td><span class="i18n-en">Navigate, inspect statistics, export, or continue</span><span class="i18n-zh">前后切换、查看统计、导出或继续</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="inputs">
+            <h2><span class="i18n-en">Inputs and mode</span><span class="i18n-zh">输入项与校正模式</span></h2>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">Field</span><span class="i18n-zh">字段</span></th>
+                    <th><span class="i18n-en">Required</span><span class="i18n-zh">是否必填</span></th>
+                    <th><span class="i18n-en">Notes</span><span class="i18n-zh">说明</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="i18n-en">第一步结果表</span><span class="i18n-zh">第一步结果表</span></td>
+                    <td><span class="i18n-en">yes</span><span class="i18n-zh">必填</span></td>
+                    <td><span class="i18n-en">The <code>region_data.csv</code> of Step 1, filled in automatically when you arrive from that page.</span><span class="i18n-zh">第 1 步生成的 <code>region_data.csv</code>，从第 1 步进入时自动填入。</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">足底实测 Lab</span><span class="i18n-zh">足底实测 Lab</span></td>
+                    <td><span class="i18n-en">yes</span><span class="i18n-zh">必填</span></td>
+                    <td><span class="i18n-en">Measured sole colour per sample (<code>real_sorted.txt</code>) &mdash; the anchor for each photo.</span><span class="i18n-zh">每个样本的足底实测颜色（<code>real_sorted.txt</code>），作为每张照片的锚定值。</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">色卡数据</span><span class="i18n-zh">色卡数据</span></td>
+                    <td><span class="i18n-en">yes</span><span class="i18n-zh">必填</span></td>
+                    <td><span class="i18n-en">Photographed versus true card colours (<code>color_card.txt</code>).</span><span class="i18n-zh">色卡拍摄颜色与真实颜色对照（<code>color_card.txt</code>）。</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">校正结果文件</span><span class="i18n-zh">校正结果文件</span></td>
+                    <td><span class="i18n-en">yes</span><span class="i18n-zh">必填</span></td>
+                    <td><span class="i18n-en">Where <code>pred_calibrated.tsv</code> is written; the three diagnostic tables are written beside it.</span><span class="i18n-zh"><code>pred_calibrated.tsv</code> 的保存路径；三个诊断表会生成在同一目录。</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3><span class="i18n-en">Calibration mode</span><span class="i18n-zh">校正模式</span></h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">Option</span><span class="i18n-zh">选项</span></th>
+                    <th><span class="i18n-en">Uses</span><span class="i18n-zh">使用</span></th>
+                    <th><span class="i18n-en">When to choose it</span><span class="i18n-zh">适用场景</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="i18n-en">自定义校正（使用所选文件）</span><span class="i18n-zh">自定义校正（使用所选文件）</span></td>
+                    <td><span class="i18n-en">Exactly the four files you selected</span><span class="i18n-zh">完全使用你所选的四个文件</span></td>
+                    <td><span class="i18n-en">Your own colour card, your own measured sole Lab, or a partial photo set</span><span class="i18n-zh">使用自有色卡、自有足底实测值，或只处理部分照片时</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">默认校正（使用软件内置基准数据）</span><span class="i18n-zh">默认校正（使用软件内置基准数据）</span></td>
+                    <td><span class="i18n-en">The bundled reference region table as the population baseline</span><span class="i18n-zh">以内置参考区域表作为群体基准</span></td>
+                    <td><span class="i18n-en">A small batch that should stay consistent with the reference population</span><span class="i18n-zh">样本量较少，且希望与参考群体保持一致的校正基准时</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="params">
+            <h2><span class="i18n-en">Parameters</span><span class="i18n-zh">参数说明</span></h2>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">Parameter</span><span class="i18n-zh">参数</span></th>
+                    <th><span class="i18n-en">Default</span><span class="i18n-zh">默认值</span></th>
+                    <th><span class="i18n-en">Meaning</span><span class="i18n-zh">含义</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="i18n-en">足底列前缀</span><span class="i18n-zh">足底列前缀</span></td>
+                    <td><code>pedalsole</code></td>
+                    <td><span class="i18n-en">Prefix of the sole colour columns in the input table</span><span class="i18n-zh">输入表中足底颜色列的前缀</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">唇边列前缀</span><span class="i18n-zh">唇边列前缀</span></td>
+                    <td><code>pedal_margins</code></td>
+                    <td><span class="i18n-en">Prefix of the margin colour columns, handled by a separate robust model</span><span class="i18n-zh">唇边颜色列的前缀，由单独的稳健模型处理</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">唇边 L 强度</span><span class="i18n-zh">唇边 L 强度</span></td>
+                    <td>1.0</td>
+                    <td><span class="i18n-en">Scale of the sample-level brightness correction for margins: 1.0 full, 0.7 partial, 0 none. Validated at 1.0</span><span class="i18n-zh">唇边明度的样本级校正强度：1.0 完整校正、0.7 校正 70%、0 不校正。已验证取值为 1.0</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="steps">
+            <h2><span class="i18n-en">Step by step</span><span class="i18n-zh">操作流程</span></h2>
+
+            <ol class="step-list">
+              <li><span class="i18n-en"><strong>Arrive from Step 1</strong> (the table is already filled in) or select a table yourself.</span><span class="i18n-zh"><strong>从第 1 步进入</strong>（结果表已自动填入），或自行选择表格文件。</span></li>
+              <li><span class="i18n-en"><strong>Pick the calibration mode.</strong> Keep <em>自定义校正</em> for your own files, switch to <em>默认校正</em> when you want the built-in baseline.</span><span class="i18n-zh"><strong>选择校正模式。</strong>使用自有文件时保持「自定义校正」；希望使用内置基准时切换到「默认校正」。</span></li>
+              <li><span class="i18n-en"><strong>Check the three reference files.</strong> The <em>内置数据</em> button restores them to the bundled versions.</span><span class="i18n-zh"><strong>确认三个参考文件。</strong>「内置数据」按钮可把它们恢复为内置版本。</span></li>
+              <li><span class="i18n-en"><strong>Press <em>开始颜色校正</em>.</strong> The step is arithmetic on a table and finishes in seconds even for a few hundred samples.</span><span class="i18n-zh"><strong>点击「开始颜色校正」。</strong>该步相当于对表格做数值计算，即使数百个样本也只需几秒。</span></li>
+              <li><span class="i18n-en"><strong>Read the results table:</strong> the preview should match the sample and no row should look wildly off.</span><span class="i18n-zh"><strong>查看结果表：</strong>预览应与样本对应，且不应出现明显异常的行。</span></li>
+              <li><span class="i18n-en"><strong>Optionally open <em>查看诊断文件</em></strong> for the per-sample offsets, then continue with <em>下一步：表型预测</em>.</span><span class="i18n-zh"><strong>需要逐样本偏移量时点击「查看诊断文件」</strong>，随后点击「下一步：表型预测」继续。</span></li>
+            </ol>
+          </section>
+
+          <section id="results">
+            <h2><span class="i18n-en">Results</span><span class="i18n-zh">结果与输出</span></h2>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">Output</span><span class="i18n-zh">输出</span></th>
+                    <th><span class="i18n-en">Contents</span><span class="i18n-zh">内容</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>pred_calibrated.tsv</code></td>
+                    <td><span class="i18n-en">Calibrated L*, a*, b* per region (<code>*_final_model</code>), plus camera colours and per-sample offsets &mdash; see the <a href="data.html#calibrated">column reference</a></span><span class="i18n-zh">各区域校正后的 L*、a*、b*（<code>*_final_model</code>），以及相机颜色与逐样本偏移量，见<a href="data.html#calibrated">列说明</a></span></td>
+                  </tr>
+                  <tr>
+                    <td><code>pred_calibrated_summary_model.tsv</code></td>
+                    <td><span class="i18n-en">Summary statistics of the calibration model</span><span class="i18n-zh">校正模型的统计摘要</span></td>
+                  </tr>
+                  <tr>
+                    <td><code>pred_calibrated_deltas_model.tsv</code></td>
+                    <td><span class="i18n-en">Per-sample offsets <code>dL</code>, <code>da</code>, <code>db</code> &mdash; the first place to look when a sample behaves oddly</span><span class="i18n-zh">逐样本偏移量 <code>dL</code>、<code>da</code>、<code>db</code>，排查单个样本异常时首先看这里</span></td>
+                  </tr>
+                  <tr>
+                    <td><code>pred_calibrated_summary_margins_physical_huber_relfix.tsv</code></td>
+                    <td><span class="i18n-en">Statistics of the separate margin model</span><span class="i18n-zh">唇边单独模型的统计结果</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <figure class="figure figure--dark reveal">
+              <div class="figure__frame">
+                <img src="../assets/examples/step1-regions.png" alt="Segmented sample whose region colours are calibrated in this step" loading="lazy" decoding="async" />
+              </div>
+              <figcaption>
+                <span class="i18n-en">Calibration reads the region colours of exactly these areas and rewrites them as Lab phenotypes.</span>
+                <span class="i18n-zh">校正读取的正是这些区域的相机颜色，并把它们改写为 Lab 表型。</span>
+              </figcaption>
+            </figure>
+          </section>
+
+          <section id="notes">
+            <h2><span class="i18n-en">Things to know</span><span class="i18n-zh">注意事项</span></h2>
+
+            <div class="callout callout--warn">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 3 20h18L12 4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1" fill="currentColor"/></svg>
+              <div>
+                <h4><span class="i18n-en">Matching is by sample ID, not by file name</span><span class="i18n-zh">匹配依据样本编号而非文件名</span></h4>
+                <p><span class="i18n-en">The measured sole table is joined on the ID derived from the photo name (<code>B501-2.png</code> &rarr; <code>B501</code>). A sample missing from the measured table cannot be anchored and will show a large offset.</span><span class="i18n-zh">足底实测表按照片名推导出的编号关联（<code>B501-2.png</code> → <code>B501</code>）。若实测表中缺少该样本，就无法锚定，偏移量会明显偏大。</span></p>
+              </div>
+            </div>
+
+            <div class="callout callout--tip">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-3.5 10.9V17h7v-3.1A6 6 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 20.5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <div>
+                <h4><span class="i18n-en">Cheap to re-run</span><span class="i18n-zh">重跑成本极低</span></h4>
+                <p><span class="i18n-en">Calibration is fast and reads only tables, so it is the step to repeat after updating the colour card or the measured sole values.</span><span class="i18n-zh">校正速度快且只读取表格文件，因此更换色卡或更新足底实测值之后，直接重跑这一步即可。</span></p>
+              </div>
+            </div>
+          </section>
+        </article>
+
+        <nav class="doc-pager" aria-label="Documentation pages">
+          <a class="doc-pager--prev" href="panel-step1.html">
+            <span class="doc-pager__dir"><span class="i18n-en">Previous</span><span class="i18n-zh">上一篇</span></span>
+            <span class="doc-pager__title"><span class="i18n-en">Step 1 · Image segmentation</span><span class="i18n-zh">第 1 步 · 图像分割</span></span>
+          </a>
+          <a class="doc-pager--next" href="panel-step3.html">
+            <span class="doc-pager__dir"><span class="i18n-en">Next</span><span class="i18n-zh">下一篇</span></span>
+            <span class="doc-pager__title"><span class="i18n-en">Step 3 · Phenotype prediction</span><span class="i18n-zh">第 3 步 · 表型预测</span></span>
+          </a>
+        </nav>
+      </div>
+    </div>
+  </main>
+
+  <div class="doc-scrim" id="doc-scrim"></div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="brand-name">GenoPhe3D</span>
+        <p>
+          <span class="i18n-en">A genotype × phenotype 3D analysis platform for the MTRN-iPP project.</span>
+          <span class="i18n-zh">面向 MTRN-iPP 项目的基因型 × 表型三维分析平台。</span>
+        </p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="index.html"><span class="i18n-en">Documentation</span><span class="i18n-zh">文档首页</span></a>
+        <a href="install.html"><span class="i18n-en">Install</span><span class="i18n-zh">安装</span></a>
+        <a href="pipeline.html"><span class="i18n-en">Workflow</span><span class="i18n-zh">流程</span></a>
+        <a href="data.html"><span class="i18n-en">Data</span><span class="i18n-zh">数据</span></a>
+        <a href="../index.html"><span class="i18n-en">Website home</span><span class="i18n-zh">网站首页</span></a>
+        <a href="https://github.com/heidi-liu/GenoPhe3D" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+      <div class="footer-meta">
+        <span>© 2026 GenoPhe3D</span>
+        <span>MTRN-iPP · v1.0.0</span>
+      </div>
+    </div>
+  </footer>
+
+  <button class="to-top" id="to-top" aria-label="Back to top">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="Enlarged image">
+    <button class="lightbox__close" type="button" aria-label="Close">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <img src="" alt="" />
+    <p class="lightbox__caption"></p>
+  </div>
+
+  <script src="../js/i18n.js" defer></script>
+  <script src="../js/docs.js" defer></script>
+</body>
+</html>

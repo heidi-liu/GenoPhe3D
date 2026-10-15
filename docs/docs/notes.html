@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MTRN-iPP notes · GenoPhe3D Documentation</title>
+<meta name="description" content="The original MTRN-iPP scripts, commands, parameters and plotting options behind the four GenoPhe3D steps, condensed into one reference page." />
+<meta name="theme-color" content="#0a1120" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+<link rel="stylesheet" href="../css/styles.css" />
+<link rel="stylesheet" href="../css/i18n.css" />
+<link rel="stylesheet" href="../css/docs.css" />
+
+<script>
+  (function () {
+    try {
+      var chosen = new URLSearchParams(window.location.search).get("lang")
+        || window.localStorage.getItem("genophe3d-lang");
+      if (chosen === "zh") {
+        var root = document.documentElement;
+        root.setAttribute("data-lang", "zh");
+        root.setAttribute("lang", "zh-CN");
+      }
+    } catch (error) { /* English stands */ }
+  })();
+</script>
+</head>
+
+<body class="doc-page">
+  <div class="ambient" aria-hidden="true">
+    <span class="orb-wrap orb-wrap-a" data-speed="0.16"><span class="orb orb-a"></span></span>
+    <span class="orb-wrap orb-wrap-b" data-speed="0.26"><span class="orb orb-b"></span></span>
+    <span class="orb-wrap orb-wrap-c" data-speed="0.12"><span class="orb orb-c"></span></span>
+    <span class="orb-wrap orb-wrap-d" data-speed="0.22"><span class="orb orb-d"></span></span>
+  </div>
+  <div class="scroll-progress" aria-hidden="true"></div>
+
+  <header class="site-header" id="site-header">
+    <a class="brand" href="../index.html" aria-label="GenoPhe3D home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M9 3 C9 9.5 23 9.5 23 16 C23 22.5 9 22.5 9 29" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+        <path d="M23 3 C23 9.5 9 9.5 9 16 C9 22.5 23 22.5 23 29" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity="0.45" />
+      </svg>
+      <span class="brand-name">GenoPhe3D</span>
+    </a>
+
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="../index.html#overview"><span class="i18n-en">Overview</span><span class="i18n-zh">概览</span></a>
+      <a href="../index.html#workflow"><span class="i18n-en">Workflow</span><span class="i18n-zh">流程</span></a>
+      <a href="../index.html#screenshots"><span class="i18n-en">Screenshots</span><span class="i18n-zh">界面</span></a>
+      <a href="../index.html#features"><span class="i18n-en">Features</span><span class="i18n-zh">特性</span></a>
+      <a href="../index.html#download"><span class="i18n-en">Download</span><span class="i18n-zh">下载</span></a>
+      <a href="index.html" class="is-active"><span class="i18n-en">Docs</span><span class="i18n-zh">文档</span></a>
+    </nav>
+
+    <div class="header-actions">
+      <div class="lang-switch" role="group" aria-label="Language / 语言">
+        <button type="button" data-lang-btn="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang-btn="zh" aria-pressed="false" lang="zh-CN">中文</button>
+      </div>
+      <a class="button button-small button-primary" href="../index.html#download">
+        <span class="i18n-en">Download</span><span class="i18n-zh">下载</span>
+      </a>
+      <button class="menu-toggle" id="menu-toggle" aria-label="Open the documentation menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="doc-hero">
+      <div class="doc-hero__inner">
+        <nav class="doc-crumbs" aria-label="Breadcrumb">
+          <a href="../index.html">GenoPhe3D</a>
+          <span aria-hidden="true">/</span>
+          <a href="index.html"><span class="i18n-en">Documentation</span><span class="i18n-zh">文档</span></a>
+          <span aria-hidden="true">/</span>
+          <span><span class="i18n-en">MTRN-iPP notes</span><span class="i18n-zh">MTRN-iPP 笔记</span></span>
+        </nav>
+
+        <h1>
+          <span class="i18n-en">MTRN-iPP pipeline notes</span>
+          <span class="i18n-zh">MTRN-iPP 流程笔记</span>
+        </h1>
+        <p class="doc-hero__lede">
+          <span class="i18n-en">The original command-line workflow behind the application: which script does what, the commands as they were run, the parameters that were validated, and the plotting options for the interpretation figures.</span>
+          <span class="i18n-zh">软件背后的原始命令行流程：每个脚本的作用、当时的运行命令、已验证的参数，以及解释性图形的绘图选项。</span>
+        </p>
+
+        <div class="doc-hero__meta">
+          <a class="doc-chip" href="https://github.com/heidi-liu/GenoPhe3D/blob/main/docs/MTRN-iPP.md" target="_blank" rel="noopener">
+            <span class="i18n-en">Full notes on GitHub</span><span class="i18n-zh">GitHub 上的完整笔记</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <div class="doc-shell">
+      <button class="doc-sidebar__toggle" id="doc-sidebar-toggle" aria-expanded="false" aria-controls="doc-sidebar" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+        <span class="i18n-en">Documentation menu</span><span class="i18n-zh">文档目录</span>
+      </button>
+
+      <aside class="doc-sidebar" id="doc-sidebar">
+        <div class="doc-sidebar__panel">
+          <p class="doc-nav-label doc-nav-title"><span class="i18n-en">Documentation</span><span class="i18n-zh">文档导航</span></p>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">The software</span><span class="i18n-zh">软件概况</span></p>
+            <ul>
+              <li><a href="index.html"><span class="i18n-en">Platform overview</span><span class="i18n-zh">平台概览</span></a></li>
+              <li><a href="install.html"><span class="i18n-en">Install &amp; first run</span><span class="i18n-zh">安装与首次使用</span></a></li>
+            </ul>
+          </div>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">Workflow and data</span><span class="i18n-zh">流程与数据</span></p>
+            <ul>
+              <li><a href="pipeline.html"><span class="i18n-en">Analysis workflow</span><span class="i18n-zh">分析流程</span></a></li>
+              <li><a href="data.html"><span class="i18n-en">Data types &amp; files</span><span class="i18n-zh">数据类型与文件</span></a></li>
+              <li><a href="reference.html"><span class="i18n-en">Reference data</span><span class="i18n-zh">参考数据与内置数据</span></a></li>
+            </ul>
+          </div>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">Interface and panels</span><span class="i18n-zh">界面与操作</span></p>
+            <ul>
+              <li><a href="tour.html"><span class="i18n-en">Interface overview</span><span class="i18n-zh">界面总览</span></a></li>
+              <li><a href="panel-projects.html"><span class="i18n-en">Project management</span><span class="i18n-zh">项目管理</span></a></li>
+              <li><a href="panel-step1.html"><span class="i18n-en">Step 1 · Image segmentation</span><span class="i18n-zh">第 1 步 · 图像分割</span></a></li>
+              <li><a href="panel-step2.html"><span class="i18n-en">Step 2 · Colour calibration</span><span class="i18n-zh">第 2 步 · 颜色校正</span></a></li>
+              <li><a href="panel-step3.html"><span class="i18n-en">Step 3 · Phenotype prediction</span><span class="i18n-zh">第 3 步 · 表型预测</span></a></li>
+              <li><a href="panel-step4.html"><span class="i18n-en">Step 4 · Model interpretation</span><span class="i18n-zh">第 4 步 · 模型解释</span></a></li>
+            </ul>
+          </div>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">Settings and resources</span><span class="i18n-zh">设置与资源</span></p>
+            <ul>
+              <li><a href="panel-settings.html"><span class="i18n-en">Settings &amp; environment</span><span class="i18n-zh">设置与环境</span></a></li>
+              <li><a href="resources.html"><span class="i18n-en">Resources &amp; support</span><span class="i18n-zh">资源与支持</span></a></li>
+              <li><a href="faq.html"><span class="i18n-en">FAQ</span><span class="i18n-zh">常见问题</span></a></li>
+            </ul>
+          </div>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">Appendix</span><span class="i18n-zh">附录（开发）</span></p>
+            <ul>
+              <li><a href="source.html"><span class="i18n-en">Run from source</span><span class="i18n-zh">从源码运行</span></a></li>
+              <li><a href="build.html"><span class="i18n-en">Build &amp; packaging</span><span class="i18n-zh">构建与打包</span></a></li>
+              <li><a href="notes.html" class="is-active"><span class="i18n-en">MTRN-iPP notes</span><span class="i18n-zh">MTRN-iPP 原始笔记</span></a></li>
+            </ul>
+          </div>
+
+          <nav class="doc-toc" aria-label="On this page">
+            <p class="doc-nav-label"><span class="i18n-en">On this page</span><span class="i18n-zh">本页目录</span></p>
+            <ul>
+              <li><a href="#from-notes-to-app"><span class="i18n-en">From notes to application</span><span class="i18n-zh">从笔记到软件</span></a></li>
+              <li><a href="#original-step1"><span class="i18n-en">Step 1 · AbaloneYOLO.py</span><span class="i18n-zh">第 1 步 · AbaloneYOLO.py</span></a></li>
+              <li><a href="#original-step2"><span class="i18n-en">Step 2 · color_calibration.py</span><span class="i18n-zh">第 2 步 · color_calibration.py</span></a></li>
+              <li><a href="#original-step3"><span class="i18n-en">Step 3 · MultiResNet_SHAP.py</span><span class="i18n-zh">第 3 步 · MultiResNet_SHAP.py</span></a></li>
+              <li><a href="#original-step4"><span class="i18n-en">Step 4 · SHAP and GWAS plots</span><span class="i18n-zh">第 4 步 · SHAP 与 GWAS 绘图</span></a></li>
+              <li><a href="#plotting"><span class="i18n-en">Plotting options</span><span class="i18n-zh">绘图选项</span></a></li>
+            </ul>
+          </nav>
+
+          <div class="doc-sidebar__actions">
+            <a class="doc-sidebar__link" href="pipeline.html">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span class="i18n-en">Readable pipeline overview</span><span class="i18n-zh">流程总览（易读版）</span>
+            </a>
+          </div>
+        </div>
+      </aside>
+
+      <div class="doc-article">
+        <article class="doc-card prose">
+          <section id="from-notes-to-app">
+            <h2><span class="i18n-en">From working notes to application</span><span class="i18n-zh">从工作笔记到软件</span></h2>
+
+            <div class="i18n-en">
+              <p>The MTRN-iPP pipeline started as a set of standalone scripts run from a terminal, each with hard-coded absolute paths. GenoPhe3D keeps the same computation and reorganises it into four pages with project-relative paths. This page records what the original scripts were, so results can still be traced back to them.</p>
+            </div>
+            <div class="i18n-zh">
+              <p>MTRN-iPP 最初是一组在终端中运行的独立脚本，每个脚本都写死了绝对路径。GenoPhe3D 保留相同的计算逻辑，并把它整理成四个页面，路径改为项目相对路径。本页记录原始脚本的情况，便于把结果回溯到脚本。</p>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">Original script</span><span class="i18n-zh">原始脚本</span></th>
+                    <th><span class="i18n-en">Now in the application</span><span class="i18n-zh">软件中的对应实现</span></th>
+                    <th><span class="i18n-en">Role</span><span class="i18n-zh">作用</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>AbaloneYOLO.py</code></td>
+                    <td><code>genophe3d/pipeline/segmentation_yolo.py</code></td>
+                    <td><span class="i18n-en">Detect regions and patterns, extract areas and colours</span><span class="i18n-zh">检测区域与斑纹，提取面积与颜色</span></td>
+                  </tr>
+                  <tr>
+                    <td><code>color_calibration.py</code></td>
+                    <td><code>genophe3d/pipeline/color_calibration.py</code></td>
+                    <td><span class="i18n-en">Calibrate camera colour into CIE L*a*b*</span><span class="i18n-zh">把相机颜色校正为 CIE L*a*b*</span></td>
+                  </tr>
+                  <tr>
+                    <td><code>MultiResNet_SHAP.py</code> <!-- mode: predict --></td>
+                    <td><code>genophe3d/pipeline/mtrn_resnet.py</code></td>
+                    <td><span class="i18n-en">Train the ensemble and predict candidate phenotypes</span><span class="i18n-zh">训练集成模型并预测候选群体表型</span></td>
+                  </tr>
+                  <tr>
+                    <td><code>corr.py</code></td>
+                    <td><code>genophe3d/pipeline/prediction_evaluation.py</code></td>
+                    <td><span class="i18n-en">Compare predicted with observed phenotypes</span><span class="i18n-zh">比较预测表型与真实表型</span></td>
+                  </tr>
+                  <tr>
+                    <td><code>MultiResNet_SHAP.py</code> <!-- mode: explain --></td>
+                    <td><code>genophe3d/pipeline/mtrn_resnet.py</code></td>
+                    <td><span class="i18n-en">Compute per-SNP SHAP contributions</span><span class="i18n-zh">计算每个位点的 SHAP 贡献</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">SHAP / GWAS plotting code</span><span class="i18n-zh">SHAP / GWAS 绘图代码</span></td>
+                    <td><code>genophe3d/pipeline/interpretation_plots.py</code></td>
+                    <td><span class="i18n-en">Heatmap, top-SNP bar chart, Manhattan plot</span><span class="i18n-zh">热图、重要位点条形图、曼哈顿图</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="callout callout--plain">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v6l4 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+              <div>
+                <h4><span class="i18n-en">What changed</span><span class="i18n-zh">主要变化</span></h4>
+                <p><span class="i18n-en">Absolute paths became project-relative paths; every step gained a parameter panel with validated defaults; the correlation script became an automatic accuracy report; and the plotting code became a reusable module that can redraw figures from a saved SHAP table.</span><span class="i18n-zh">绝对路径改为项目相对路径；每一步都有了带已验证默认值的参数面板；相关性脚本变为自动精度报告；绘图代码成为可复用模块，可从已保存的 SHAP 表重新出图。</span></p>
+              </div>
+            </div>
+          </section>
+
+          <section id="original-step1">
+            <h2><span class="i18n-en">Step 1 · AbaloneYOLO.py</span><span class="i18n-zh">第 1 步 · AbaloneYOLO.py</span></h2>
+
+            <div class="i18n-en">
+              <p>An original invocation looked like this, with the model weights sitting next to the script:</p>
+            </div>
+            <div class="i18n-zh">
+              <p>原始调用方式如下，模型权重与脚本放在同一目录：</p>
+            </div>
+
+            <pre data-lang="bash"><code>python AbaloneYOLO.py -i abalone_picture -o result_output \
+  --model-3parts threeparts_best.pt \
+  --model-pattern patterns_best.pt \
+  --pattern '*-2' --ext jpg jpeg png \
+  --deep-color-mode nth_darkest --deep-color-rank 2 --deep-min-bin-pixels 100</code></pre>
+
+            <dl class="def-list">
+              <div class="def-row">
+                <dt><code>threeparts_best.pt</code></dt>
+                <dd><span class="i18n-en">Weights for the three body regions: <code>pedalsole</code>, <code>pedal_margins</code>, <code>epipodium</code>.</span><span class="i18n-zh">三个身体区域的权重：<code>pedalsole</code>、<code>pedal_margins</code>、<code>epipodium</code>。</span></dd>
+              </div>
+              <div class="def-row">
+                <dt><code>patterns_best.pt</code></dt>
+                <dd><span class="i18n-en">Weights for surface patterns; the script then splits them into deep and light patterns using colour and brightness.</span><span class="i18n-zh">表面斑纹权重；脚本随后根据颜色与亮度把斑纹分为深色与浅色。</span></dd>
+              </div>
+              <div class="def-row">
+                <dt><code>--pattern '*-2'</code></dt>
+                <dd><span class="i18n-en">Only files whose name ends in <code>-2</code> are processed. The quotes stop the shell from expanding the asterisk.</span><span class="i18n-zh">只处理文件名以 <code>-2</code> 结尾的照片。单引号用于避免 shell 提前展开星号。</span></dd>
+              </div>
+              <div class="def-row">
+                <dt><code>--ext jpg jpeg png</code></dt>
+                <dd><span class="i18n-en">Only these extensions are read; matching can be case-sensitive, so <code>.JPG</code> is not guaranteed to be picked up.</span><span class="i18n-zh">只读取这三种扩展名；匹配可能区分大小写，因此 <code>.JPG</code> 不保证被读取。</span></dd>
+              </div>
+              <div class="def-row">
+                <dt><span class="i18n-en">Deep-pattern colour</span><span class="i18n-zh">深色斑纹代表色</span></dt>
+                <dd><span class="i18n-en">Group similar colours, ignore groups below 100 pixels, then take the second darkest remaining colour. The second darkest avoids pure-black shadows and gaps.</span><span class="i18n-zh">先按相近颜色分组，忽略少于 100 像素的颜色组，再取剩余颜色中第二黑的颜色。选第二黑可避开纯黑阴影与缝隙。</span></dd>
+              </div>
+            </dl>
+
+            <div class="i18n-en">
+              <p>Outputs per sample: region masks, the whole-foot mask, representative colour patches and the summary table. The default parameters already tuned for abalone foot muscle are listed on the <a href="pipeline.html#step1">pipeline page</a>.</p>
+            </div>
+            <div class="i18n-zh">
+              <p>每个样本的输出包括区域掩膜、整体掩膜、代表性颜色块与汇总表。已针对鲍鱼足肌调好的默认参数见<a href="pipeline.html#step1">流程页面</a>。</p>
+            </div>
+          </section>
+
+          <section id="original-step2">
+            <h2><span class="i18n-en">Step 2 · color_calibration.py</span><span class="i18n-zh">第 2 步 · color_calibration.py</span></h2>
+
+            <pre data-lang="bash"><code>python color_calibration.py \
+  --all region_data.csv \
+  --real real_sorted.txt \
+  --color-card color_card.txt \
+  --out pred_calibrated.tsv \
+  --sole-prefix pedalsole \
+  --margins-prefix pedal_margins \
+  --margins-L-dL-shrink 1.0</code></pre>
+
+            <div class="i18n-en">
+              <p>The three input files play distinct roles: <code>region_data.csv</code> carries the camera colours, <code>real_sorted.txt</code> carries the measured sole Lab used to anchor each sample, and <code>color_card.txt</code> carries the photographed-versus-true colour pairs that remove camera and lighting bias. Regular regions use the combined model; the margins get their own robust regression because their colour behaves differently.</p>
+            </div>
+            <div class="i18n-zh">
+              <p>三个输入文件分工明确：<code>region_data.csv</code> 提供相机颜色，<code>real_sorted.txt</code> 提供用于锚定每个样本的足底实测 Lab，<code>color_card.txt</code> 提供「拍摄颜色—真实颜色」对照以消除相机与光照偏差。普通区域使用组合模型，唇边因颜色表现不同而使用单独的稳健回归。</p>
+            </div>
+
+            <div class="i18n-en">
+              <p>On success the script prints the output paths and confirms which columns were produced. When automating it, check four things: the exit status, that the output exists, that it is not empty, and that it contains the <code>*_L_final_model</code>, <code>*_a_final_model</code> and <code>*_b_final_model</code> columns.</p>
+            </div>
+            <div class="i18n-zh">
+              <p>运行成功时脚本会打印输出路径并说明生成了哪些列。若用于自动化，建议检查四项：退出状态、输出文件是否存在、文件是否为空，以及是否包含 <code>*_L_final_model</code>、<code>*_a_final_model</code>、<code>*_b_final_model</code> 列。</p>
+            </div>
+          </section>
+
+          <section id="original-step3">
+            <h2><span class="i18n-en">Step 3 · MultiResNet_SHAP.py</span><span class="i18n-zh">第 3 步 · MultiResNet_SHAP.py</span></h2>
+
+            <div class="i18n-en">
+              <p>One script serves both prediction and explanation; the mode decides which half runs.</p>
+            </div>
+            <div class="i18n-zh">
+              <p>同一个脚本同时承担预测与解释两种功能，由 mode 参数决定运行哪一部分。</p>
+            </div>
+
+            <pre data-lang="bash"><code>python MultiResNet_SHAP.py \
+  --mode predict \
+  --ref_snp train_genotype_transposed_top2000.txt \
+  --ref_phe new_train_lab_phe.txt \
+  --cand_snp test_genotype_transposed_top2000.txt \
+  --output scripts \
+  --n_models 5 --epochs 100 --batch_size 64</code></pre>
+
+            <pre data-lang="r"><code>Rscript corr.R \
+  --prediction test_genotype_transposed_top2000.pred_lab.txt \
+  --true test_lab_phe.txt \
+  --output result_output</code></pre>
+
+            <div class="i18n-en">
+              <p>Two practical points from the original workflow are worth keeping in mind. First, one run predicts one region: sole, margins, epipodium, deep patterns and non-pattern epipodium each need their own reference phenotype file. Second, the model files are written next to the results, so a later run can reuse them instead of retraining.</p>
+            </div>
+            <div class="i18n-zh">
+              <p>原始流程中有两个实用要点值得记住。第一，一次运行只预测一个区域：足底、唇边、上足、深色斑纹与非斑纹上足都需要各自的参考表型文件。第二，模型文件与结果一同保存，后续运行可直接复用而不必重新训练。</p>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">Parameter</span><span class="i18n-zh">参数</span></th>
+                    <th><span class="i18n-en">Validated value</span><span class="i18n-zh">已验证取值</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>--mode</code></td><td><code>predict</code></td></tr>
+                  <tr><td><code>--ref_snp</code></td><td><span class="i18n-en">Top 2000 loci of the reference population</span><span class="i18n-zh">参考群体的前 2000 个位点</span></td></tr>
+                  <tr><td><code>--ref_phe</code></td><td><code>new_train_lab_phe.txt</code></td></tr>
+                  <tr><td><code>--cand_snp</code></td><td><span class="i18n-en">Top 2000 loci of the candidate population</span><span class="i18n-zh">候选群体的前 2000 个位点</span></td></tr>
+                  <tr><td><code>--n_models</code></td><td>5</td></tr>
+                  <tr><td><code>--epochs</code></td><td>100</td></tr>
+                  <tr><td><code>--batch_size</code></td><td>64</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="original-step4">
+            <h2><span class="i18n-en">Step 4 · SHAP contributions and GWAS figures</span><span class="i18n-zh">第 4 步 · SHAP 贡献与 GWAS 图形</span></h2>
+
+            <div class="i18n-en">
+              <p>Explanation mode reuses the trained ensemble, computes Kernel SHAP values for the SNPs it uses, and stores a per-SNP importance table. That table is the input for the three figures, and it is the reason the figures can be redrawn without recomputing SHAP.</p>
+              <p>The figures answer different questions, which is why the application draws all three:</p>
+              <ul>
+                <li>the <strong>heatmap</strong> shows the top SNPs against L*, a*, b* and the overall score &mdash; which loci matter for which colour channel;</li>
+                <li>the <strong>bar chart</strong> gives an independent top-N ranking for one chosen metric, with values printed on the bars;</li>
+                <li>the <strong>Manhattan plot</strong> places the GWAS signal per chromosome next to the SHAP-important SNPs, so both kinds of evidence can be compared in one view.</li>
+              </ul>
+            </div>
+            <div class="i18n-zh">
+              <p>解释模式复用已训练的集成模型，为其使用的位点计算 Kernel SHAP 值，并保存逐位点的重要性表。该表是三张图的输入，也正是可以在不重算 SHAP 的情况下重新出图的原因。</p>
+              <p>三张图回答的是不同问题，因此软件同时输出：</p>
+              <ul>
+                <li><strong>热图</strong>展示前若干位点与 L*、a*、b* 及综合得分的关系，即哪些位点对哪个颜色通道重要；</li>
+                <li><strong>条形图</strong>给出所选指标的前 N 位独立排序，并在条上标注数值；</li>
+                <li><strong>曼哈顿图</strong>把按染色体的 GWAS 信号与 SHAP 重要位点并列展示，便于在同一视图中对比两类证据。</li>
+              </ul>
+            </div>
+          </section>
+
+          <section id="plotting">
+            <h2><span class="i18n-en">Plotting options</span><span class="i18n-zh">绘图选项</span></h2>
+
+            <div class="i18n-en">
+              <p>The plotting module exposes three sub-commands, which is also how the application calls them internally.</p>
+            </div>
+            <div class="i18n-zh">
+              <p>绘图模块提供三个子命令，软件内部也是以同样方式调用的。</p>
+            </div>
+
+            <pre data-lang="bash"><code>python tools/plot_interpretation.py heatmap \
+  --shap shap_snp_importance_b_sorted.tsv --output shap_heatmap.png \
+  --top-n 11 --rank-by abs_SHAP_b --scale column
+
+python tools/plot_interpretation.py bar \
+  --shap shap_snp_importance_b_sorted.tsv --output shap_bar.png \
+  --metric abs_SHAP_overall --normalize
+
+python tools/plot_interpretation.py manhattan \
+  --gwas gwas.assoc.txt --shap shap_snp_importance_b_sorted.tsv \
+  --output manhattan.png</code></pre>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">Option</span><span class="i18n-zh">选项</span></th>
+                    <th><span class="i18n-en">Meaning</span><span class="i18n-zh">含义</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>--top-n</code></td><td><span class="i18n-en">How many SNPs to show; the heatmap defaults to 11 so the labels stay readable.</span><span class="i18n-zh">展示多少个位点；热图默认 11 个，以保证标签可读。</span></td></tr>
+                  <tr><td><code>--rank-by</code></td><td><span class="i18n-en">Metric used to order SNPs: <code>abs_SHAP_L</code>, <code>abs_SHAP_a</code>, <code>abs_SHAP_b</code> or <code>abs_SHAP_overall</code>.</span><span class="i18n-zh">用于排序的指标：<code>abs_SHAP_L</code>、<code>abs_SHAP_a</code>、<code>abs_SHAP_b</code> 或 <code>abs_SHAP_overall</code>。</span></td></tr>
+                  <tr><td><code>--scale</code></td><td><span class="i18n-en">Colour scaling of the heatmap: <code>column</code> (per metric), <code>global</code>, or <code>none</code> for the raw mean |SHAP|.</span><span class="i18n-zh">热图配色缩放方式：<code>column</code>（按指标）、<code>global</code>，或 <code>none</code> 表示原始 mean |SHAP|。</span></td></tr>
+                  <tr><td><code>--normalize</code></td><td><span class="i18n-en">Divide bar values by the maximum, useful when comparing channels in one figure.</span><span class="i18n-zh">把条形图数值除以最大值，便于在同一张图中比较不同通道。</span></td></tr>
+                  <tr><td><code>--metric</code></td><td><span class="i18n-en">Metric shown in the bar chart; defaults to the overall score.</span><span class="i18n-zh">条形图展示的指标，默认使用综合得分。</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="callout callout--tip">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-3.5 10.9V17h7v-3.1A6 6 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 20.5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <div>
+                <h4><span class="i18n-en">Figures for a manuscript</span><span class="i18n-zh">用于论文的插图</span></h4>
+                <p><span class="i18n-en">Keep the SHAP table with the project. Adjusting the top-N count, the ranking metric or the colour scale and regenerating the PNG takes seconds, and the underlying numbers stay identical.</span><span class="i18n-zh">建议把 SHAP 表与项目一起保存。调整前 N 位数量、排序指标或配色后重新生成 PNG 只需几秒，且底层数值完全不变。</span></p>
+              </div>
+            </div>
+          </section>
+        </article>
+
+        <nav class="doc-pager" aria-label="Documentation pages">
+          <a class="doc-pager--prev" href="build.html">
+            <span class="doc-pager__dir"><span class="i18n-en">Previous</span><span class="i18n-zh">上一篇</span></span>
+            <span class="doc-pager__title"><span class="i18n-en">Build &amp; packaging</span><span class="i18n-zh">构建与打包</span></span>
+          </a>
+          <a class="doc-pager--next" href="index.html">
+            <span class="doc-pager__dir"><span class="i18n-en">Next</span><span class="i18n-zh">下一篇</span></span>
+            <span class="doc-pager__title"><span class="i18n-en">Platform overview</span><span class="i18n-zh">平台概览</span></span>
+          </a>
+        </nav>
+      </div>
+    </div>
+  </main>
+
+  <div class="doc-scrim" id="doc-scrim"></div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="brand-name">GenoPhe3D</span>
+        <p>
+          <span class="i18n-en">A genotype × phenotype 3D analysis platform for the MTRN-iPP project.</span>
+          <span class="i18n-zh">面向 MTRN-iPP 项目的基因型 × 表型三维分析平台。</span>
+        </p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="index.html"><span class="i18n-en">Documentation</span><span class="i18n-zh">文档首页</span></a>
+        <a href="install.html"><span class="i18n-en">Install</span><span class="i18n-zh">安装</span></a>
+        <a href="pipeline.html"><span class="i18n-en">Pipeline</span><span class="i18n-zh">流程</span></a>
+        <a href="build.html"><span class="i18n-en">Build</span><span class="i18n-zh">打包</span></a>
+        <a href="../index.html"><span class="i18n-en">Website home</span><span class="i18n-zh">网站首页</span></a>
+        <a href="https://github.com/heidi-liu/GenoPhe3D" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+      <div class="footer-meta">
+        <span>© 2026 GenoPhe3D</span>
+        <span>MTRN-iPP · v1.0.0</span>
+      </div>
+    </div>
+  </footer>
+
+  <button class="to-top" id="to-top" aria-label="Back to top">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="Enlarged image">
+    <button class="lightbox__close" type="button" aria-label="Close">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <img src="" alt="" />
+    <p class="lightbox__caption"></p>
+  </div>
+
+  <script src="../js/i18n.js" defer></script>
+  <script src="../js/docs.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Run from source · GenoPhe3D Documentation</title>
+<meta name="description" content="Create the conda or virtual environment, launch GenoPhe3D from source, and find your way around the repository layout." />
+<meta name="theme-color" content="#0a1120" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+<link rel="stylesheet" href="../css/styles.css" />
+<link rel="stylesheet" href="../css/i18n.css" />
+<link rel="stylesheet" href="../css/docs.css" />
+
+<script>
+  (function () {
+    try {
+      var chosen = new URLSearchParams(window.location.search).get("lang")
+        || window.localStorage.getItem("genophe3d-lang");
+      if (chosen === "zh") {
+        var root = document.documentElement;
+        root.setAttribute("data-lang", "zh");
+        root.setAttribute("lang", "zh-CN");
+      }
+    } catch (error) { /* English stands */ }
+  })();
+</script>
+</head>
+
+<body class="doc-page">
+  <div class="ambient" aria-hidden="true">
+    <span class="orb-wrap orb-wrap-a" data-speed="0.16"><span class="orb orb-a"></span></span>
+    <span class="orb-wrap orb-wrap-b" data-speed="0.26"><span class="orb orb-b"></span></span>
+    <span class="orb-wrap orb-wrap-c" data-speed="0.12"><span class="orb orb-c"></span></span>
+    <span class="orb-wrap orb-wrap-d" data-speed="0.22"><span class="orb orb-d"></span></span>
+  </div>
+  <div class="scroll-progress" aria-hidden="true"></div>
+
+  <header class="site-header" id="site-header">
+    <a class="brand" href="../index.html" aria-label="GenoPhe3D home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M9 3 C9 9.5 23 9.5 23 16 C23 22.5 9 22.5 9 29" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+        <path d="M23 3 C23 9.5 9 9.5 9 16 C9 22.5 23 22.5 23 29" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity="0.45" />
+      </svg>
+      <span class="brand-name">GenoPhe3D</span>
+    </a>
+
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="../index.html#overview"><span class="i18n-en">Overview</span><span class="i18n-zh">概览</span></a>
+      <a href="../index.html#workflow"><span class="i18n-en">Workflow</span><span class="i18n-zh">流程</span></a>
+      <a href="../index.html#screenshots"><span class="i18n-en">Screenshots</span><span class="i18n-zh">界面</span></a>
+      <a href="../index.html#features"><span class="i18n-en">Features</span><span class="i18n-zh">特性</span></a>
+      <a href="../index.html#download"><span class="i18n-en">Download</span><span class="i18n-zh">下载</span></a>
+      <a href="index.html" class="is-active"><span class="i18n-en">Docs</span><span class="i18n-zh">文档</span></a>
+    </nav>
+
+    <div class="header-actions">
+      <div class="lang-switch" role="group" aria-label="Language / 语言">
+        <button type="button" data-lang-btn="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang-btn="zh" aria-pressed="false" lang="zh-CN">中文</button>
+      </div>
+      <a class="button button-small button-primary" href="../index.html#download">
+        <span class="i18n-en">Download</span><span class="i18n-zh">下载</span>
+      </a>
+      <button class="menu-toggle" id="menu-toggle" aria-label="Open the documentation menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="doc-hero">
+      <div class="doc-hero__inner">
+        <nav class="doc-crumbs" aria-label="Breadcrumb">
+          <a href="../index.html">GenoPhe3D</a>
+          <span aria-hidden="true">/</span>
+          <a href="index.html"><span class="i18n-en">Documentation</span><span class="i18n-zh">文档</span></a>
+          <span aria-hidden="true">/</span>
+          <span><span class="i18n-en">Run from source</span><span class="i18n-zh">从源码运行</span></span>
+        </nav>
+
+        <h1>
+          <span class="i18n-en">Running from source</span>
+          <span class="i18n-zh">从源码运行</span>
+        </h1>
+        <p class="doc-hero__lede">
+          <span class="i18n-en">For development: create the pinned environment, start the interface from the repository, and see how the code is organised.</span>
+          <span class="i18n-zh">面向开发场景：创建固定版本的运行环境、直接从仓库启动界面，并了解代码组织方式。</span>
+        </p>
+
+        <div class="doc-hero__meta">
+          <span class="doc-chip">Python 3.10</span>
+          <span class="doc-chip">PySide6</span>
+          <a class="doc-chip" href="https://github.com/heidi-liu/GenoPhe3D" target="_blank" rel="noopener"><span class="i18n-en">Repository</span><span class="i18n-zh">代码仓库</span></a>
+        </div>
+      </div>
+    </section>
+
+    <div class="doc-shell">
+      <button class="doc-sidebar__toggle" id="doc-sidebar-toggle" aria-expanded="false" aria-controls="doc-sidebar" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+        <span class="i18n-en">Documentation menu</span><span class="i18n-zh">文档目录</span>
+      </button>
+
+      <aside class="doc-sidebar" id="doc-sidebar">
+        <div class="doc-sidebar__panel">
+          <p class="doc-nav-label doc-nav-title"><span class="i18n-en">Documentation</span><span class="i18n-zh">文档导航</span></p>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">The software</span><span class="i18n-zh">软件概况</span></p>
+            <ul>
+              <li><a href="index.html"><span class="i18n-en">Platform overview</span><span class="i18n-zh">平台概览</span></a></li>
+              <li><a href="install.html"><span class="i18n-en">Install &amp; first run</span><span class="i18n-zh">安装与首次使用</span></a></li>
+            </ul>
+          </div>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">Workflow and data</span><span class="i18n-zh">流程与数据</span></p>
+            <ul>
+              <li><a href="pipeline.html"><span class="i18n-en">Analysis workflow</span><span class="i18n-zh">分析流程</span></a></li>
+              <li><a href="data.html"><span class="i18n-en">Data types &amp; files</span><span class="i18n-zh">数据类型与文件</span></a></li>
+              <li><a href="reference.html"><span class="i18n-en">Reference data</span><span class="i18n-zh">参考数据与内置数据</span></a></li>
+            </ul>
+          </div>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">Interface and panels</span><span class="i18n-zh">界面与操作</span></p>
+            <ul>
+              <li><a href="tour.html"><span class="i18n-en">Interface overview</span><span class="i18n-zh">界面总览</span></a></li>
+              <li><a href="panel-projects.html"><span class="i18n-en">Project management</span><span class="i18n-zh">项目管理</span></a></li>
+              <li><a href="panel-step1.html"><span class="i18n-en">Step 1 · Image segmentation</span><span class="i18n-zh">第 1 步 · 图像分割</span></a></li>
+              <li><a href="panel-step2.html"><span class="i18n-en">Step 2 · Colour calibration</span><span class="i18n-zh">第 2 步 · 颜色校正</span></a></li>
+              <li><a href="panel-step3.html"><span class="i18n-en">Step 3 · Phenotype prediction</span><span class="i18n-zh">第 3 步 · 表型预测</span></a></li>
+              <li><a href="panel-step4.html"><span class="i18n-en">Step 4 · Model interpretation</span><span class="i18n-zh">第 4 步 · 模型解释</span></a></li>
+            </ul>
+          </div>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">Settings and resources</span><span class="i18n-zh">设置与资源</span></p>
+            <ul>
+              <li><a href="panel-settings.html"><span class="i18n-en">Settings &amp; environment</span><span class="i18n-zh">设置与环境</span></a></li>
+              <li><a href="resources.html"><span class="i18n-en">Resources &amp; support</span><span class="i18n-zh">资源与支持</span></a></li>
+              <li><a href="faq.html"><span class="i18n-en">FAQ</span><span class="i18n-zh">常见问题</span></a></li>
+            </ul>
+          </div>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">Appendix</span><span class="i18n-zh">附录（开发）</span></p>
+            <ul>
+              <li><a href="source.html" class="is-active"><span class="i18n-en">Run from source</span><span class="i18n-zh">从源码运行</span></a></li>
+              <li><a href="build.html"><span class="i18n-en">Build &amp; packaging</span><span class="i18n-zh">构建与打包</span></a></li>
+              <li><a href="notes.html"><span class="i18n-en">MTRN-iPP notes</span><span class="i18n-zh">MTRN-iPP 原始笔记</span></a></li>
+            </ul>
+          </div>
+
+          <nav class="doc-toc" aria-label="On this page">
+            <p class="doc-nav-label"><span class="i18n-en">On this page</span><span class="i18n-zh">本页目录</span></p>
+            <ul>
+              <li><a href="#environment"><span class="i18n-en">Create the environment</span><span class="i18n-zh">创建运行环境</span></a></li>
+              <li><a href="#launch"><span class="i18n-en">Launch the interface</span><span class="i18n-zh">启动界面</span></a></li>
+              <li><a href="#layout"><span class="i18n-en">Repository layout</span><span class="i18n-zh">仓库结构</span></a></li>
+              <li><a href="#source-vs-packaged"><span class="i18n-en">Source vs packaged</span><span class="i18n-zh">源码模式与安装包模式</span></a></li>
+              <li><a href="#tools"><span class="i18n-en">Helper tools</span><span class="i18n-zh">辅助脚本</span></a></li>
+            </ul>
+          </nav>
+
+          <div class="doc-sidebar__actions">
+            <a class="doc-sidebar__link" href="build.html">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4 9h16" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+              <span class="i18n-en">Build installers</span><span class="i18n-zh">构建安装包</span>
+            </a>
+            <a class="doc-sidebar__link" href="faq.html">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.8-.9 1.5v.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17" r="1" fill="currentColor"/></svg>
+              <span class="i18n-en">Common failures</span><span class="i18n-zh">常见故障</span>
+            </a>
+          </div>
+        </div>
+      </aside>
+
+      <div class="doc-article">
+        <article class="doc-card prose">
+          <section id="environment">
+            <h2><span class="i18n-en">Create the environment</span><span class="i18n-zh">创建运行环境</span></h2>
+
+            <div class="i18n-en">
+              <p>The full environment (interface, analysis and packaging) uses Python 3.10 with pinned versions. <code>environment.yml</code> and <code>requirements-build.txt</code> carry exactly the same pins, so conda and pip produce equivalent environments.</p>
+            </div>
+            <div class="i18n-zh">
+              <p>完整环境（界面、分析、打包）使用 Python 3.10 并锁定依赖版本。<code>environment.yml</code> 与 <code>requirements-build.txt</code> 的版本号完全一致，因此 conda 与 pip 建出的环境等价。</p>
+            </div>
+
+            <h3><span class="i18n-en">With conda</span><span class="i18n-zh">使用 conda</span></h3>
+            <pre data-lang="bash"><code>conda env create -f environment.yml
+conda activate genophe3d
+python -m genophe3d</code></pre>
+
+            <h3><span class="i18n-en">With pip</span><span class="i18n-zh">使用 pip</span></h3>
+            <pre data-lang="bash"><code>python -m venv .venv &amp;&amp; source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements-build.txt
+python -m genophe3d</code></pre>
+
+            <h3><span class="i18n-en">Interface-only work</span><span class="i18n-zh">只做界面开发</span></h3>
+            <div class="i18n-en">
+              <p>Interface work does not need PyTorch, TensorFlow or SHAP. Install the minimal set instead:</p>
+            </div>
+            <div class="i18n-zh">
+              <p>界面开发不需要 PyTorch、TensorFlow 或 SHAP，安装最小依赖集即可：</p>
+            </div>
+            <pre data-lang="bash"><code>pip install -r requirements-gui.txt</code></pre>
+
+            <div class="callout callout--plain">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v6l4 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+              <div>
+                <h4><span class="i18n-en">Missing analysis dependencies are expected in a GUI-only environment</span><span class="i18n-zh">纯界面环境中提示缺少分析依赖是正常现象</span></h4>
+                <p><span class="i18n-en">The environment check will list the analysis and packaging dependencies as missing. The interface still starts; the analysis pages will fail until the full requirements are installed.</span><span class="i18n-zh">环境自检会把分析与打包相关依赖标记为缺失。界面仍可启动，但在安装完整依赖之前，分析页面无法运行。</span></p>
+              </div>
+            </div>
+          </section>
+
+          <section id="launch">
+            <h2><span class="i18n-en">Launch the interface</span><span class="i18n-zh">启动界面</span></h2>
+
+            <div class="i18n-en">
+              <p>Any of the following starts the application from a checkout. The launcher scripts simply pick an interpreter and run <code>python -m genophe3d</code>, and they honour <code>GENOPHE3D_PYTHON</code> when you want to point at a specific environment.</p>
+            </div>
+            <div class="i18n-zh">
+              <p>以下任一方式都可以从代码仓库直接启动。启动脚本本质上只是选择解释器并执行 <code>python -m genophe3d</code>，也可以通过 <code>GENOPHE3D_PYTHON</code> 指定特定环境。</p>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">Platform</span><span class="i18n-zh">平台</span></th>
+                    <th><span class="i18n-en">Command</span><span class="i18n-zh">命令</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td><span class="i18n-en">Any</span><span class="i18n-zh">通用</span></td><td><code>python -m genophe3d</code></td></tr>
+                  <tr><td>macOS</td><td><code>launch/GenoPhe3D.command</code></td></tr>
+                  <tr><td>Linux</td><td><code>launch/genophe3d.sh</code></td></tr>
+                  <tr><td>Windows</td><td><code>launch\GenoPhe3D.bat</code></td></tr>
+                  <tr><td><span class="i18n-en">Any (Python entry point)</span><span class="i18n-zh">通用（Python 入口）</span></td><td><code>python launch/start_genophe3d.py</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="i18n-en">
+              <p>The same executable also exposes the command-line interface used by the packaged build:</p>
+            </div>
+            <div class="i18n-zh">
+              <p>同一个入口也提供命令行接口（安装包版本同样使用这些参数）：</p>
+            </div>
+
+            <pre data-lang="bash"><code>python -m genophe3d --version                 # version from genophe3d/branding.py
+python -m genophe3d --probe-env               # JSON report of the analysis environment
+python -m genophe3d --install-data            # copy the bundled payload into the data folder
+python -m genophe3d --run-pipeline genophe3d.pipeline.color_calibration --help
+python -m genophe3d --self-test /tmp/gp3d-ui  # offscreen render of the pages, for verification</code></pre>
+          </section>
+
+          <section id="layout">
+            <h2><span class="i18n-en">Repository layout</span><span class="i18n-zh">仓库结构</span></h2>
+
+            <pre data-lang="text"><code>genophe3d/                application source
+├── app.py                entry point and CLI
+├── branding.py           app name, version, step titles
+├── i18n.py               UI translations
+├── core/                 settings, data store, subprocess runner, runtime
+├── pipeline/             the four analysis steps + plotting module
+├── ui/                   PySide6 interface: pages, components, theme, icons
+└── resources/            icons and the packaging payload master
+data/                     built-in data source used to build the payload
+docs/                     this documentation and the UI screenshots
+packaging/                PyInstaller specs, build scripts, bundle verification
+tools/                    payload gathering, CI checks, plotting, screenshots
+launch/                   source-mode launchers for each platform
+step1_image_segmentation/ standalone Step 1 script and 20 demo photos
+step2_color_calibration/  standalone Step 2 script and sample output
+.github/workflows/        cross-platform desktop build workflow</code></pre>
+
+            <div class="i18n-en">
+              <p>Two details explain most of the code structure:</p>
+              <ul>
+                <li><strong>Everything long-running is a subprocess.</strong> The interface never imports deep-learning code directly; it starts the application again with <code>--run-pipeline</code>, which is why a training failure cannot take the window down.</li>
+                <li><strong>Data is addressed through one module.</strong> <code>core/datastore.py</code> resolves where built-in data lives, so packaged and source builds behave the same way.</li>
+              </ul>
+            </div>
+            <div class="i18n-zh">
+              <p>两个设计要点解释了大部分代码结构：</p>
+              <ul>
+                <li><strong>所有耗时任务都是子进程。</strong>界面不会直接导入深度学习代码，而是以 <code>--run-pipeline</code> 重新启动自身，因此训练失败不会导致窗口崩溃。</li>
+                <li><strong>数据位置由一个模块统一解析。</strong><code>core/datastore.py</code> 负责确定内置数据位置，使源码模式与安装包模式行为一致。</li>
+              </ul>
+            </div>
+          </section>
+
+          <section id="source-vs-packaged">
+            <h2><span class="i18n-en">Source mode and packaged mode</span><span class="i18n-zh">源码模式与安装包模式</span></h2>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">Aspect</span><span class="i18n-zh">方面</span></th>
+                    <th><span class="i18n-en">Source mode</span><span class="i18n-zh">源码模式</span></th>
+                    <th><span class="i18n-en">Packaged build</span><span class="i18n-zh">安装包版本</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="i18n-en">Analysis subprocess</span><span class="i18n-zh">分析子进程</span></td>
+                    <td><span class="i18n-en">Launched with the interpreter you configured</span><span class="i18n-zh">使用你配置的解释器启动</span></td>
+                    <td><span class="i18n-en">The application restarts itself with <code>--run-pipeline</code></span><span class="i18n-zh">程序以 <code>--run-pipeline</code> 重新启动自身</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">Interpreter shown in settings</span><span class="i18n-zh">设置中显示的解释器</span></td>
+                    <td><span class="i18n-en">The external interpreter in use</span><span class="i18n-zh">当前使用的外部解释器</span></td>
+                    <td><span class="i18n-en">Listed as built in with the application, and not editable</span><span class="i18n-zh">显示为随程序内置，且不可编辑</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">Built-in data</span><span class="i18n-zh">内置数据</span></td>
+                    <td><span class="i18n-en">Taken from <code>data/</code> in the repository</span><span class="i18n-zh">取自仓库中的 <code>data/</code></span></td>
+                    <td><span class="i18n-en">Copied from the payload into <code>GenoPhe3D-Data</code></span><span class="i18n-zh">由母本复制到 <code>GenoPhe3D-Data</code></span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">Moving it elsewhere</span><span class="i18n-zh">迁移到其他机器</span></td>
+                    <td><span class="i18n-en">Recreate the environment from the pinned requirement files</span><span class="i18n-zh">根据固定版本的依赖文件重建环境</span></td>
+                    <td><span class="i18n-en">Copy the installed folder; nothing else is needed</span><span class="i18n-zh">复制安装后的文件夹即可，无需其他步骤</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="tools">
+            <h2><span class="i18n-en">Helper tools</span><span class="i18n-zh">辅助脚本</span></h2>
+
+            <dl class="def-list">
+              <div class="def-row">
+                <dt><code>tools/gather_payload.py</code></dt>
+                <dd><span class="i18n-en">Collects the built-in data into the payload master that the installers ship, and checks its size and the demo photo count.</span><span class="i18n-zh">汇集内置数据生成安装包使用的母本，并核对体积与示例照片数量。</span></dd>
+              </div>
+              <div class="def-row">
+                <dt><code>tools/ci_check.py</code></dt>
+                <dd><span class="i18n-en">Validates the CI workflow, the three PyInstaller specs and the available dependencies before a build starts.</span><span class="i18n-zh">在构建开始前校验 CI 工作流、三份 PyInstaller spec 与依赖是否就绪。</span></dd>
+              </div>
+              <div class="def-row">
+                <dt><code>tools/plot_interpretation.py</code></dt>
+                <dd><span class="i18n-en">Re-draws the SHAP heatmap, top-SNP bar chart and Manhattan plot from a saved SHAP table.</span><span class="i18n-zh">从已保存的 SHAP 表重新绘制热图、条形图与曼哈顿图。</span></dd>
+              </div>
+              <div class="def-row">
+                <dt><code>tools/ui_screenshot.py</code></dt>
+                <dd><span class="i18n-en">Renders the interface offscreen, which is how the screenshots on this site were produced.</span><span class="i18n-zh">离屏渲染界面，本站的界面截图即由此生成。</span></dd>
+              </div>
+              <div class="def-row">
+                <dt><code>tools/check_i18n.py</code></dt>
+                <dd><span class="i18n-en">Checks that every interface string has an English translation.</span><span class="i18n-zh">检查界面文案是否都有对应的英文词条。</span></dd>
+              </div>
+              <div class="def-row">
+                <dt><code>tools/check_repo_hygiene.py</code></dt>
+                <dd><span class="i18n-en">Confirms that the files a build requires are actually committed.</span><span class="i18n-zh">确认构建所需文件已入库。</span></dd>
+              </div>
+            </dl>
+          </section>
+        </article>
+
+        <nav class="doc-pager" aria-label="Documentation pages">
+          <a class="doc-pager--prev" href="faq.html">
+            <span class="doc-pager__dir"><span class="i18n-en">Previous</span><span class="i18n-zh">上一篇</span></span>
+            <span class="doc-pager__title"><span class="i18n-en">FAQ</span><span class="i18n-zh">常见问题</span></span>
+          </a>
+          <a class="doc-pager--next" href="build.html">
+            <span class="doc-pager__dir"><span class="i18n-en">Next</span><span class="i18n-zh">下一篇</span></span>
+            <span class="doc-pager__title"><span class="i18n-en">Build &amp; packaging</span><span class="i18n-zh">构建与打包</span></span>
+          </a>
+        </nav>
+      </div>
+    </div>
+  </main>
+
+  <div class="doc-scrim" id="doc-scrim"></div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="brand-name">GenoPhe3D</span>
+        <p>
+          <span class="i18n-en">A genotype × phenotype 3D analysis platform for the MTRN-iPP project.</span>
+          <span class="i18n-zh">面向 MTRN-iPP 项目的基因型 × 表型三维分析平台。</span>
+        </p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="index.html"><span class="i18n-en">Documentation</span><span class="i18n-zh">文档首页</span></a>
+        <a href="install.html"><span class="i18n-en">Install</span><span class="i18n-zh">安装</span></a>
+        <a href="pipeline.html"><span class="i18n-en">Pipeline</span><span class="i18n-zh">流程</span></a>
+        <a href="build.html"><span class="i18n-en">Build</span><span class="i18n-zh">打包</span></a>
+        <a href="../index.html"><span class="i18n-en">Website home</span><span class="i18n-zh">网站首页</span></a>
+        <a href="https://github.com/heidi-liu/GenoPhe3D" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+      <div class="footer-meta">
+        <span>© 2026 GenoPhe3D</span>
+        <span>MTRN-iPP · v1.0.0</span>
+      </div>
+    </div>
+  </footer>
+
+  <button class="to-top" id="to-top" aria-label="Back to top">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="Enlarged image">
+    <button class="lightbox__close" type="button" aria-label="Close">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <img src="" alt="" />
+    <p class="lightbox__caption"></p>
+  </div>
+
+  <script src="../js/i18n.js" defer></script>
+  <script src="../js/docs.js" defer></script>
+</body>
+</html>

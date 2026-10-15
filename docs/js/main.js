@@ -4,37 +4,72 @@
   var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ---------------------------------------------------------------- */
+  /* Language helper                                                  */
+  /* ---------------------------------------------------------------- */
+  /* The language itself is switched by js/i18n.js, which moves a
+     data-lang attribute on <html>; the strings below are the only text
+     this script owns, so it picks the matching half itself. */
+  function lang() {
+    return document.documentElement.getAttribute("data-lang") === "zh" ? "zh" : "en";
+  }
+
+  function pick(value) {
+    if (value && typeof value === "object") {
+      return value[lang()] || value.en || "";
+    }
+    return value || "";
+  }
+
+  /* ---------------------------------------------------------------- */
   /* Screenshot gallery data                                          */
   /* ---------------------------------------------------------------- */
   var SHOTS = [
     {
-      title: "Project management",
-      desc: "Create or open a project. Every step writes into one project folder, so inputs and outputs are filled in automatically.",
+      title: { en: "Project management", zh: "项目管理" },
+      desc: {
+        en: "Create or open a project. Every step writes into one project folder, so inputs and outputs are filled in automatically.",
+        zh: "创建或打开项目。所有步骤都写入同一个项目文件夹，因此输入与输出路径会自动填好。"
+      },
       src: "Shots/01-Projects.png"
     },
     {
-      title: "Settings & environment",
-      desc: "Switch language, inspect built-in data, check the runtime environment, and reset advanced parameters from one dialog.",
+      title: { en: "Settings & environment", zh: "设置与环境" },
+      desc: {
+        en: "Switch language, inspect built-in data, check the runtime environment, and reset advanced parameters from one dialog.",
+        zh: "在同一个对话框中切换语言、查看内置数据、检查运行环境并重置高级参数。"
+      },
       src: "Shots/02-Setting.png"
     },
     {
-      title: "Image segmentation",
-      desc: "YOLO segmentation of sole, margins, and epipodium, with area metrics, region masks, and representative colour patches.",
+      title: { en: "Image segmentation", zh: "图像分割" },
+      desc: {
+        en: "YOLO segmentation of sole, margins, and epipodium, with area metrics, region masks, and representative colour patches.",
+        zh: "用 YOLO 分割足底、唇边与上足，并给出面积指标、区域掩膜与代表性颜色块。"
+      },
       src: "Shots/03-Segment.png"
     },
     {
-      title: "Colour calibration",
-      desc: "Camera colours are corrected into final CIE L*a*b* phenotypes using measured sole Lab values and a colour card.",
+      title: { en: "Colour calibration", zh: "颜色校正" },
+      desc: {
+        en: "Camera colours are corrected into final CIE L*a*b* phenotypes using measured sole Lab values and a colour card.",
+        zh: "利用足底实测 Lab 与标准色卡，把相机颜色校正为最终的 CIE L*a*b* 表型。"
+      },
       src: "Shots/04-LAB.png"
     },
     {
-      title: "Phenotype prediction",
-      desc: "The Multi-ResNet ensemble predicts candidate colours and reports prediction-versus-observed accuracy.",
+      title: { en: "Phenotype prediction", zh: "表型预测" },
+      desc: {
+        en: "The Multi-ResNet ensemble predicts candidate colours and reports prediction-versus-observed accuracy.",
+        zh: "Multi-ResNet 集成模型预测候选群体颜色，并给出预测与观测的精度对比。"
+      },
       src: "Shots/05-Pred.png"
     },
     {
-      title: "Model interpretation",
-      desc: "SHAP contributions, top SNP rankings, and a GWAS Manhattan plot explain the predictions.",
+      title: { en: "Model interpretation", zh: "模型解释" },
+      desc: {
+        en: "SHAP contributions, top SNP rankings, and a GWAS Manhattan plot explain the predictions.",
+        zh: "通过 SHAP 贡献、重要位点排序与 GWAS 曼哈顿图解释预测结果。"
+      },
       src: "Shots/06-Vis.png"
     }
   ];
@@ -71,13 +106,20 @@
     window.clearTimeout(imageTimer);
     imageTimer = window.setTimeout(function () {
       shotImage.src = shot.src;
-      shotImage.alt = "GenoPhe3D " + shot.title + " screen";
+      shotImage.alt = "GenoPhe3D " + pick(shot.title) + " screen";
       shotImage.classList.remove("is-changing");
     }, 220);
 
-    shotTitle.textContent = shot.title;
-    shotDesc.textContent = shot.desc;
+    shotTitle.textContent = pick(shot.title);
+    shotDesc.textContent = pick(shot.desc);
     shotCounter.textContent = pad(currentShot + 1) + " / " + pad(SHOTS.length);
+  }
+
+  /* Re-render the caption when the visitor switches language. */
+  if (shotItems.length) {
+    document.addEventListener("genophe3d:lang", function () {
+      setShot(currentShot);
+    });
   }
 
   function pad(number) {

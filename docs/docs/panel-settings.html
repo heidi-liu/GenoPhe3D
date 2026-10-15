@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Settings &amp; environment panel · GenoPhe3D Documentation</title>
+<meta name="description" content="The GenoPhe3D settings dialog: project switching, interface language, file locations, built-in data management, and the per-step environment check." />
+<meta name="theme-color" content="#0a1120" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+<link rel="stylesheet" href="../css/styles.css" />
+<link rel="stylesheet" href="../css/i18n.css" />
+<link rel="stylesheet" href="../css/docs.css" />
+
+<script>
+  (function () {
+    try {
+      var chosen = new URLSearchParams(window.location.search).get("lang")
+        || window.localStorage.getItem("genophe3d-lang");
+      if (chosen === "zh") {
+        var root = document.documentElement;
+        root.setAttribute("data-lang", "zh");
+        root.setAttribute("lang", "zh-CN");
+      }
+    } catch (error) { /* English stands */ }
+  })();
+</script>
+</head>
+
+<body class="doc-page">
+  <div class="ambient" aria-hidden="true">
+    <span class="orb-wrap orb-wrap-a" data-speed="0.16"><span class="orb orb-a"></span></span>
+    <span class="orb-wrap orb-wrap-b" data-speed="0.26"><span class="orb orb-b"></span></span>
+    <span class="orb-wrap orb-wrap-c" data-speed="0.12"><span class="orb orb-c"></span></span>
+    <span class="orb-wrap orb-wrap-d" data-speed="0.22"><span class="orb orb-d"></span></span>
+  </div>
+  <div class="scroll-progress" aria-hidden="true"></div>
+
+  <header class="site-header" id="site-header">
+    <a class="brand" href="../index.html" aria-label="GenoPhe3D home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M9 3 C9 9.5 23 9.5 23 16 C23 22.5 9 22.5 9 29" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+        <path d="M23 3 C23 9.5 9 9.5 9 16 C9 22.5 23 22.5 23 29" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity="0.45" />
+      </svg>
+      <span class="brand-name">GenoPhe3D</span>
+    </a>
+
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="../index.html#overview"><span class="i18n-en">Overview</span><span class="i18n-zh">概览</span></a>
+      <a href="../index.html#workflow"><span class="i18n-en">Workflow</span><span class="i18n-zh">流程</span></a>
+      <a href="../index.html#screenshots"><span class="i18n-en">Screenshots</span><span class="i18n-zh">界面</span></a>
+      <a href="../index.html#features"><span class="i18n-en">Features</span><span class="i18n-zh">特性</span></a>
+      <a href="../index.html#download"><span class="i18n-en">Download</span><span class="i18n-zh">下载</span></a>
+      <a href="index.html" class="is-active"><span class="i18n-en">Docs</span><span class="i18n-zh">文档</span></a>
+    </nav>
+
+    <div class="header-actions">
+      <div class="lang-switch" role="group" aria-label="Language / 语言">
+        <button type="button" data-lang-btn="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang-btn="zh" aria-pressed="false" lang="zh-CN">中文</button>
+      </div>
+      <a class="button button-small button-primary" href="../index.html#download">
+        <span class="i18n-en">Download</span><span class="i18n-zh">下载</span>
+      </a>
+      <button class="menu-toggle" id="menu-toggle" aria-label="Open the documentation menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="doc-hero">
+      <div class="doc-hero__inner">
+        <nav class="doc-crumbs" aria-label="Breadcrumb">
+          <a href="../index.html">GenoPhe3D</a>
+          <span aria-hidden="true">/</span>
+          <a href="index.html"><span class="i18n-en">Documentation</span><span class="i18n-zh">文档</span></a>
+          <span aria-hidden="true">/</span>
+          <span><span class="i18n-en">Settings &amp; environment</span><span class="i18n-zh">设置与环境</span></span>
+        </nav>
+
+        <h1>
+          <span class="i18n-en">Settings and environment panel</span>
+          <span class="i18n-zh">设置与环境面板</span>
+        </h1>
+        <p class="doc-hero__lede">
+          <span class="i18n-en">One dialog for the interface language, project switching, file locations, built-in data and the per-step environment check.</span>
+          <span class="i18n-zh">一个对话框集中处理界面语言、项目切换、文件位置、内置数据与各步骤环境检测。</span>
+        </p>
+      </div>
+    </section>
+
+    <div class="doc-shell">
+      <button class="doc-sidebar__toggle" id="doc-sidebar-toggle" aria-expanded="false" aria-controls="doc-sidebar" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+        <span class="i18n-en">Documentation menu</span><span class="i18n-zh">文档目录</span>
+      </button>
+
+      <aside class="doc-sidebar" id="doc-sidebar">
+        <div class="doc-sidebar__panel">
+          <p class="doc-nav-label doc-nav-title"><span class="i18n-en">Documentation</span><span class="i18n-zh">文档导航</span></p>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">The software</span><span class="i18n-zh">软件概况</span></p>
+            <ul>
+              <li><a href="index.html"><span class="i18n-en">Platform overview</span><span class="i18n-zh">平台概览</span></a></li>
+              <li><a href="install.html"><span class="i18n-en">Install &amp; first run</span><span class="i18n-zh">安装与首次使用</span></a></li>
+            </ul>
+          </div>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">Workflow and data</span><span class="i18n-zh">流程与数据</span></p>
+            <ul>
+              <li><a href="pipeline.html"><span class="i18n-en">Analysis workflow</span><span class="i18n-zh">分析流程</span></a></li>
+              <li><a href="data.html"><span class="i18n-en">Data types &amp; files</span><span class="i18n-zh">数据类型与文件</span></a></li>
+              <li><a href="reference.html"><span class="i18n-en">Reference data</span><span class="i18n-zh">参考数据与内置数据</span></a></li>
+            </ul>
+          </div>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">Interface and panels</span><span class="i18n-zh">界面与操作</span></p>
+            <ul>
+              <li><a href="tour.html"><span class="i18n-en">Interface overview</span><span class="i18n-zh">界面总览</span></a></li>
+              <li><a href="panel-projects.html"><span class="i18n-en">Project management</span><span class="i18n-zh">项目管理</span></a></li>
+              <li><a href="panel-step1.html"><span class="i18n-en">Step 1 · Image segmentation</span><span class="i18n-zh">第 1 步 · 图像分割</span></a></li>
+              <li><a href="panel-step2.html"><span class="i18n-en">Step 2 · Colour calibration</span><span class="i18n-zh">第 2 步 · 颜色校正</span></a></li>
+              <li><a href="panel-step3.html"><span class="i18n-en">Step 3 · Phenotype prediction</span><span class="i18n-zh">第 3 步 · 表型预测</span></a></li>
+              <li><a href="panel-step4.html"><span class="i18n-en">Step 4 · Model interpretation</span><span class="i18n-zh">第 4 步 · 模型解释</span></a></li>
+            </ul>
+          </div>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">Settings and resources</span><span class="i18n-zh">设置与资源</span></p>
+            <ul>
+              <li><a href="panel-settings.html" class="is-active"><span class="i18n-en">Settings &amp; environment</span><span class="i18n-zh">设置与环境</span></a></li>
+              <li><a href="resources.html"><span class="i18n-en">Resources &amp; support</span><span class="i18n-zh">资源与支持</span></a></li>
+              <li><a href="faq.html"><span class="i18n-en">FAQ</span><span class="i18n-zh">常见问题</span></a></li>
+            </ul>
+          </div>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">Appendix</span><span class="i18n-zh">附录（开发）</span></p>
+            <ul>
+              <li><a href="source.html"><span class="i18n-en">Run from source</span><span class="i18n-zh">从源码运行</span></a></li>
+              <li><a href="build.html"><span class="i18n-en">Build &amp; packaging</span><span class="i18n-zh">构建与打包</span></a></li>
+              <li><a href="notes.html"><span class="i18n-en">MTRN-iPP notes</span><span class="i18n-zh">MTRN-iPP 原始笔记</span></a></li>
+            </ul>
+          </div>
+          <nav class="doc-toc" aria-label="On this page">
+            <p class="doc-nav-label"><span class="i18n-en">On this page</span><span class="i18n-zh">本页目录</span></p>
+            <ul>
+              <li><a href="#open"><span class="i18n-en">Opening the dialog</span><span class="i18n-zh">打开方式</span></a></li>
+              <li><a href="#sections"><span class="i18n-en">What is inside</span><span class="i18n-zh">对话框内容</span></a></li>
+              <li><a href="#language"><span class="i18n-en">Interface language</span><span class="i18n-zh">界面语言</span></a></li>
+              <li><a href="#paths"><span class="i18n-en">Paths and parameters</span><span class="i18n-zh">路径与参数</span></a></li>
+              <li><a href="#data"><span class="i18n-en">Built-in data</span><span class="i18n-zh">内置数据</span></a></li>
+              <li><a href="#environment"><span class="i18n-en">Environment check</span><span class="i18n-zh">环境检测</span></a></li>
+              <li><a href="#steps"><span class="i18n-en">Step by step</span><span class="i18n-zh">操作流程</span></a></li>
+            </ul>
+          </nav>
+
+          <div class="doc-sidebar__actions">
+            <a class="doc-sidebar__link" href="resources.html#logs">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h9l3 3v13H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 10h6M9 14h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <span class="i18n-en">Logs and diagnostics</span><span class="i18n-zh">日志与诊断</span>
+            </a>
+            <a class="doc-sidebar__link" href="reference.html#manage">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+              <span class="i18n-en">Replacing reference data</span><span class="i18n-zh">替换参考数据</span>
+            </a>
+          </div>
+        </div>
+      </aside>
+
+      <div class="doc-article">
+        <article class="doc-card prose">
+          <section id="open">
+            <h2><span class="i18n-en">Opening the dialog</span><span class="i18n-zh">打开方式</span></h2>
+
+            <div class="i18n-en">
+              <p>Open it from <strong>帮助 → 设置与环境检测…</strong>, or from the settings button in the header of the main window. The dialog is modal: close it with <em>关闭</em> (or <span class="kbd">Esc</span>) when you are done.</p>
+            </div>
+            <div class="i18n-zh">
+              <p>可通过<strong>「帮助 → 设置与环境检测…」</strong>打开，也可点击主窗口页眉中的设置按钮。该对话框为模态窗口，使用完毕后点击「关闭」（或按 <span class="kbd">Esc</span>）退出。</p>
+            </div>
+          </section>
+
+          <section id="sections">
+            <h2><span class="i18n-en">What is inside</span><span class="i18n-zh">对话框内容</span></h2>
+
+            <figure class="figure reveal">
+              <div class="figure__frame">
+                <img src="../Shots/02-Setting.png" alt="Settings dialog: project information, interface language, data and paths, built-in data, runtime environment table and about section" loading="lazy" decoding="async" />
+              </div>
+              <figcaption>
+                <span class="i18n-en"><strong>Settings.</strong> Sections are stacked top to bottom; the environment table lists the dependencies of all four steps.</span>
+                <span class="i18n-zh"><strong>设置。</strong>各分区自上而下排列；环境表格列出四个步骤所需的依赖。</span>
+              </figcaption>
+            </figure>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">Section</span><span class="i18n-zh">分区</span></th>
+                    <th><span class="i18n-en">Contents</span><span class="i18n-zh">内容</span></th>
+                    <th><span class="i18n-en">Typical use</span><span class="i18n-zh">常见用途</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="i18n-en">Project</span><span class="i18n-zh">项目</span></td>
+                    <td><span class="i18n-en">Current project name, <em>新建或切换项目…</em>, <em>打开项目文件夹</em></span><span class="i18n-zh">当前项目名称、「新建或切换项目…」「打开项目文件夹」</span></td>
+                    <td><span class="i18n-en">Switch project without returning to the home page</span><span class="i18n-zh">无需返回首页即可切换项目</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">Interface language</span><span class="i18n-zh">界面语言</span></td>
+                    <td><span class="i18n-en">中文 / English</span><span class="i18n-zh">中文 / English</span></td>
+                    <td><span class="i18n-en">Switch the whole interface language</span><span class="i18n-zh">切换整个界面的语言</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">Data and files</span><span class="i18n-zh">数据与文件</span></td>
+                    <td><span class="i18n-en">Project folder, settings file, install directory; <em>在文件夹中显示</em> buttons; <em>重置全部高级参数</em></span><span class="i18n-zh">项目文件夹、配置文件、安装目录；「在文件夹中显示」按钮；「重置全部高级参数」</span></td>
+                    <td><span class="i18n-en">Find a file quickly, or reset tuned parameters</span><span class="i18n-zh">快速定位文件，或把调过的参数恢复为默认</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">Built-in data</span><span class="i18n-zh">内置数据</span></td>
+                    <td><span class="i18n-en">Location, size, installed item count, demo-photo count; <em>恢复内置数据</em>, <em>删除数据目录</em></span><span class="i18n-zh">位置、体积、已安装项目数与示例照片数量；「恢复内置数据」「删除数据目录」</span></td>
+                    <td><span class="i18n-en">Restore reference data you edited, or clear it entirely</span><span class="i18n-zh">恢复被修改的参考数据，或整体清空</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">Runtime environment</span><span class="i18n-zh">运行环境</span></td>
+                    <td><span class="i18n-en">Per-step dependency status and versions, interpreter line; <em>重新检测</em>, <em>复制环境信息</em></span><span class="i18n-zh">各步骤依赖状态与版本、解释器一行；「重新检测」「复制环境信息」</span></td>
+                    <td><span class="i18n-en">Confirm the analysis environment before a long run, or collect details for a report</span><span class="i18n-zh">长时间运行前确认环境，或收集信息用于反馈</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">About</span><span class="i18n-zh">关于</span></td>
+                    <td><span class="i18n-en">Version, pipeline summary, stability note</span><span class="i18n-zh">版本、流程概要、稳定性说明</span></td>
+                    <td><span class="i18n-en">Check which version you are running</span><span class="i18n-zh">确认当前使用的版本</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="language">
+            <h2><span class="i18n-en">Interface language</span><span class="i18n-zh">界面语言</span></h2>
+
+            <ul>
+              <li><span class="i18n-en">Choose <strong>中文</strong> or <strong>English</strong>; the choice is stored in the settings file and reused on the next start.</span><span class="i18n-zh">可选择 <strong>中文</strong> 或 <strong>English</strong>，选择会写入配置文件，下次启动继续生效。</span></li>
+              <li><span class="i18n-en">On the first switch the window is rebuilt so every label is translated, including the step pages and the menu bar.</span><span class="i18n-zh">首次切换时窗口会重建，所有文案（包括各步骤页面与菜单栏）都会随之更新。</span></li>
+              <li><span class="i18n-en">This documentation has the same switch in its own header (EN / 中文) and remembers your choice in the browser.</span><span class="i18n-zh">本说明文档在页眉中也有同样的 EN / 中文 开关，并在浏览器中记住你的选择。</span></li>
+            </ul>
+          </section>
+
+          <section id="paths">
+            <h2><span class="i18n-en">Paths and parameters</span><span class="i18n-zh">路径与参数</span></h2>
+
+            <dl class="def-list">
+              <div class="def-row">
+                <dt><span class="i18n-en">项目文件夹</span><span class="i18n-zh">项目文件夹</span></dt>
+                <dd><span class="i18n-en">The folder of the open project, or <em>尚未创建项目（在首页「项目管理」里创建）</em> when there is none.</span><span class="i18n-zh">当前打开的项目文件夹；未创建时显示「尚未创建项目（在首页『项目管理』里创建）」。</span></dd>
+              </div>
+              <div class="def-row">
+                <dt><span class="i18n-en">配置文件</span><span class="i18n-zh">配置文件</span></dt>
+                <dd><span class="i18n-en">Where the interface language, recent projects and advanced parameters are stored (<code>settings.json</code>).</span><span class="i18n-zh">保存界面语言、最近项目与高级参数的位置（<code>settings.json</code>）。</span></dd>
+              </div>
+              <div class="def-row">
+                <dt><span class="i18n-en">安装目录</span><span class="i18n-zh">安装目录</span></dt>
+                <dd><span class="i18n-en">Where the application itself lives; deleting it together with the data folder uninstalls the software.</span><span class="i18n-zh">程序自身所在目录；与数据目录一起删除即完成卸载。</span></dd>
+              </div>
+              <div class="def-row">
+                <dt><span class="i18n-en">重置全部高级参数</span><span class="i18n-zh">重置全部高级参数</span></dt>
+                <dd><span class="i18n-en">Returns every parameter on the four step pages to its validated default. The reset takes effect after reopening the application.</span><span class="i18n-zh">把四个步骤页面上的全部参数恢复为已验证的默认值。重置在重新打开软件后生效。</span></dd>
+              </div>
+            </dl>
+          </section>
+
+          <section id="data">
+            <h2><span class="i18n-en">Built-in data</span><span class="i18n-zh">内置数据</span></h2>
+
+            <div class="i18n-en">
+              <p>Model weights, the colour card, reference tables and the demo photos are copied out of the installer into an editable folder, so you can replace any of them with your own. This section is where you see the current state and undo changes.</p>
+            </div>
+            <div class="i18n-zh">
+              <p>模型权重、色卡、参考表与示例照片会从安装包复制到可编辑的文件夹中，因此你可以替换其中任意文件。该分区用于查看当前状态并撤销修改。</p>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">Action</span><span class="i18n-zh">操作</span></th>
+                    <th><span class="i18n-en">Effect</span><span class="i18n-zh">效果</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="i18n-en">恢复内置数据</span><span class="i18n-zh">恢复内置数据</span></td>
+                    <td><span class="i18n-en">Overwrites the data folder with the originals from the payload. Files you edited under the same name are replaced.</span><span class="i18n-zh">用母本中的原始文件覆盖数据目录；被修改过的同名文件会被替换。</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">删除数据目录</span><span class="i18n-zh">删除数据目录</span></td>
+                    <td><span class="i18n-en">Removes the folder completely; the next run installs what it needs again.</span><span class="i18n-zh">完全删除该目录；下次运行时按需重新安装。</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">在文件夹中显示</span><span class="i18n-zh">在文件夹中显示</span></td>
+                    <td><span class="i18n-en">Opens the data folder in the file manager, ready for dropping in your own colour card or weights.</span><span class="i18n-zh">在文件管理器中打开数据目录，便于放入自己的色卡或权重。</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="callout callout--warn">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 3 20h18L12 4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1" fill="currentColor"/></svg>
+              <div>
+                <h4><span class="i18n-en">Restoring overwrites by file name</span><span class="i18n-zh">恢复操作按文件名覆盖</span></h4>
+                <p><span class="i18n-en">Keep a copy of any reference file you want to preserve &mdash; either under a different name inside the data folder, or outside it and selected from the panel you need.</span><span class="i18n-zh">如需保留某份参考文件，请另存一份：可在数据目录中改名保存，也可存放在别处并在对应面板中选择使用。</span></p>
+              </div>
+            </div>
+          </section>
+
+          <section id="environment">
+            <h2><span class="i18n-en">Environment check</span><span class="i18n-zh">环境检测</span></h2>
+
+            <div class="i18n-en">
+              <p>Opening the dialog runs a check in a subprocess and fills the table with the dependencies each step needs, whether they are present, and their versions. A missing module is named explicitly in the summary line rather than left to guesswork.</p>
+            </div>
+            <div class="i18n-zh">
+              <p>打开对话框时会在子进程中执行一次检测，并把每个步骤所需的依赖、是否存在以及版本填入表格。缺少的模块会在摘要行中直接点名，无需自行猜测。</p>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">Element</span><span class="i18n-zh">元素</span></th>
+                    <th><span class="i18n-en">Meaning</span><span class="i18n-zh">含义</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="i18n-en">Interpreter row</span><span class="i18n-zh">解释器一行</span></td>
+                    <td><span class="i18n-en">In the packaged build it reads <em>随程序内置</em> and is not editable. In source mode it shows the external Python that runs the pipeline.</span><span class="i18n-zh">安装包版本显示「随程序内置」且不可编辑；源码模式则显示运行流程使用的外部 Python。</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">Per-step rows</span><span class="i18n-zh">各步骤行</span></td>
+                    <td><span class="i18n-en"><em>就绪</em> or <em>缺少 …</em>, listing the modules that step needs.</span><span class="i18n-zh">显示「就绪」或「缺少 …」，并列出该步骤需要的模块。</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">重新检测</span><span class="i18n-zh">重新检测</span></td>
+                    <td><span class="i18n-en">Runs the check again, for example after installing something in source mode.</span><span class="i18n-zh">再次执行检测，例如在源码模式中安装依赖之后。</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">复制环境信息</span><span class="i18n-zh">复制环境信息</span></td>
+                    <td><span class="i18n-en">Copies the interpreter, the per-step status and the versions to the clipboard, ready for a bug report.</span><span class="i18n-zh">把解释器、各步骤状态与版本复制到剪贴板，便于提交问题反馈。</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="steps">
+            <h2><span class="i18n-en">Step by step</span><span class="i18n-zh">操作流程</span></h2>
+
+            <ol class="step-list">
+              <li><span class="i18n-en"><strong>Open the dialog</strong> and check the environment rows; every step should read <em>就绪</em>.</span><span class="i18n-zh"><strong>打开对话框</strong>并查看环境行，各步骤应显示「就绪」。</span></li>
+              <li><span class="i18n-en"><strong>Switch the language</strong> if you want the other interface language.</span><span class="i18n-zh"><strong>按需切换语言</strong>。</span></li>
+              <li><span class="i18n-en"><strong>Use the folder buttons</strong> whenever you need to drop in your own colour card, weights or reference table.</span><span class="i18n-zh"><strong>需要替换色卡、权重或参考表时</strong>，使用「在文件夹中显示」按钮打开目录。</span></li>
+              <li><span class="i18n-en"><strong>Reset advanced parameters</strong> if tuning made a step unreliable; reopen the application to apply it.</span><span class="i18n-zh"><strong>参数调整导致结果异常时</strong>，使用「重置全部高级参数」，并重新打开软件生效。</span></li>
+              <li><span class="i18n-en"><strong>Copy the environment report</strong> before reporting a problem.</span><span class="i18n-zh"><strong>反馈问题前</strong>先「复制环境信息」。</span></li>
+            </ol>
+          </section>
+        </article>
+
+        <nav class="doc-pager" aria-label="Documentation pages">
+          <a class="doc-pager--prev" href="panel-step4.html">
+            <span class="doc-pager__dir"><span class="i18n-en">Previous</span><span class="i18n-zh">上一篇</span></span>
+            <span class="doc-pager__title"><span class="i18n-en">Step 4 · Model interpretation</span><span class="i18n-zh">第 4 步 · 模型解释</span></span>
+          </a>
+          <a class="doc-pager--next" href="resources.html">
+            <span class="doc-pager__dir"><span class="i18n-en">Next</span><span class="i18n-zh">下一篇</span></span>
+            <span class="doc-pager__title"><span class="i18n-en">Resources &amp; support</span><span class="i18n-zh">资源与支持</span></span>
+          </a>
+        </nav>
+      </div>
+    </div>
+  </main>
+
+  <div class="doc-scrim" id="doc-scrim"></div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="brand-name">GenoPhe3D</span>
+        <p>
+          <span class="i18n-en">A genotype × phenotype 3D analysis platform for the MTRN-iPP project.</span>
+          <span class="i18n-zh">面向 MTRN-iPP 项目的基因型 × 表型三维分析平台。</span>
+        </p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="index.html"><span class="i18n-en">Documentation</span><span class="i18n-zh">文档首页</span></a>
+        <a href="install.html"><span class="i18n-en">Install</span><span class="i18n-zh">安装</span></a>
+        <a href="pipeline.html"><span class="i18n-en">Workflow</span><span class="i18n-zh">流程</span></a>
+        <a href="data.html"><span class="i18n-en">Data</span><span class="i18n-zh">数据</span></a>
+        <a href="../index.html"><span class="i18n-en">Website home</span><span class="i18n-zh">网站首页</span></a>
+        <a href="https://github.com/heidi-liu/GenoPhe3D" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+      <div class="footer-meta">
+        <span>© 2026 GenoPhe3D</span>
+        <span>MTRN-iPP · v1.0.0</span>
+      </div>
+    </div>
+  </footer>
+
+  <button class="to-top" id="to-top" aria-label="Back to top">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="Enlarged image">
+    <button class="lightbox__close" type="button" aria-label="Close">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <img src="" alt="" />
+    <p class="lightbox__caption"></p>
+  </div>
+
+  <script src="../js/i18n.js" defer></script>
+  <script src="../js/docs.js" defer></script>
+</body>
+</html>

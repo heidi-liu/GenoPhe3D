@@ -902,6 +902,22 @@ footer {
   max-width: 620px;
 }
 
+/* Link under the screenshot viewer that leads into the documentation. */
+.viewer-note {
+  margin: 14px 0 0;
+  font-size: 0.88rem;
+}
+
+.viewer-note a {
+  color: var(--accent);
+  font-weight: 600;
+  transition: color 180ms ease;
+}
+
+.viewer-note a:hover {
+  color: #fff;
+}
+
 /* Features */
 .features {
   display: grid;

@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Step 1 · Image segmentation panel · GenoPhe3D Documentation</title>
+<meta name="description" content="The Step 1 panel of GenoPhe3D: photo folder, two YOLO model weights, the segmentation and colour statistics parameters, and the results table." />
+<meta name="theme-color" content="#0a1120" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+<link rel="stylesheet" href="../css/styles.css" />
+<link rel="stylesheet" href="../css/i18n.css" />
+<link rel="stylesheet" href="../css/docs.css" />
+
+<script>
+  (function () {
+    try {
+      var chosen = new URLSearchParams(window.location.search).get("lang")
+        || window.localStorage.getItem("genophe3d-lang");
+      if (chosen === "zh") {
+        var root = document.documentElement;
+        root.setAttribute("data-lang", "zh");
+        root.setAttribute("lang", "zh-CN");
+      }
+    } catch (error) { /* English stands */ }
+  })();
+</script>
+</head>
+
+<body class="doc-page">
+  <div class="ambient" aria-hidden="true">
+    <span class="orb-wrap orb-wrap-a" data-speed="0.16"><span class="orb orb-a"></span></span>
+    <span class="orb-wrap orb-wrap-b" data-speed="0.26"><span class="orb orb-b"></span></span>
+    <span class="orb-wrap orb-wrap-c" data-speed="0.12"><span class="orb orb-c"></span></span>
+    <span class="orb-wrap orb-wrap-d" data-speed="0.22"><span class="orb orb-d"></span></span>
+  </div>
+  <div class="scroll-progress" aria-hidden="true"></div>
+
+  <header class="site-header" id="site-header">
+    <a class="brand" href="../index.html" aria-label="GenoPhe3D home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M9 3 C9 9.5 23 9.5 23 16 C23 22.5 9 22.5 9 29" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+        <path d="M23 3 C23 9.5 9 9.5 9 16 C9 22.5 23 22.5 23 29" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity="0.45" />
+      </svg>
+      <span class="brand-name">GenoPhe3D</span>
+    </a>
+
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="../index.html#overview"><span class="i18n-en">Overview</span><span class="i18n-zh">概览</span></a>
+      <a href="../index.html#workflow"><span class="i18n-en">Workflow</span><span class="i18n-zh">流程</span></a>
+      <a href="../index.html#screenshots"><span class="i18n-en">Screenshots</span><span class="i18n-zh">界面</span></a>
+      <a href="../index.html#features"><span class="i18n-en">Features</span><span class="i18n-zh">特性</span></a>
+      <a href="../index.html#download"><span class="i18n-en">Download</span><span class="i18n-zh">下载</span></a>
+      <a href="index.html" class="is-active"><span class="i18n-en">Docs</span><span class="i18n-zh">文档</span></a>
+    </nav>
+
+    <div class="header-actions">
+      <div class="lang-switch" role="group" aria-label="Language / 语言">
+        <button type="button" data-lang-btn="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang-btn="zh" aria-pressed="false" lang="zh-CN">中文</button>
+      </div>
+      <a class="button button-small button-primary" href="../index.html#download">
+        <span class="i18n-en">Download</span><span class="i18n-zh">下载</span>
+      </a>
+      <button class="menu-toggle" id="menu-toggle" aria-label="Open the documentation menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="doc-hero">
+      <div class="doc-hero__inner">
+        <nav class="doc-crumbs" aria-label="Breadcrumb">
+          <a href="../index.html">GenoPhe3D</a>
+          <span aria-hidden="true">/</span>
+          <a href="index.html"><span class="i18n-en">Documentation</span><span class="i18n-zh">文档</span></a>
+          <span aria-hidden="true">/</span>
+          <span><span class="i18n-en">Step 1 · Image segmentation</span><span class="i18n-zh">第 1 步 · 图像分割</span></span>
+        </nav>
+
+        <h1>
+          <span class="i18n-en">Step 1 · Image segmentation</span>
+          <span class="i18n-zh">第 1 步 · 图像分割</span>
+        </h1>
+        <p class="doc-hero__lede">
+          <span class="i18n-en">Turn a folder of ventral photographs into region masks, colour patches and <code>region_data.csv</code>.</span>
+          <span class="i18n-zh">把一整个文件夹的腹面照片处理成区域掩膜、颜色块与 <code>region_data.csv</code>。</span>
+        </p>
+      </div>
+    </section>
+
+    <div class="doc-shell">
+      <button class="doc-sidebar__toggle" id="doc-sidebar-toggle" aria-expanded="false" aria-controls="doc-sidebar" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+        <span class="i18n-en">Documentation menu</span><span class="i18n-zh">文档目录</span>
+      </button>
+
+      <aside class="doc-sidebar" id="doc-sidebar">
+        <div class="doc-sidebar__panel">
+          <p class="doc-nav-label doc-nav-title"><span class="i18n-en">Documentation</span><span class="i18n-zh">文档导航</span></p>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">The software</span><span class="i18n-zh">软件概况</span></p>
+            <ul>
+              <li><a href="index.html"><span class="i18n-en">Platform overview</span><span class="i18n-zh">平台概览</span></a></li>
+              <li><a href="install.html"><span class="i18n-en">Install &amp; first run</span><span class="i18n-zh">安装与首次使用</span></a></li>
+            </ul>
+          </div>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">Workflow and data</span><span class="i18n-zh">流程与数据</span></p>
+            <ul>
+              <li><a href="pipeline.html"><span class="i18n-en">Analysis workflow</span><span class="i18n-zh">分析流程</span></a></li>
+              <li><a href="data.html"><span class="i18n-en">Data types &amp; files</span><span class="i18n-zh">数据类型与文件</span></a></li>
+              <li><a href="reference.html"><span class="i18n-en">Reference data</span><span class="i18n-zh">参考数据与内置数据</span></a></li>
+            </ul>
+          </div>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">Interface and panels</span><span class="i18n-zh">界面与操作</span></p>
+            <ul>
+              <li><a href="tour.html"><span class="i18n-en">Interface overview</span><span class="i18n-zh">界面总览</span></a></li>
+              <li><a href="panel-projects.html"><span class="i18n-en">Project management</span><span class="i18n-zh">项目管理</span></a></li>
+              <li><a href="panel-step1.html" class="is-active"><span class="i18n-en">Step 1 · Image segmentation</span><span class="i18n-zh">第 1 步 · 图像分割</span></a></li>
+              <li><a href="panel-step2.html"><span class="i18n-en">Step 2 · Colour calibration</span><span class="i18n-zh">第 2 步 · 颜色校正</span></a></li>
+              <li><a href="panel-step3.html"><span class="i18n-en">Step 3 · Phenotype prediction</span><span class="i18n-zh">第 3 步 · 表型预测</span></a></li>
+              <li><a href="panel-step4.html"><span class="i18n-en">Step 4 · Model interpretation</span><span class="i18n-zh">第 4 步 · 模型解释</span></a></li>
+            </ul>
+          </div>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">Settings and resources</span><span class="i18n-zh">设置与资源</span></p>
+            <ul>
+              <li><a href="panel-settings.html"><span class="i18n-en">Settings &amp; environment</span><span class="i18n-zh">设置与环境</span></a></li>
+              <li><a href="resources.html"><span class="i18n-en">Resources &amp; support</span><span class="i18n-zh">资源与支持</span></a></li>
+              <li><a href="faq.html"><span class="i18n-en">FAQ</span><span class="i18n-zh">常见问题</span></a></li>
+            </ul>
+          </div>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">Appendix</span><span class="i18n-zh">附录（开发）</span></p>
+            <ul>
+              <li><a href="source.html"><span class="i18n-en">Run from source</span><span class="i18n-zh">从源码运行</span></a></li>
+              <li><a href="build.html"><span class="i18n-en">Build &amp; packaging</span><span class="i18n-zh">构建与打包</span></a></li>
+              <li><a href="notes.html"><span class="i18n-en">MTRN-iPP notes</span><span class="i18n-zh">MTRN-iPP 原始笔记</span></a></li>
+            </ul>
+          </div>
+          <nav class="doc-toc" aria-label="On this page">
+            <p class="doc-nav-label"><span class="i18n-en">On this page</span><span class="i18n-zh">本页目录</span></p>
+            <ul>
+              <li><a href="#purpose"><span class="i18n-en">What this panel does</span><span class="i18n-zh">面板作用</span></a></li>
+              <li><a href="#blocks"><span class="i18n-en">Blocks on the page</span><span class="i18n-zh">页面区块</span></a></li>
+              <li><a href="#inputs"><span class="i18n-en">Inputs</span><span class="i18n-zh">输入项</span></a></li>
+              <li><a href="#params"><span class="i18n-en">Parameters</span><span class="i18n-zh">参数说明</span></a></li>
+              <li><a href="#advanced"><span class="i18n-en">Advanced parameters</span><span class="i18n-zh">高级参数</span></a></li>
+              <li><a href="#steps"><span class="i18n-en">Step by step</span><span class="i18n-zh">操作流程</span></a></li>
+              <li><a href="#results"><span class="i18n-en">Results</span><span class="i18n-zh">结果与输出</span></a></li>
+              <li><a href="#notes"><span class="i18n-en">Things to know</span><span class="i18n-zh">注意事项</span></a></li>
+            </ul>
+          </nav>
+
+          <div class="doc-sidebar__actions">
+            <a class="doc-sidebar__link" href="pipeline.html#step1">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+              <span class="i18n-en">How segmentation works</span><span class="i18n-zh">分割原理</span>
+            </a>
+            <a class="doc-sidebar__link" href="panel-step2.html">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span class="i18n-en">Next: Step 2 panel</span><span class="i18n-zh">下一步：第 2 步面板</span>
+            </a>
+          </div>
+        </div>
+      </aside>
+
+      <div class="doc-article">
+        <article class="doc-card prose">
+          <section id="purpose">
+            <h2><span class="i18n-en">What this panel does</span><span class="i18n-zh">面板作用</span></h2>
+
+            <div class="i18n-en">
+              <p>Step 1 runs two YOLO segmentation models over every photo in a folder. One detects the three body regions (sole, margins, epipodium), the other detects surface patterns and splits them into deep and light. For each photo it writes the region masks, the representative colour patches and one row of statistics, and that table is what Step 2 consumes.</p>
+            </div>
+            <div class="i18n-zh">
+              <p>第 1 步对文件夹中的每张照片运行两个 YOLO 分割模型：一个检测三个身体区域（足底、唇边、上足），另一个检测表面斑纹并区分深色与浅色。对每张照片输出区域掩膜、代表性颜色块与一行统计结果，这张统计表就是第 2 步的输入。</p>
+            </div>
+
+            <figure class="figure reveal">
+              <div class="figure__frame">
+                <img src="../Shots/03-Segment.png" alt="Step 1 page: photo folder and output directory fields, the two model files, the run buttons, and the results area with masks, colour patches and area metrics" loading="lazy" decoding="async" />
+              </div>
+              <figcaption>
+                <span class="i18n-en"><strong>Step 1.</strong> Input fields and run buttons on top, the results area below with per-region masks, colours and area metrics.</span>
+                <span class="i18n-zh"><strong>第 1 步。</strong>上方为输入字段与运行按钮，下方结果区展示各区域掩膜、颜色与面积指标。</span>
+              </figcaption>
+            </figure>
+          </section>
+
+          <section id="blocks">
+            <h2><span class="i18n-en">Blocks on the page</span><span class="i18n-zh">页面区块</span></h2>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">Block</span><span class="i18n-zh">区块</span></th>
+                    <th><span class="i18n-en">Contents</span><span class="i18n-zh">内容</span></th>
+                    <th><span class="i18n-en">Purpose</span><span class="i18n-zh">作用</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="i18n-en">Header</span><span class="i18n-zh">页眉</span></td>
+                    <td><span class="i18n-en">Page title, run-state pill (<em>等待运行</em> / <em>正在分割图片…</em> / <em>结果已载入</em>)</span><span class="i18n-zh">页面标题、运行状态胶囊（<em>等待运行</em> / <em>正在分割图片…</em> / <em>结果已载入</em>）</span></td>
+                    <td><span class="i18n-en">Always shows whether this step has results</span><span class="i18n-zh">随时显示该步骤是否已有结果</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">Input card</span><span class="i18n-zh">输入卡片</span></td>
+                    <td><span class="i18n-en">Image folder, output directory, three-part model, pattern model, action buttons, parameter summary line, hints</span><span class="i18n-zh">图像文件夹、输出目录、三部位模型、斑纹模型、操作按钮、参数摘要行、提示信息</span></td>
+                    <td><span class="i18n-en">Everything needed to start a run</span><span class="i18n-zh">开始运行所需的全部内容</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">Advanced parameters</span><span class="i18n-zh">高级参数</span></td>
+                    <td><span class="i18n-en">Collapsible panel titled <em>高级参数（分割与颜色统计）</em></span><span class="i18n-zh">可折叠面板「高级参数（分割与颜色统计）」</span></td>
+                    <td><span class="i18n-en">File matching, inference thresholds, colour statistics and pattern rules</span><span class="i18n-zh">文件匹配、推理阈值、颜色统计与斑纹判定规则</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">Progress card</span><span class="i18n-zh">进度卡片</span></td>
+                    <td><span class="i18n-en">Progress bar, per-photo counter, cancel button</span><span class="i18n-zh">进度条、逐张计数、取消按钮</span></td>
+                    <td><span class="i18n-en">Appears while the step runs</span><span class="i18n-zh">运行期间显示</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">Results area</span><span class="i18n-zh">结果区</span></td>
+                    <td><span class="i18n-en">Sample table, region detail with masks and colour patches, area and pattern-share metrics, collapsible <em>其它中间结果</em></span><span class="i18n-zh">样本表格、含掩膜与颜色块的区域详情、面积与斑纹占比指标、可折叠的「其它中间结果」</span></td>
+                    <td><span class="i18n-en">Inspect the segmentation before continuing</span><span class="i18n-zh">在继续之前检查分割质量</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">Footer buttons</span><span class="i18n-zh">底部按钮</span></td>
+                    <td><span class="i18n-en"><em>导出 region_data.csv</em>, <em>下一步：颜色校正</em></span><span class="i18n-zh">「导出 region_data.csv」「下一步：颜色校正」</span></td>
+                    <td><span class="i18n-en">Export a copy, or move on with the paths already filled in</span><span class="i18n-zh">导出副本，或直接进入下一步（路径已自动填好）</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="inputs">
+            <h2><span class="i18n-en">Inputs</span><span class="i18n-zh">输入项</span></h2>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">Field</span><span class="i18n-zh">字段</span></th>
+                    <th><span class="i18n-en">Required</span><span class="i18n-zh">是否必填</span></th>
+                    <th><span class="i18n-en">Notes</span><span class="i18n-zh">说明</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="i18n-en">图像文件夹</span><span class="i18n-zh">图像文件夹</span></td>
+                    <td><span class="i18n-en">yes</span><span class="i18n-zh">必填</span></td>
+                    <td><span class="i18n-en">Folder of ventral photographs. The <em>示例照片</em> button fills in the bundled demo folder.</span><span class="i18n-zh">腹面照片文件夹。点击「示例照片」按钮可填入内置示例目录。</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">输出目录</span><span class="i18n-zh">输出目录</span></td>
+                    <td><span class="i18n-en">yes</span><span class="i18n-zh">必填</span></td>
+                    <td><span class="i18n-en">Where masks, colour patches and the CSV are written; created if missing, and filled in from the project.</span><span class="i18n-zh">掩膜、颜色块与 CSV 的保存目录；不存在时自动创建，默认由项目填入。</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">三部位模型</span><span class="i18n-zh">三部位模型</span></td>
+                    <td><span class="i18n-en">yes</span><span class="i18n-zh">必填</span></td>
+                    <td><span class="i18n-en">YOLO weights for sole, margins and epipodium (<code>threeparts_best.pt</code>).</span><span class="i18n-zh">足底、唇边与上足的 YOLO 权重（<code>threeparts_best.pt</code>）。</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">斑纹模型</span><span class="i18n-zh">斑纹模型</span></td>
+                    <td><span class="i18n-en">yes</span><span class="i18n-zh">必填</span></td>
+                    <td><span class="i18n-en">YOLO weights for surface patterns (<code>patterns_best.pt</code>).</span><span class="i18n-zh">表面斑纹的 YOLO 权重（<code>patterns_best.pt</code>）。</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="i18n-en">
+              <p>When a required field is empty the panel shows a warning strip listing exactly what is missing instead of failing mid-run.</p>
+            </div>
+            <div class="i18n-zh">
+              <p>必填字段为空时，面板会显示警告条并逐项列出缺少的内容，而不是在运行中途失败。</p>
+            </div>
+          </section>
+
+          <section id="params">
+            <h2><span class="i18n-en">Parameters</span><span class="i18n-zh">参数说明</span></h2>
+
+            <div class="i18n-en">
+              <p>The four fields above are the ones you normally touch. Everything below is grouped inside the collapsible <em>高级参数（分割与颜色统计）</em> panel; the defaults are the values validated for abalone foot muscle.</p>
+            </div>
+            <div class="i18n-zh">
+              <p>上面四个字段是日常需要设置的项。以下参数位于可折叠的「高级参数（分割与颜色统计）」面板中；默认值为针对鲍鱼足肌验证过的取值。</p>
+            </div>
+
+            <h3><span class="i18n-en">File matching</span><span class="i18n-zh">文件匹配</span></h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">Parameter</span><span class="i18n-zh">参数</span></th>
+                    <th><span class="i18n-en">Default</span><span class="i18n-zh">默认值</span></th>
+                    <th><span class="i18n-en">Meaning</span><span class="i18n-zh">含义</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td><span class="i18n-en">输入类型</span><span class="i18n-zh">输入类型</span></td><td><code>auto</code></td><td><span class="i18n-en"><code>auto</code> decides by itself, <code>dir</code> reads a folder, <code>file</code> reads a single image</span><span class="i18n-zh"><code>auto</code> 自动判断，<code>dir</code> 按目录读取，<code>file</code> 按单张图片读取</span></td></tr>
+                  <tr><td><span class="i18n-en">文件名模式</span><span class="i18n-zh">文件名模式</span></td><td><code>*-2</code></td><td><span class="i18n-en">Wildcard on the file name without extension; only names ending in <code>-2</code> are processed</span><span class="i18n-zh">不含扩展名的文件名通配符；只处理以 <code>-2</code> 结尾的文件名</span></td></tr>
+                  <tr><td><span class="i18n-en">图片扩展名</span><span class="i18n-zh">图片扩展名</span></td><td><code>jpg jpeg png</code></td><td><span class="i18n-en">Accepted extensions, space or comma separated; matching is case-sensitive</span><span class="i18n-zh">允许的扩展名，空格或逗号分隔；匹配区分大小写</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3><span class="i18n-en">Inference</span><span class="i18n-zh">推理</span></h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">Parameter</span><span class="i18n-zh">参数</span></th>
+                    <th><span class="i18n-en">Default</span><span class="i18n-zh">默认值</span></th>
+                    <th><span class="i18n-en">Range</span><span class="i18n-zh">范围</span></th>
+                    <th><span class="i18n-en">Meaning</span><span class="i18n-zh">含义</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td><span class="i18n-en">三部位置信度</span><span class="i18n-zh">三部位置信度</span></td><td>0.25</td><td>0&ndash;1</td><td><span class="i18n-en">Confidence threshold of the region model; higher is stricter</span><span class="i18n-zh">区域模型的置信度阈值，越高越严格</span></td></tr>
+                  <tr><td><span class="i18n-en">斑纹置信度</span><span class="i18n-zh">斑纹置信度</span></td><td>0.20</td><td>0&ndash;1</td><td><span class="i18n-en">Confidence threshold of the pattern model; lower it when faint light patterns are missed</span><span class="i18n-zh">斑纹模型的置信度阈值；浅色斑纹漏检时可适当降低</span></td></tr>
+                  <tr><td><span class="i18n-en">NMS IoU 阈值</span><span class="i18n-zh">NMS IoU 阈值</span></td><td>0.7</td><td>0&ndash;1</td><td><span class="i18n-en">Overlap threshold used to filter duplicate detections</span><span class="i18n-zh">重叠结果的筛选阈值</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3><span class="i18n-en">Output</span><span class="i18n-zh">输出</span></h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">Parameter</span><span class="i18n-zh">参数</span></th>
+                    <th><span class="i18n-en">Default</span><span class="i18n-zh">默认值</span></th>
+                    <th><span class="i18n-en">Meaning</span><span class="i18n-zh">含义</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td><span class="i18n-en">CSV 文件名</span><span class="i18n-zh">CSV 文件名</span></td><td><code>region_data.csv</code></td><td><span class="i18n-en">Name of the summary table that Step 2 reads</span><span class="i18n-zh">第 2 步读取的汇总表文件名</span></td></tr>
+                  <tr><td><span class="i18n-en">追加写入 CSV</span><span class="i18n-zh">追加写入 CSV</span></td><td><span class="i18n-en">off</span><span class="i18n-zh">关闭</span></td><td><span class="i18n-en">When on, new rows are appended instead of overwriting previous results</span><span class="i18n-zh">打开后在已有文件末尾追加，而不是覆盖之前的结果</span></td></tr>
+                  <tr><td><span class="i18n-en">色块边长</span><span class="i18n-zh">色块边长</span></td><td>100 px</td><td><span class="i18n-en">Size of the representative colour patch images</span><span class="i18n-zh">代表性颜色块图片的边长</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3><span class="i18n-en">Colour statistics</span><span class="i18n-zh">颜色统计</span></h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">Parameter</span><span class="i18n-zh">参数</span></th>
+                    <th><span class="i18n-en">Default</span><span class="i18n-zh">默认值</span></th>
+                    <th><span class="i18n-en">Meaning</span><span class="i18n-zh">含义</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td><span class="i18n-en">极暗阈值</span><span class="i18n-zh">极暗阈值</span></td><td>25</td><td><span class="i18n-en">Pixels darker than this are ignored when a colour is computed; 0 disables the filter</span><span class="i18n-zh">亮度低于该值的像素不参与颜色统计；0 表示不过滤</span></td></tr>
+                  <tr><td><span class="i18n-en">分箱大小</span><span class="i18n-zh">分箱大小</span></td><td>16</td><td><span class="i18n-en">Quantisation step that groups similar colours together</span><span class="i18n-zh">把相近颜色归为同一分组的量化步长</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3><span class="i18n-en">Pattern rules</span><span class="i18n-zh">斑纹判定</span></h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">Parameter</span><span class="i18n-zh">参数</span></th>
+                    <th><span class="i18n-en">Default</span><span class="i18n-zh">默认值</span></th>
+                    <th><span class="i18n-en">Meaning</span><span class="i18n-zh">含义</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td><span class="i18n-en">斑纹模式</span><span class="i18n-zh">斑纹模式</span></td><td><code>split</code></td><td><span class="i18n-en"><code>split</code> separates deep and light patterns (recommended); <code>deep</code> or <code>light</code> run only one rule</span><span class="i18n-zh"><code>split</code> 同时分离深色与浅色斑纹（推荐）；<code>deep</code> 或 <code>light</code> 只运行其中一种</span></td></tr>
+                  <tr><td><span class="i18n-en">深浅亮度差</span><span class="i18n-zh">深浅亮度差</span></td><td>8.0</td><td><span class="i18n-en">Pixels below &laquo;non-pattern median brightness &minus; threshold&raquo; count as deep patterns</span><span class="i18n-zh">L 通道低于「非斑纹中位亮度 − 阈值」的像素判为深色斑纹</span></td></tr>
+                  <tr><td><span class="i18n-en">深色取色方式</span><span class="i18n-zh">深色取色方式</span></td><td><code>nth_darkest</code></td><td><span class="i18n-en"><code>nth_darkest</code> takes the n-th darkest colour (avoids shadows); <code>dominant</code> takes the most common colour</span><span class="i18n-zh"><code>nth_darkest</code> 取第 N 黑（可避开阴影）；<code>dominant</code> 取主色</span></td></tr>
+                  <tr><td><span class="i18n-en">取第几黑</span><span class="i18n-zh">取第几黑</span></td><td>2</td><td><span class="i18n-en">1 = darkest, 2 = second darkest (validated setting)</span><span class="i18n-zh">1 表示最黑，2 表示第二黑（已验证取值）</span></td></tr>
+                  <tr><td><span class="i18n-en">色组最小像素</span><span class="i18n-zh">色组最小像素</span></td><td>100</td><td><span class="i18n-en">Colour groups smaller than this are ignored as noise before the ranking</span><span class="i18n-zh">参与排序前忽略像素数小于该值的颜色组，视为噪点</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="advanced">
+            <h2><span class="i18n-en">Advanced parameters</span><span class="i18n-zh">高级参数</span></h2>
+
+            <div class="i18n-en">
+              <p>These two groups only matter when you change the imaging setup or work with a different species. They are collapsed by default and each field carries a tooltip in the application.</p>
+            </div>
+            <div class="i18n-zh">
+              <p>以下两组参数仅在更换拍摄方案或更换物种时才需要调整，默认折叠；每个字段在软件中都有提示说明。</p>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">Group</span><span class="i18n-zh">分组</span></th>
+                    <th><span class="i18n-en">Parameter</span><span class="i18n-zh">参数</span></th>
+                    <th><span class="i18n-en">Default</span><span class="i18n-zh">默认值</span></th>
+                    <th><span class="i18n-en">Meaning</span><span class="i18n-zh">含义</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td rowspan="3"><span class="i18n-en">Deep patterns</span><span class="i18n-zh">深色斑纹（高级）</span></td><td><span class="i18n-en">深色 kmeans k</span><span class="i18n-zh">深色 kmeans k</span></td><td>2</td><td><span class="i18n-en">Cluster count for deep-pattern colour grouping</span><span class="i18n-zh">深色斑纹颜色聚类的 k 值</span></td></tr>
+                  <tr><td><span class="i18n-en">深色纹理阈值</span><span class="i18n-zh">深色纹理阈值</span></td><td>1.10</td><td><span class="i18n-en">Flips the assignment when the non-pattern standard deviation exceeds the pattern one by this ratio</span><span class="i18n-zh">非斑纹标准差超过斑纹标准差该倍数时翻转判定</span></td></tr>
+                  <tr><td><span class="i18n-en">深色最小像素</span><span class="i18n-zh">深色最小像素</span></td><td>300</td><td><span class="i18n-en">Texture flipping is only allowed above this pixel count</span><span class="i18n-zh">仅当像素数超过该值时才允许纹理翻转</span></td></tr>
+                  <tr><td rowspan="7"><span class="i18n-en">Light patterns</span><span class="i18n-zh">浅色斑纹（高级）</span></td><td><span class="i18n-en">浅色 kmeans k</span><span class="i18n-zh">浅色 kmeans k</span></td><td>3</td><td><span class="i18n-en">Cluster count for light-pattern colour grouping</span><span class="i18n-zh">浅色斑纹颜色聚类的 k 值</span></td></tr>
+                  <tr><td><span class="i18n-en">浅色合并距离</span><span class="i18n-zh">浅色合并距离</span></td><td>12.0</td><td><span class="i18n-en">Cluster centres closer than this in Lab space are merged</span><span class="i18n-zh">Lab 空间中距离小于该值的聚类中心会被合并</span></td></tr>
+                  <tr><td><span class="i18n-en">浅色最小面积</span><span class="i18n-zh">浅色最小面积</span></td><td>200</td><td><span class="i18n-en">Connected components smaller than this are dropped</span><span class="i18n-zh">连通域面积小于该值的部分被剔除</span></td></tr>
+                  <tr><td><span class="i18n-en">浅色纹理翻转</span><span class="i18n-zh">浅色纹理翻转</span></td><td><span class="i18n-en">off</span><span class="i18n-zh">关闭</span></td><td><span class="i18n-en">Enable only if light patterns are consistently selected the wrong way round</span><span class="i18n-zh">仅在浅色斑纹经常选反时才打开</span></td></tr>
+                  <tr><td><span class="i18n-en">浅色纹理阈值</span><span class="i18n-zh">浅色纹理阈值</span></td><td>1.08</td><td><span class="i18n-en">Flip criterion for light patterns</span><span class="i18n-zh">浅色斑纹的翻转判据阈值</span></td></tr>
+                  <tr><td><span class="i18n-en">浅色最小像素</span><span class="i18n-zh">浅色最小像素</span></td><td>500</td><td><span class="i18n-en">Minimum pixel count before a light flip is allowed</span><span class="i18n-zh">允许浅色翻转所需的最小像素数</span></td></tr>
+                  <tr><td><span class="i18n-en">seed 保护阈值</span><span class="i18n-zh">seed 保护阈值</span></td><td>0.35</td><td><span class="i18n-en">Above this seed overlap the flip is suppressed</span><span class="i18n-zh">seed 重叠比例高于该值时禁止翻转</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="steps">
+            <h2><span class="i18n-en">Step by step</span><span class="i18n-zh">操作流程</span></h2>
+
+            <ol class="step-list">
+              <li><span class="i18n-en"><strong>Open a project first.</strong> The output directory is filled in from the project; without a project you would have to type it.</span><span class="i18n-zh"><strong>先打开一个项目。</strong>输出目录由项目自动填入；没有项目时就需要手工输入。</span></li>
+              <li><span class="i18n-en"><strong>Choose the photo folder</strong> with the browse button &mdash; or press <em>示例照片</em> to use the 20 bundled demo images.</span><span class="i18n-zh"><strong>选择照片文件夹</strong>；也可点击「示例照片」使用内置的 20 张示例图。</span></li>
+              <li><span class="i18n-en"><strong>Confirm the two model files</strong> point at the built-in <code>.pt</code> weights (they are pre-filled from the data folder).</span><span class="i18n-zh"><strong>确认两个模型文件</strong>指向内置的 <code>.pt</code> 权重（默认已从数据目录填入）。</span></li>
+              <li><span class="i18n-en"><strong>Press <em>开始分割</em>.</strong> A progress card appears with a per-photo counter; <span class="kbd">⌘</span>/<span class="kbd">Ctrl</span> + <span class="kbd">L</span> shows the underlying log.</span><span class="i18n-zh"><strong>点击「开始分割」。</strong>出现进度卡片并逐张计数；可用 <span class="kbd">⌘</span>/<span class="kbd">Ctrl</span> + <span class="kbd">L</span> 查看底层日志。</span></li>
+              <li><span class="i18n-en"><strong>Review the results area:</strong> pick a sample, check the masks and colour patches, and look at the area metrics and pattern share.</span><span class="i18n-zh"><strong>检查结果区：</strong>选择样本，查看掩膜与颜色块，并核对面积指标与斑纹占比。</span></li>
+              <li><span class="i18n-en"><strong>Export if needed</strong> (<em>导出 region_data.csv</em>) and press <em>下一步：颜色校正</em> &mdash; the Step 2 input is filled in automatically.</span><span class="i18n-zh"><strong>需要时导出</strong>（「导出 region_data.csv」），然后点击「下一步：颜色校正」，第 2 步的输入会自动填好。</span></li>
+            </ol>
+          </section>
+
+          <section id="results">
+            <h2><span class="i18n-en">Results</span><span class="i18n-zh">结果与输出</span></h2>
+
+            <div class="i18n-en">
+              <p>The results area is organised by sample: the table lists every processed photo with a status, and selecting a row shows that sample's regions with the mask, the representative colour and the numbers behind them.</p>
+            </div>
+            <div class="i18n-zh">
+              <p>结果区以样本为单位组织：表格列出每张已处理照片及其状态，选中某一行即可查看该样本各区域的掩膜、代表性颜色与对应数值。</p>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">Output</span><span class="i18n-zh">输出</span></th>
+                    <th><span class="i18n-en">Where</span><span class="i18n-zh">位置</span></th>
+                    <th><span class="i18n-en">Contents</span><span class="i18n-zh">内容</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>region_data.csv</code></td><td><span class="i18n-en">output directory</span><span class="i18n-zh">输出目录</span></td><td><span class="i18n-en">One row per photo: areas, camera colours and pattern shares &mdash; see <a href="data.html#region-data">column reference</a></span><span class="i18n-zh">每张照片一行：面积、相机颜色与斑纹占比，见<a href="data.html#region-data">列说明</a></span></td></tr>
+                  <tr><td><code>&lt;sample&gt;_full_mask.png</code></td><td><span class="i18n-en">output directory</span><span class="i18n-zh">输出目录</span></td><td><span class="i18n-en">Whole-foot mask</span><span class="i18n-zh">整体足部掩膜</span></td></tr>
+                  <tr><td><code>&lt;sample&gt;_&lt;region&gt;_only.png</code></td><td><span class="i18n-en">output directory</span><span class="i18n-zh">输出目录</span></td><td><span class="i18n-en">Region cut-outs for sole, margins, epipodium, patterns and non-pattern areas</span><span class="i18n-zh">足底、唇边、上足、斑纹与非斑纹区域的抠图</span></td></tr>
+                  <tr><td><code>&lt;sample&gt;_&lt;region&gt;_color_patch.png</code></td><td><span class="i18n-en">output directory</span><span class="i18n-zh">输出目录</span></td><td><span class="i18n-en">Representative colour of each region</span><span class="i18n-zh">各区域的代表性颜色块</span></td></tr>
+                  <tr><td><span class="i18n-en">CSV preview</span><span class="i18n-zh">CSV 预览</span></td><td><span class="i18n-en"><em>查看 CSV</em> in the results area</span><span class="i18n-zh">结果区的「查看 CSV」</span></td><td><span class="i18n-en">Read the table without leaving the application</span><span class="i18n-zh">无需离开软件即可查看表格内容</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="notes">
+            <h2><span class="i18n-en">Things to know</span><span class="i18n-zh">注意事项</span></h2>
+
+            <div class="callout callout--tip">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-3.5 10.9V17h7v-3.1A6 6 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 20.5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <div>
+                <h4><span class="i18n-en">Try it on the demo photos first</span><span class="i18n-zh">先用示例照片试一次</span></h4>
+                <p><span class="i18n-en">A run over the 20 bundled photos takes a few minutes on a laptop and shows exactly what the masks and colour patches look like before you point the step at your own set.</span><span class="i18n-zh">笔记本上处理 20 张内置照片只需几分钟，可以先把掩膜与颜色块的效果看清楚，再指向自己的数据集。</span></p>
+              </div>
+            </div>
+
+            <div class="callout callout--warn">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 3 20h18L12 4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1" fill="currentColor"/></svg>
+              <div>
+                <h4><span class="i18n-en">File name rules decide what gets processed</span><span class="i18n-zh">文件名规则决定哪些照片会被处理</span></h4>
+                <p><span class="i18n-en">With the default pattern <code>*-2</code>, a file named <code>sample-1.png</code> is skipped. Extensions are matched case-sensitively, so <code>.JPG</code> may be ignored &mdash; rename in lower case if a photo is missing from the results.</span><span class="i18n-zh">使用默认模式 <code>*-2</code> 时，<code>sample-1.png</code> 会被跳过。扩展名匹配区分大小写，因此 <code>.JPG</code> 可能被忽略；若结果中缺少某张照片，请改为小写扩展名。</span></p>
+              </div>
+            </div>
+
+            <div class="callout callout--plain">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v6l4 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+              <div>
+                <h4><span class="i18n-en">Re-running overwrites unless you append</span><span class="i18n-zh">重跑会覆盖，除非开启追加</span></h4>
+                <p><span class="i18n-en">By default a new run replaces <code>region_data.csv</code> and the figures with the same names. Turn on <em>追加写入 CSV</em> when you want to accumulate several photo batches in one table.</span><span class="i18n-zh">默认情况下重跑会覆盖同名的 <code>region_data.csv</code> 与图件。若希望把多批照片累积到同一张表中，请打开「追加写入 CSV」。</span></p>
+              </div>
+            </div>
+
+            <div class="callout callout--plain">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+              <div>
+                <h4><span class="i18n-en">Colors here are camera colours</span><span class="i18n-zh">这里的颜色是相机颜色</span></h4>
+                <p><span class="i18n-en">The HEX values in this table still carry the exposure and white-balance of the photo. They become CIE L*a*b* phenotypes only after Step 2.</span><span class="i18n-zh">该表中的 HEX 数值仍包含照片的曝光与白平衡偏差，只有经过第 2 步才会成为 CIE L*a*b* 表型。</span></p>
+              </div>
+            </div>
+          </section>
+        </article>
+
+        <nav class="doc-pager" aria-label="Documentation pages">
+          <a class="doc-pager--prev" href="panel-projects.html">
+            <span class="doc-pager__dir"><span class="i18n-en">Previous</span><span class="i18n-zh">上一篇</span></span>
+            <span class="doc-pager__title"><span class="i18n-en">Project management</span><span class="i18n-zh">项目管理</span></span>
+          </a>
+          <a class="doc-pager--next" href="panel-step2.html">
+            <span class="doc-pager__dir"><span class="i18n-en">Next</span><span class="i18n-zh">下一篇</span></span>
+            <span class="doc-pager__title"><span class="i18n-en">Step 2 · Colour calibration</span><span class="i18n-zh">第 2 步 · 颜色校正</span></span>
+          </a>
+        </nav>
+      </div>
+    </div>
+  </main>
+
+  <div class="doc-scrim" id="doc-scrim"></div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="brand-name">GenoPhe3D</span>
+        <p>
+          <span class="i18n-en">A genotype × phenotype 3D analysis platform for the MTRN-iPP project.</span>
+          <span class="i18n-zh">面向 MTRN-iPP 项目的基因型 × 表型三维分析平台。</span>
+        </p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="index.html"><span class="i18n-en">Documentation</span><span class="i18n-zh">文档首页</span></a>
+        <a href="install.html"><span class="i18n-en">Install</span><span class="i18n-zh">安装</span></a>
+        <a href="pipeline.html"><span class="i18n-en">Workflow</span><span class="i18n-zh">流程</span></a>
+        <a href="data.html"><span class="i18n-en">Data</span><span class="i18n-zh">数据</span></a>
+        <a href="../index.html"><span class="i18n-en">Website home</span><span class="i18n-zh">网站首页</span></a>
+        <a href="https://github.com/heidi-liu/GenoPhe3D" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+      <div class="footer-meta">
+        <span>© 2026 GenoPhe3D</span>
+        <span>MTRN-iPP · v1.0.0</span>
+      </div>
+    </div>
+  </footer>
+
+  <button class="to-top" id="to-top" aria-label="Back to top">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="Enlarged image">
+    <button class="lightbox__close" type="button" aria-label="Close">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <img src="" alt="" />
+    <p class="lightbox__caption"></p>
+  </div>
+
+  <script src="../js/i18n.js" defer></script>
+  <script src="../js/docs.js" defer></script>
+</body>
+</html>

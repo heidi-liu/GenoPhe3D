@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Build &amp; packaging · GenoPhe3D Documentation</title>
+<meta name="description" content="How the GenoPhe3D desktop installers are produced: PyInstaller specs, the payload master, the GitHub Actions workflow, size reduction and the verification checklist." />
+<meta name="theme-color" content="#0a1120" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+<link rel="stylesheet" href="../css/styles.css" />
+<link rel="stylesheet" href="../css/i18n.css" />
+<link rel="stylesheet" href="../css/docs.css" />
+
+<script>
+  (function () {
+    try {
+      var chosen = new URLSearchParams(window.location.search).get("lang")
+        || window.localStorage.getItem("genophe3d-lang");
+      if (chosen === "zh") {
+        var root = document.documentElement;
+        root.setAttribute("data-lang", "zh");
+        root.setAttribute("lang", "zh-CN");
+      }
+    } catch (error) { /* English stands */ }
+  })();
+</script>
+</head>
+
+<body class="doc-page">
+  <div class="ambient" aria-hidden="true">
+    <span class="orb-wrap orb-wrap-a" data-speed="0.16"><span class="orb orb-a"></span></span>
+    <span class="orb-wrap orb-wrap-b" data-speed="0.26"><span class="orb orb-b"></span></span>
+    <span class="orb-wrap orb-wrap-c" data-speed="0.12"><span class="orb orb-c"></span></span>
+    <span class="orb-wrap orb-wrap-d" data-speed="0.22"><span class="orb orb-d"></span></span>
+  </div>
+  <div class="scroll-progress" aria-hidden="true"></div>
+
+  <header class="site-header" id="site-header">
+    <a class="brand" href="../index.html" aria-label="GenoPhe3D home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M9 3 C9 9.5 23 9.5 23 16 C23 22.5 9 22.5 9 29" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+        <path d="M23 3 C23 9.5 9 9.5 9 16 C9 22.5 23 22.5 23 29" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity="0.45" />
+      </svg>
+      <span class="brand-name">GenoPhe3D</span>
+    </a>
+
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="../index.html#overview"><span class="i18n-en">Overview</span><span class="i18n-zh">概览</span></a>
+      <a href="../index.html#workflow"><span class="i18n-en">Workflow</span><span class="i18n-zh">流程</span></a>
+      <a href="../index.html#screenshots"><span class="i18n-en">Screenshots</span><span class="i18n-zh">界面</span></a>
+      <a href="../index.html#features"><span class="i18n-en">Features</span><span class="i18n-zh">特性</span></a>
+      <a href="../index.html#download"><span class="i18n-en">Download</span><span class="i18n-zh">下载</span></a>
+      <a href="index.html" class="is-active"><span class="i18n-en">Docs</span><span class="i18n-zh">文档</span></a>
+    </nav>
+
+    <div class="header-actions">
+      <div class="lang-switch" role="group" aria-label="Language / 语言">
+        <button type="button" data-lang-btn="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang-btn="zh" aria-pressed="false" lang="zh-CN">中文</button>
+      </div>
+      <a class="button button-small button-primary" href="../index.html#download">
+        <span class="i18n-en">Download</span><span class="i18n-zh">下载</span>
+      </a>
+      <button class="menu-toggle" id="menu-toggle" aria-label="Open the documentation menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="doc-hero">
+      <div class="doc-hero__inner">
+        <nav class="doc-crumbs" aria-label="Breadcrumb">
+          <a href="../index.html">GenoPhe3D</a>
+          <span aria-hidden="true">/</span>
+          <a href="index.html"><span class="i18n-en">Documentation</span><span class="i18n-zh">文档</span></a>
+          <span aria-hidden="true">/</span>
+          <span><span class="i18n-en">Build &amp; packaging</span><span class="i18n-zh">构建与打包</span></span>
+        </nav>
+
+        <h1>
+          <span class="i18n-en">Build and packaging</span>
+          <span class="i18n-zh">构建与打包</span>
+        </h1>
+        <p class="doc-hero__lede">
+          <span class="i18n-en">How a user gets an installer that runs without Python installed: the payload master, the three PyInstaller specs, the CI workflow, size control and the pre-release verification checklist.</span>
+          <span class="i18n-zh">如何产出「用户机器无需安装 Python 即可运行」的安装包：母本数据、三份 PyInstaller spec、CI 工作流、体积控制与发布前验证清单。</span>
+        </p>
+
+        <div class="doc-hero__meta">
+          <a class="doc-chip" href="#ci"><span class="i18n-en">CI workflow</span><span class="i18n-zh">CI 流程</span></a>
+          <a class="doc-chip" href="#verify"><span class="i18n-en">Verification checklist</span><span class="i18n-zh">验证清单</span></a>
+          <a class="doc-chip" href="https://github.com/heidi-liu/GenoPhe3D/blob/main/docs/BUILD.md" target="_blank" rel="noopener">
+            <span class="i18n-en">Full BUILD.md</span><span class="i18n-zh">完整 BUILD.md</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <div class="doc-shell">
+      <button class="doc-sidebar__toggle" id="doc-sidebar-toggle" aria-expanded="false" aria-controls="doc-sidebar" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+        <span class="i18n-en">Documentation menu</span><span class="i18n-zh">文档目录</span>
+      </button>
+
+      <aside class="doc-sidebar" id="doc-sidebar">
+        <div class="doc-sidebar__panel">
+          <p class="doc-nav-label doc-nav-title"><span class="i18n-en">Documentation</span><span class="i18n-zh">文档导航</span></p>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">The software</span><span class="i18n-zh">软件概况</span></p>
+            <ul>
+              <li><a href="index.html"><span class="i18n-en">Platform overview</span><span class="i18n-zh">平台概览</span></a></li>
+              <li><a href="install.html"><span class="i18n-en">Install &amp; first run</span><span class="i18n-zh">安装与首次使用</span></a></li>
+            </ul>
+          </div>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">Workflow and data</span><span class="i18n-zh">流程与数据</span></p>
+            <ul>
+              <li><a href="pipeline.html"><span class="i18n-en">Analysis workflow</span><span class="i18n-zh">分析流程</span></a></li>
+              <li><a href="data.html"><span class="i18n-en">Data types &amp; files</span><span class="i18n-zh">数据类型与文件</span></a></li>
+              <li><a href="reference.html"><span class="i18n-en">Reference data</span><span class="i18n-zh">参考数据与内置数据</span></a></li>
+            </ul>
+          </div>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">Interface and panels</span><span class="i18n-zh">界面与操作</span></p>
+            <ul>
+              <li><a href="tour.html"><span class="i18n-en">Interface overview</span><span class="i18n-zh">界面总览</span></a></li>
+              <li><a href="panel-projects.html"><span class="i18n-en">Project management</span><span class="i18n-zh">项目管理</span></a></li>
+              <li><a href="panel-step1.html"><span class="i18n-en">Step 1 · Image segmentation</span><span class="i18n-zh">第 1 步 · 图像分割</span></a></li>
+              <li><a href="panel-step2.html"><span class="i18n-en">Step 2 · Colour calibration</span><span class="i18n-zh">第 2 步 · 颜色校正</span></a></li>
+              <li><a href="panel-step3.html"><span class="i18n-en">Step 3 · Phenotype prediction</span><span class="i18n-zh">第 3 步 · 表型预测</span></a></li>
+              <li><a href="panel-step4.html"><span class="i18n-en">Step 4 · Model interpretation</span><span class="i18n-zh">第 4 步 · 模型解释</span></a></li>
+            </ul>
+          </div>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">Settings and resources</span><span class="i18n-zh">设置与资源</span></p>
+            <ul>
+              <li><a href="panel-settings.html"><span class="i18n-en">Settings &amp; environment</span><span class="i18n-zh">设置与环境</span></a></li>
+              <li><a href="resources.html"><span class="i18n-en">Resources &amp; support</span><span class="i18n-zh">资源与支持</span></a></li>
+              <li><a href="faq.html"><span class="i18n-en">FAQ</span><span class="i18n-zh">常见问题</span></a></li>
+            </ul>
+          </div>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">Appendix</span><span class="i18n-zh">附录（开发）</span></p>
+            <ul>
+              <li><a href="source.html"><span class="i18n-en">Run from source</span><span class="i18n-zh">从源码运行</span></a></li>
+              <li><a href="build.html" class="is-active"><span class="i18n-en">Build &amp; packaging</span><span class="i18n-zh">构建与打包</span></a></li>
+              <li><a href="notes.html"><span class="i18n-en">MTRN-iPP notes</span><span class="i18n-zh">MTRN-iPP 原始笔记</span></a></li>
+            </ul>
+          </div>
+
+          <nav class="doc-toc" aria-label="On this page">
+            <p class="doc-nav-label"><span class="i18n-en">On this page</span><span class="i18n-zh">本页目录</span></p>
+            <ul>
+              <li><a href="#principles"><span class="i18n-en">How packaging works</span><span class="i18n-zh">打包原理</span></a></li>
+              <li><a href="#environment"><span class="i18n-en">Build environment</span><span class="i18n-zh">构建环境</span></a></li>
+              <li><a href="#ci"><span class="i18n-en">CI workflow</span><span class="i18n-zh">CI 工作流</span></a></li>
+              <li><a href="#macos">macOS</a></li>
+              <li><a href="#windows">Windows</a></li>
+              <li><a href="#linux">Linux</a></li>
+              <li><a href="#size"><span class="i18n-en">Content and size</span><span class="i18n-zh">打包内容与体积</span></a></li>
+              <li><a href="#verify"><span class="i18n-en">Verification checklist</span><span class="i18n-zh">验证清单</span></a></li>
+              <li><a href="#troubleshooting"><span class="i18n-en">Known failure modes</span><span class="i18n-zh">已知故障模式</span></a></li>
+            </ul>
+          </nav>
+
+          <div class="doc-sidebar__actions">
+            <a class="doc-sidebar__link" href="source.html">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l-6-6 6-6M15 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span class="i18n-en">Running from source</span><span class="i18n-zh">从源码运行</span>
+            </a>
+            <a class="doc-sidebar__link" href="https://github.com/heidi-liu/GenoPhe3D/blob/main/docs/BUILD.md" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span class="i18n-en">BUILD.md source</span><span class="i18n-zh">BUILD.md 原文</span>
+            </a>
+          </div>
+        </div>
+      </aside>
+
+      <div class="doc-article">
+        <article class="doc-card prose">
+          <section id="principles">
+            <h2><span class="i18n-en">How packaging works</span><span class="i18n-zh">打包原理</span></h2>
+
+            <div class="i18n-en">
+              <p>One executable carries several roles. The packaged build has no separate Python interpreter, so an analysis step is run by starting the application again with different arguments.</p>
+            </div>
+            <div class="i18n-zh">
+              <p>同一个可执行文件承担多种角色。安装包内没有独立的 Python 解释器，因此分析步骤通过「以不同参数重新启动自身」来运行。</p>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">Invocation</span><span class="i18n-zh">启动方式</span></th>
+                    <th><span class="i18n-en">Role</span><span class="i18n-zh">作用</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>GenoPhe3D</code></td><td><span class="i18n-en">Open the graphical interface</span><span class="i18n-zh">打开图形界面</span></td></tr>
+                  <tr><td><code>GenoPhe3D --run-pipeline genophe3d.pipeline.…</code></td><td><span class="i18n-en">Run one analysis step as a subprocess</span><span class="i18n-zh">作为子进程运行某一个分析步骤</span></td></tr>
+                  <tr><td><code>GenoPhe3D --probe-env</code></td><td><span class="i18n-en">Print a JSON self-check of the analysis environment</span><span class="i18n-zh">输出分析环境自检 JSON</span></td></tr>
+                  <tr><td><code>GenoPhe3D --install-data</code></td><td><span class="i18n-en">Prepare built-in data and demo photos (called by the installer)</span><span class="i18n-zh">准备内置数据与示例照片（安装脚本调用）</span></td></tr>
+                  <tr><td><code>GenoPhe3D --self-test &lt;dir&gt;</code></td><td><span class="i18n-en">Render the pages offscreen and self-check the bundle</span><span class="i18n-zh">离屏渲染各页面并自检安装包</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="callout callout--warn">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 3 20h18L12 4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1" fill="currentColor"/></svg>
+              <div>
+                <h4><span class="i18n-en">Never point a packaged build at an external interpreter</span><span class="i18n-zh">不要为安装包版本指定外部解释器</span></h4>
+                <p><span class="i18n-en">In packaged mode the settings dialog shows the interpreter row as built in and disabled. The subprocess entry point in <code>genophe3d/core/runtime.py</code> expects that.</span><span class="i18n-zh">在安装包模式中，设置对话框把解释器一行显示为内置且不可编辑，<code>genophe3d/core/runtime.py</code> 的子进程入口依赖这一设定。</span></p>
+              </div>
+            </div>
+
+            <h3><span class="i18n-en">Payload master and runtime data folder</span><span class="i18n-zh">母本数据与运行时数据目录</span></h3>
+
+            <div class="i18n-en">
+              <p>The bundle contains one read-only copy of the built-in data, assembled by <code>tools/gather_payload.py</code> from its original locations in the repository:</p>
+            </div>
+            <div class="i18n-zh">
+              <p>安装包中只包含一份只读的内置数据母本，由 <code>tools/gather_payload.py</code> 从仓库中的原始位置汇集而成：</p>
+            </div>
+
+            <pre data-lang="text"><code>payload/
+  builtin/            models, colour card, region reference table,
+                      reference/candidate genotypes and phenotypes,
+                      a trained model, SHAP table, sampled GWAS results
+  demo/step1_images/  20 sample photographs</code></pre>
+
+            <div class="i18n-en">
+              <p>On first start &mdash; or when the installer calls <code>--install-data</code> &mdash; that master is copied into the editable data folder next to the installed application, and only that copy is used afterwards.</p>
+            </div>
+            <div class="i18n-zh">
+              <p>首次启动时（或安装脚本调用 <code>--install-data</code> 时），母本会被复制到程序同级的可编辑数据文件夹，此后界面只使用这份副本。</p>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">Platform</span><span class="i18n-zh">平台</span></th>
+                    <th><span class="i18n-en">Data folder</span><span class="i18n-zh">数据目录</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>macOS</td><td><code>&lt;GenoPhe3D.app location&gt;/GenoPhe3D-Data</code> <span class="i18n-en">&mdash; deliberately outside the bundle, so the signature stays valid</span><span class="i18n-zh">——刻意放在 .app 之外，以免破坏签名</span></td></tr>
+                  <tr><td>Windows</td><td><code>&lt;install dir&gt;\GenoPhe3D-Data</code> <span class="i18n-en">&mdash; prepared by the installer</span><span class="i18n-zh">——由安装向导准备</span></td></tr>
+                  <tr><td>Linux</td><td><code>&lt;install dir&gt;/GenoPhe3D-Data</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="i18n-en">
+              <p>If the install folder cannot be written to, the data folder falls back to the system user-data directory, and <code>GENOPHE3D_DATA_HOME</code> overrides the location entirely. See <code>genophe3d/core/datastore.py</code>. Uninstalling removes the install directory; the Windows uninstaller clears the data folder and the portable configuration with it.</p>
+            </div>
+            <div class="i18n-zh">
+              <p>若安装目录不可写，数据目录会回退到系统用户数据目录，<code>GENOPHE3D_DATA_HOME</code> 可完全覆盖该位置，实现见 <code>genophe3d/core/datastore.py</code>。卸载时删除安装目录即可；Windows 卸载程序会一并清理数据目录与便携配置。</p>
+            </div>
+          </section>
+
+          <section id="environment">
+            <h2><span class="i18n-en">Build environment</span><span class="i18n-zh">构建环境</span></h2>
+
+            <pre data-lang="bash"><code>conda env create -f environment.yml
+conda activate genophe3d</code></pre>
+
+            <div class="i18n-en">
+              <p>The versions in <code>environment.yml</code> match <code>requirements-build.txt</code> exactly, and PyInstaller is included, so a fresh environment can package immediately. Without conda, a plain virtual environment plus <code>pip install -r requirements-build.txt</code> is what CI does.</p>
+            </div>
+            <div class="i18n-zh">
+              <p><code>environment.yml</code> 中的版本与 <code>requirements-build.txt</code> 完全一致，且已包含 PyInstaller，因此新建环境后即可直接打包。没有 conda 时，用普通虚拟环境执行 <code>pip install -r requirements-build.txt</code>，CI 正是这样做的。</p>
+            </div>
+
+            <pre data-lang="bash"><code>python -c "import PySide6, PyInstaller, torch, tensorflow, ultralytics, shap; print('ok')"</code></pre>
+
+            <div class="callout callout--warn">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 3 20h18L12 4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1" fill="currentColor"/></svg>
+              <div>
+                <h4><span class="i18n-en">Keep the dependency versions pinned</span><span class="i18n-zh">保持依赖版本固定</span></h4>
+                <p><span class="i18n-en">Changing versions is the most common way to break a PyInstaller build of a deep-learning application. The size-reduction rules in <code>packaging/spec/</code> are validated for the pinned set, so leave them in place unless there is a clear reason. Change versions in <code>environment.yml</code> and <code>requirements-build.txt</code> together.</span><span class="i18n-zh">对于深度学习应用的 PyInstaller 打包，改动依赖版本是最容易出问题的一类操作。<code>packaging/spec/</code> 中的体积裁剪规则是针对固定版本验证过的，除非有明确理由否则不要改动；如需改版本，请同时修改 <code>environment.yml</code> 与 <code>requirements-build.txt</code>。</span></p>
+              </div>
+            </div>
+          </section>
+
+          <section id="ci">
+            <h2><span class="i18n-en">One workflow, three platforms</span><span class="i18n-zh">一套工作流构建三个平台</span></h2>
+
+            <div class="i18n-en">
+              <p>PyInstaller cannot cross-compile: the Windows package must be built on Windows and the Linux package on Linux. The repository therefore ships one GitHub Actions workflow plus one spec per platform.</p>
+            </div>
+            <div class="i18n-zh">
+              <p>PyInstaller 不能跨平台打包：Windows 包必须在 Windows 上构建，Linux 包必须在 Linux 上构建。因此仓库提供一套 GitHub Actions 工作流，并为每个平台提供一份 spec。</p>
+            </div>
+
+            <pre data-lang="text"><code>packaging/spec/
+├── _common.py     shared for all platforms: what to collect, what to drop, hidden imports
+├── macos.spec     → dist/GenoPhe3D.app            (build_macos.sh then builds the .dmg)
+├── windows.spec   → dist/GenoPhe3D/GenoPhe3D.exe  (build_windows.py then builds the installer)
+└── linux.spec     → dist/GenoPhe3D/GenoPhe3D      (build_linux.sh then builds the tar.gz)</code></pre>
+
+            <figure class="diagram reveal">
+              <svg viewBox="0 0 960 340" role="img" aria-label="CI build flow: source and pinned requirements feed three platform jobs, each producing verified artifacts, then a release job">
+                <defs>
+                  <marker id="arrow-ci" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M0 0 L10 5 L0 10 z" fill="rgba(13,21,38,0.34)" />
+                  </marker>
+                </defs>
+
+                <rect class="d-box" x="20" y="70" width="150" height="130" rx="14" />
+                <text class="d-step i18n-en" x="38" y="98">Source</text>
+                <text class="d-step i18n-zh" x="38" y="98">源码</text>
+                <text class="d-mono" x="38" y="124">genophe3d/</text>
+                <text class="d-mono" x="38" y="144">data/</text>
+                <text class="d-mono" x="38" y="164">packaging/</text>
+                <text class="d-note i18n-en" x="38" y="188">same commit</text>
+                <text class="d-note i18n-zh" x="38" y="188">同一个提交</text>
+
+                <line class="d-line d-line--accent" x1="172" y1="108" x2="212" y2="72" marker-end="url(#arrow-ci)" />
+                <line class="d-line d-line--accent" x1="172" y1="135" x2="212" y2="135" marker-end="url(#arrow-ci)" />
+                <line class="d-line d-line--accent" x1="172" y1="162" x2="212" y2="198" marker-end="url(#arrow-ci)" />
+
+                <rect class="d-box d-box--accent" x="216" y="42" width="250" height="60" rx="14" />
+                <text class="d-step i18n-en" x="234" y="68">macOS runner · macos-15</text>
+                <text class="d-step i18n-zh" x="234" y="68">macOS 运行器 · macos-15</text>
+                <text class="d-note i18n-en" x="234" y="90">Apple Silicon · build_macos.sh</text>
+                <text class="d-note i18n-zh" x="234" y="90">Apple Silicon · build_macos.sh</text>
+
+                <rect class="d-box d-box--accent" x="216" y="105" width="250" height="60" rx="14" />
+                <text class="d-step i18n-en" x="234" y="131">Windows runner · windows-2025</text>
+                <text class="d-step i18n-zh" x="234" y="131">Windows 运行器 · windows-2025</text>
+                <text class="d-note i18n-en" x="234" y="153">x64 · build_windows.py</text>
+                <text class="d-note i18n-zh" x="234" y="153">x64 · build_windows.py</text>
+
+                <rect class="d-box d-box--accent" x="216" y="168" width="250" height="60" rx="14" />
+                <text class="d-step i18n-en" x="234" y="194">Linux runner · ubuntu-22.04</text>
+                <text class="d-step i18n-zh" x="234" y="194">Linux 运行器 · ubuntu-22.04</text>
+                <text class="d-note i18n-en" x="234" y="216">older glibc for wider compatibility</text>
+                <text class="d-note i18n-zh" x="234" y="216">glibc 更老，产物兼容性更好</text>
+
+                <line class="d-line d-line--accent" x1="468" y1="72" x2="508" y2="72" marker-end="url(#arrow-ci)" />
+                <line class="d-line d-line--accent" x1="468" y1="135" x2="508" y2="135" marker-end="url(#arrow-ci)" />
+                <line class="d-line d-line--accent" x1="468" y1="198" x2="508" y2="198" marker-end="url(#arrow-ci)" />
+
+                <rect class="d-box" x="512" y="30" width="250" height="200" rx="14" />
+                <text class="d-step i18n-en" x="530" y="56">Fix what CI catches first</text>
+                <text class="d-step i18n-zh" x="530" y="56">CI 先行拦截</text>
+                <text class="d-text i18n-en" x="530" y="82">1 · validate workflow + specs</text>
+                <text class="d-text i18n-zh" x="530" y="82">1 · 校验工作流与 spec</text>
+                <text class="d-text i18n-en" x="530" y="104">2 · check required files are committed</text>
+                <text class="d-text i18n-zh" x="530" y="104">2 · 检查必要文件已入库</text>
+                <text class="d-text i18n-en" x="530" y="126">3 · install pinned requirements</text>
+                <text class="d-text i18n-zh" x="530" y="126">3 · 安装固定版本依赖</text>
+                <text class="d-text i18n-en" x="530" y="148">4 · dry-run all three specs</text>
+                <text class="d-text i18n-zh" x="530" y="148">4 · 干跑三份 spec</text>
+                <text class="d-text i18n-en" x="530" y="170">5 · run the platform build script</text>
+                <text class="d-text i18n-zh" x="530" y="170">5 · 调用平台构建脚本</text>
+                <text class="d-text i18n-en" x="530" y="192">6 · check artifacts by name</text>
+                <text class="d-text i18n-zh" x="530" y="192">6 · 按文件名核对产物</text>
+                <text class="d-text i18n-en" x="530" y="214">7 · verify the bundle</text>
+                <text class="d-text i18n-zh" x="530" y="214">7 · 自检安装包</text>
+
+                <line class="d-line d-line--accent" x1="764" y1="130" x2="804" y2="130" marker-end="url(#arrow-ci)" />
+
+                <rect class="d-box d-box--violet" x="808" y="66" width="132" height="128" rx="14" />
+                <text class="d-step i18n-en" x="826" y="92">Release job</text>
+                <text class="d-step i18n-zh" x="826" y="92">发布任务</text>
+                <text class="d-note i18n-en" x="826" y="116">runs only when all</text>
+                <text class="d-note i18n-zh" x="826" y="116">仅当三个平台全部</text>
+                <text class="d-note i18n-en" x="826" y="134">three platforms pass</text>
+                <text class="d-note i18n-zh" x="826" y="134">构建成功后运行</text>
+                <text class="d-note i18n-en" x="826" y="158">attaches the complete</text>
+                <text class="d-note i18n-zh" x="826" y="158">一次性附上完整</text>
+                <text class="d-note i18n-en" x="826" y="176">set to one release</text>
+                <text class="d-note i18n-zh" x="826" y="176">的一套安装包</text>
+
+                <text class="d-note i18n-en" x="20" y="262">Manual run: Actions → Build desktop packages → Run workflow. The platforms input builds a single platform, and verify_full additionally runs Step 2 and Step 3 for real.</text>
+                <text class="d-note i18n-zh" x="20" y="262">手动运行：Actions → Build desktop packages → Run workflow。platforms 输入可只构建单个平台，勾选 verify_full 会额外真跑一遍第 2、3 步。</text>
+                <text class="d-note i18n-en" x="20" y="284">Tag release: git tag v1.0.0 &amp;&amp; git push origin v1.0.0 — a half set of installers can never be published.</text>
+                <text class="d-note i18n-zh" x="20" y="284">标签发布：git tag v1.0.0 &amp;&amp; git push origin v1.0.0 —— 不会出现「半套安装包」。</text>
+                <text class="d-note i18n-en" x="20" y="306">Every job uses the platform's native shell; there are no cross-platform conditionals inside a job.</text>
+                <text class="d-note i18n-zh" x="20" y="306">每个任务都使用该平台的原生 shell，任务内部没有跨平台分支。</text>
+                <text class="d-note i18n-en" x="20" y="328">On failure, build logs and verification output are uploaded for inspection.</text>
+                <text class="d-note i18n-zh" x="20" y="328">失败时会额外上传构建日志与验证输出，便于定位。</text>
+              </svg>
+              <figcaption>
+                <span class="i18n-en">The workflow: three platform jobs with identical step order, then one release job that only runs when everything passed.</span>
+                <span class="i18n-zh">工作流结构：三个平台任务步骤顺序完全一致，最后由一个发布任务在所有任务成功后运行。</span>
+              </figcaption>
+            </figure>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">Platform</span><span class="i18n-zh">平台</span></th>
+                    <th><span class="i18n-en">Artifacts</span><span class="i18n-zh">产物</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>macOS</td><td><code>GenoPhe3D-&lt;version&gt;-macOS.dmg</code></td></tr>
+                  <tr><td>Windows</td><td><code>GenoPhe3D-&lt;version&gt;-win64-setup.exe</code>, <code>GenoPhe3D-&lt;version&gt;-win64-portable.zip</code></td></tr>
+                  <tr><td>Linux</td><td><code>GenoPhe3D-&lt;version&gt;-linux-x86_64.tar.gz</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="macos">
+            <h2>macOS</h2>
+
+            <pre data-lang="bash"><code>packaging/build_macos.sh
+# use a specific interpreter:  GENOPHE3D_PYTHON=/path/to/python packaging/build_macos.sh
+# skip the DMG (faster while iterating on code):  GENOPHE3D_SKIP_DMG=1 packaging/build_macos.sh</code></pre>
+
+            <div class="i18n-en">
+              <p>The script checks the build dependencies, generates the application icon, gathers the payload into <code>build/stage/payload</code>, runs PyInstaller, verifies that the bundle starts with <code>--version</code>, and finally builds the DMG. Logs are written to <code>build/logs/</code>.</p>
+            </div>
+            <div class="i18n-zh">
+              <p>脚本会检查构建依赖、生成应用图标、把母本汇集到 <code>build/stage/payload</code>、运行 PyInstaller、用 <code>--version</code> 验证程序能启动，最后生成 DMG。日志写入 <code>build/logs/</code>。</p>
+            </div>
+
+            <div class="i18n-en">
+              <p>The bundled signature is temporary: it only guarantees that the app opens on the machine that built it. To hand the app to someone else, sign it with a Developer ID certificate and notarise it &mdash; without that, the recipient has to right-click → Open as described on the install page.</p>
+            </div>
+            <div class="i18n-zh">
+              <p>打包时使用的是临时签名，只能保证程序在构建它的机器上可以打开。若要交给他人使用，需要用 Developer ID 证书签名并做公证；否则接收方需要按安装说明中的方式右键打开。</p>
+            </div>
+
+            <div class="callout callout--plain">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+              <div>
+                <h4><span class="i18n-en">Apple Silicon and Intel are separate builds</span><span class="i18n-zh">Apple Silicon 与 Intel 需分别构建</span></h4>
+                <p><span class="i18n-en">A build produced on one architecture is not a universal binary. Build each architecture in its own environment if you need to serve both.</span><span class="i18n-zh">在某一架构上构建的产物不是通用二进制。若需同时支持两种架构，请分别在对应环境中构建。</span></p>
+              </div>
+            </div>
+          </section>
+
+          <section id="windows">
+            <h2>Windows</h2>
+
+            <pre data-lang="bat"><code>packaging\build_windows.bat                       :: full build, including the Inno Setup installer
+packaging\build_windows.bat --skip-installer      :: portable folder + portable zip only
+packaging\build_windows.bat --require-installer   :: fail if Inno Setup is missing
+set GENOPHE3D_PYTHON=C:\path\to\python.exe &amp;&amp; packaging\build_windows.bat</code></pre>
+
+            <pre data-lang="text"><code>dist\GenoPhe3D\GenoPhe3D.exe                  portable folder, runnable as is
+dist\GenoPhe3D-1.0.0-win64-setup.exe         Inno Setup installer
+dist\GenoPhe3D-1.0.0-win64-portable.zip      portable archive, top-level GenoPhe3D\</code></pre>
+
+            <div class="i18n-en">
+              <p>The batch file is a thin wrapper: the real logic lives in <code>packaging/build_windows.py</code>. <code>cmd.exe</code> is sensitive to line endings, <code>for /f</code>, delayed expansion and code pages, and a mis-parsed batch script can return success without having done anything &mdash; which is exactly the failure that CI used to report as a missing artifact. The Python script checks exit codes and artifacts at every step and stops with a reason.</p>
+            </div>
+            <div class="i18n-zh">
+              <p>批处理只是一个薄封装，真正的逻辑在 <code>packaging/build_windows.py</code> 中。<code>cmd.exe</code> 对换行符、<code>for /f</code>、延迟展开与代码页都很敏感，批处理解析出错时会出现「脚本没真正执行、却返回成功」的情况，CI 以前把它表现为「找不到产物文件」。Python 脚本会逐步检查退出码与产物，失败时立即带原因中断。</p>
+            </div>
+
+            <ol class="step-list">
+              <li><span class="i18n-en">Check build dependencies (PySide6 + PyInstaller) and read the version.</span><span class="i18n-zh">检查构建依赖（PySide6 + PyInstaller）并读取版本号。</span></li>
+              <li><span class="i18n-en">Generate <code>build\assets\GenoPhe3D.ico</code>.</span><span class="i18n-zh">生成 <code>build\assets\GenoPhe3D.ico</code>。</span></li>
+              <li><span class="i18n-en">Gather the payload and sanity-check its size and demo photo count.</span><span class="i18n-zh">汇集母本，并核对体积与示例照片数量。</span></li>
+              <li><span class="i18n-en">Run PyInstaller with <code>packaging/spec/windows.spec</code> into <code>dist\GenoPhe3D\</code>.</span><span class="i18n-zh">用 <code>packaging/spec/windows.spec</code> 打包到 <code>dist\GenoPhe3D\</code>。</span></li>
+              <li><span class="i18n-en">Run <code>GenoPhe3D.exe --version</code> before spending time on the installer.</span><span class="i18n-zh">先运行 <code>GenoPhe3D.exe --version</code>，确认程序能启动再打包安装程序。</span></li>
+              <li><span class="i18n-en">Find <code>ISCC.exe</code> (Inno Setup 6) and compile the installer; a missing Inno Setup only warns unless <code>--require-installer</code> is given.</span><span class="i18n-zh">查找 <code>ISCC.exe</code>（Inno Setup 6）并编译安装程序；未找到时默认只警告，加 <code>--require-installer</code> 才报错。</span></li>
+              <li><span class="i18n-en">Build the portable zip with the top-level <code>GenoPhe3D\</code> folder preserved.</span><span class="i18n-zh">生成便携压缩包，保留顶层 <code>GenoPhe3D\</code> 目录。</span></li>
+              <li><span class="i18n-en">Print the size list of every artifact.</span><span class="i18n-zh">打印所有产物的体积清单。</span></li>
+            </ol>
+
+            <pre data-lang="powershell"><code>choco install innosetup -y            # or: winget install -e --id JRSoftware.InnoSetup</code></pre>
+
+            <div class="i18n-en">
+              <p>The installer creates a Start-menu shortcut, an optional desktop icon, and an uninstaller; <code>installer_windows.iss</code> receives all paths through <code>/D</code>, so it can also be compiled by hand. The wizard is English by default &mdash; to use a Chinese wizard, drop <code>ChineseSimplified.isl</code> into the Inno Setup <code>Languages\</code> folder and uncomment the <code>[Languages]</code> line.</p>
+            </div>
+            <div class="i18n-zh">
+              <p>安装程序会创建开始菜单快捷方式、可选的桌面图标以及卸载程序；<code>installer_windows.iss</code> 的所有路径都通过 <code>/D</code> 传入，因此也可以手工编译。向导默认英文，如需中文向导，把 <code>ChineseSimplified.isl</code> 放到 Inno Setup 的 <code>Languages\</code> 目录，并取消 <code>[Languages]</code> 一行的注释。</p>
+            </div>
+          </section>
+
+          <section id="linux">
+            <h2>Linux</h2>
+
+            <pre data-lang="bash"><code>packaging/build_linux.sh
+# artifacts: dist/GenoPhe3D/GenoPhe3D  and  dist/GenoPhe3D-&lt;version&gt;-linux-&lt;arch&gt;.tar.gz</code></pre>
+
+            <div class="i18n-en">
+              <p>The script pre-checks with <code>compileall</code>, verifies the payload, packs with <code>packaging/spec/linux.spec</code>, and runs <code>--version</code> to confirm the binary starts. It also adds a <code>GenoPhe3D.desktop</code> entry, an icon and <code>install.sh</code>: after extracting, <code>./GenoPhe3D/install.sh</code> installs into <code>~/.local/GenoPhe3D</code> without root, adds an application-menu entry, and keeps built-in data in <code>~/.local/GenoPhe3D/GenoPhe3D-Data</code> &mdash; deleting that directory uninstalls the application.</p>
+            </div>
+            <div class="i18n-zh">
+              <p>脚本先用 <code>compileall</code> 预检、核对母本，再用 <code>packaging/spec/linux.spec</code> 打包，并运行 <code>--version</code> 确认可执行文件能启动。此外还会生成 <code>GenoPhe3D.desktop</code>、图标与 <code>install.sh</code>：解压后执行 <code>./GenoPhe3D/install.sh</code> 即可安装到 <code>~/.local/GenoPhe3D</code>（无需 root），应用菜单中会出现 GenoPhe3D，内置数据目录为 <code>~/.local/GenoPhe3D/GenoPhe3D-Data</code>，删除该目录即完成卸载。</p>
+            </div>
+
+            <pre data-lang="bash"><code>appimagetool dist/GenoPhe3D dist/GenoPhe3D-1.0.0-x86_64.AppImage</code></pre>
+
+            <div class="i18n-en">
+              <p>An AppImage can be produced from the artifact folder with <code>appimagetool</code> if your distribution needs one.</p>
+            </div>
+            <div class="i18n-zh">
+              <p>若发行版需要 AppImage，可在产物目录上使用 <code>appimagetool</code> 生成。</p>
+            </div>
+          </section>
+
+          <section id="size">
+            <h2><span class="i18n-en">Content and size</span><span class="i18n-zh">打包内容与体积</span></h2>
+
+            <div class="i18n-en">
+              <p>The three specs share <code>_common.py</code> and pack the application code, the payload, and the deep-learning and scientific dependencies. Packages measured in gigabytes are normal here: TensorFlow and PyTorch together already exceed 1 GB.</p>
+            </div>
+            <div class="i18n-zh">
+              <p>三份 spec 共用 <code>_common.py</code>，打包内容为应用代码、母本数据，以及深度学习与科学计算依赖。体积以 GB 计属正常现象：仅 TensorFlow 与 PyTorch 就超过 1 GB。</p>
+            </div>
+
+            <dl class="def-list">
+              <div class="def-row">
+                <dt><span class="i18n-en">Payload</span><span class="i18n-zh">母本数据</span></dt>
+                <dd><span class="i18n-en">About 152 MB: two YOLO weights 106 MB, reference data 16 MB, demo photos 27 MB, plus sampled GWAS results.</span><span class="i18n-zh">约 152 MB：两个 YOLO 权重 106 MB、参考数据 16 MB、示例照片 27 MB，以及抽样后的 GWAS 结果。</span></dd>
+              </div>
+              <div class="def-row">
+                <dt><span class="i18n-en">Application code</span><span class="i18n-zh">应用代码</span></dt>
+                <dd><span class="i18n-en">Includes the embedded Lucide icon subset (about 300 KB).</span><span class="i18n-zh">包含内嵌的 Lucide 图标子集（约 300 KB）。</span></dd>
+              </div>
+              <div class="def-row">
+                <dt><span class="i18n-en">Dependencies</span><span class="i18n-zh">依赖库</span></dt>
+                <dd><span class="i18n-en">PyTorch, TensorFlow, Ultralytics, SHAP, scikit-learn, OpenCV, Matplotlib and h5py.</span><span class="i18n-zh">PyTorch、TensorFlow、Ultralytics、SHAP、scikit-learn、OpenCV、Matplotlib 与 h5py。</span></dd>
+              </div>
+            </dl>
+
+            <div class="i18n-en">
+              <p>The exclusions in <code>_common.py</code> bring the macOS bundle from about 1.7 GB down to roughly 1.0 GB:</p>
+              <ul>
+                <li><strong>No <code>collect_all()</code></strong> &mdash; it duplicates <code>.py</code> sources as data files, adding well over a hundred megabytes. The specs use <code>collect_data_files()</code> + <code>collect_dynamic_libs()</code> + <code>collect_submodules()</code> instead.</li>
+                <li><strong>Drop <code>libtensorflow_cc.*</code></strong> &mdash; 535 MB on macOS, needed only by the TensorFlow C++ API, not by the Python side.</li>
+                <li><strong>Drop unused extras</strong> &mdash; TensorFlow Lite, TensorFlow headers, <code>test</code>/<code>tests</code>/<code>testing</code> directories, matplotlib sample data, and <code>.a</code>/<code>.h</code>/<code>.c</code>/<code>.pyi</code> files.</li>
+              </ul>
+            </div>
+            <div class="i18n-zh">
+              <p><code>_common.py</code> 中的裁剪项把 macOS 产物从约 1.7 GB 降到约 1.0 GB：</p>
+              <ul>
+                <li><strong>不使用 <code>collect_all()</code></strong>：它会把 <code>.py</code> 源码再复制一份作为数据文件，多出上百 MB。spec 改用 <code>collect_data_files()</code> + <code>collect_dynamic_libs()</code> + <code>collect_submodules()</code>。</li>
+                <li><strong>丢弃 <code>libtensorflow_cc.*</code></strong>：macOS 上为 535 MB，只有 TensorFlow C++ API 需要，Python 端用不到。</li>
+                <li><strong>丢弃无用的额外文件</strong>：TensorFlow Lite、TensorFlow 头文件、<code>test</code>/<code>tests</code>/<code>testing</code> 目录、matplotlib 示例数据以及 <code>.a</code>/<code>.h</code>/<code>.c</code>/<code>.pyi</code> 文件。</li>
+              </ul>
+            </div>
+
+            <div class="callout callout--plain">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-3.5 10.9V17h7v-3.1A6 6 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 20.5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <div>
+                <h4><span class="i18n-en">Going further</span><span class="i18n-zh">进一步减小体积</span></h4>
+                <p><span class="i18n-en">Two realistic options: split a segmentation-only build from the full prediction and interpretation build, or replace TensorFlow with a SavedModel inference runtime.</span><span class="i18n-zh">两条可行路线：把「仅分割与校正」的精简版与「含预测与解释」的完整版拆开，或把 TensorFlow 换成推理用的 SavedModel 运行时。</span></p>
+              </div>
+            </div>
+          </section>
+
+          <section id="verify">
+            <h2><span class="i18n-en">Verification checklist</span><span class="i18n-zh">验证清单</span></h2>
+
+            <div class="i18n-en">
+              <p>Run the automatic verification before shipping anything. It works the same on all three platforms:</p>
+            </div>
+            <div class="i18n-zh">
+              <p>发布前请先运行自动验证脚本，三个平台的用法相同：</p>
+            </div>
+
+            <pre data-lang="bash"><code>python packaging/verify_bundle.py dist/GenoPhe3D/GenoPhe3D.exe             # Windows
+python packaging/verify_bundle.py dist/GenoPhe3D/GenoPhe3D                 # Linux
+python packaging/verify_bundle.py dist/GenoPhe3D.app/Contents/MacOS/GenoPhe3D
+
+packaging/verify_macos.sh      # macOS shortcut: --full regression by default</code></pre>
+
+            <dl class="def-list">
+              <div class="def-row">
+                <dt><span class="i18n-en">1 · <code>--version</code></span><span class="i18n-zh">1 · <code>--version</code></span></dt>
+                <dd><span class="i18n-en">The application starts, and the version matches <code>genophe3d/branding.py</code>.</span><span class="i18n-zh">程序能启动，且版本号与 <code>genophe3d/branding.py</code> 一致。</span></dd>
+              </div>
+              <div class="def-row">
+                <dt><span class="i18n-en">2 · <code>--probe-env</code></span><span class="i18n-zh">2 · <code>--probe-env</code></span></dt>
+                <dd><span class="i18n-en">The packaged analysis environment contains NumPy, PyTorch, TensorFlow, Ultralytics and SHAP; a missing module is named explicitly.</span><span class="i18n-zh">打包内的分析环境包含 NumPy、PyTorch、TensorFlow、Ultralytics 与 SHAP；缺少哪个模块会直接点名。</span></dd>
+              </div>
+              <div class="def-row">
+                <dt><span class="i18n-en">3 · <code>--install-data</code></span><span class="i18n-zh">3 · <code>--install-data</code></span></dt>
+                <dd><span class="i18n-en">Built-in data and demo photos install into the data folder, checked item by item rather than by directory existence.</span><span class="i18n-zh">内置数据与示例照片能装入数据目录，逐项核对而不只看目录是否存在。</span></dd>
+              </div>
+              <div class="def-row">
+                <dt><span class="i18n-en">4 · <code>--self-test</code></span><span class="i18n-zh">4 · <code>--self-test</code></span></dt>
+                <dd><span class="i18n-en">Offscreen render of the project page, the four step pages, and the settings and about dialogs.</span><span class="i18n-zh">离屏渲染首页、四个步骤页面，以及设置与关于对话框。</span></dd>
+              </div>
+              <div class="def-row">
+                <dt><span class="i18n-en">5 · <code>--full</code></span><span class="i18n-zh">5 · <code>--full</code></span></dt>
+                <dd><span class="i18n-en">Actually runs Step 2 (colour calibration) and Step 3 (phenotype prediction, training one sub-model for one epoch).</span><span class="i18n-zh">真跑一次第 2 步（颜色校正）与第 3 步（表型预测，训练 1 个子模型 1 轮）。</span></dd>
+              </div>
+            </dl>
+
+            <div class="i18n-en">
+              <p>Verification happens in a temporary directory (<code>--work</code> chooses it) and never touches your settings or data. In restricted environments OpenMP or shared-memory limits can make check 2 fail spuriously; <code>--lax</code> downgrades that to a warning, while CI stays strict.</p>
+            </div>
+            <div class="i18n-zh">
+              <p>验证全程在临时目录中进行（可用 <code>--work</code> 指定），不会变动你的配置与数据。在受限环境中，OpenMP 或共享内存限制可能使第 2 项误报，此时可用 <code>--lax</code> 降级为警告；CI 中默认保持严格模式。</p>
+            </div>
+
+            <ol class="step-list">
+              <li><span class="i18n-en">Open the packaged application and confirm the window renders without a missing-module dialog.</span><span class="i18n-zh">打开打包后的程序，确认窗口正常渲染且没有缺少模块的提示。</span></li>
+              <li><span class="i18n-en">Run Step 1 on the 20 demo photos in the interface and watch the progress bar, log and result cards.</span><span class="i18n-zh">在界面中用 20 张示例照片跑一遍第 1 步，检查进度条、日志与结果卡片。</span></li>
+              <li><span class="i18n-en">Confirm the produced files appear in the project folder, not only in the interface.</span><span class="i18n-zh">确认生成的文件确实出现在项目文件夹中，而不只是显示在界面上。</span></li>
+              <li><span class="i18n-en">Install on a clean machine if possible &mdash; that is the only real test of a first-run experience.</span><span class="i18n-zh">如条件允许，在一台干净的机器上安装验证，这是检验首次使用体验的唯一可靠方式。</span></li>
+            </ol>
+          </section>
+
+          <section id="troubleshooting">
+            <h2><span class="i18n-en">Known failure modes</span><span class="i18n-zh">已知故障模式</span></h2>
+
+            <div class="callout callout--warn">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 3 20h18L12 4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1" fill="currentColor"/></svg>
+              <div>
+                <h4><code>Spec file … is not a valid Python script</code></h4>
+                <p><span class="i18n-en">A spec was overwritten by something that is not a spec &mdash; once the whole workflow YAML landed in <code>packaging/GenoPhe3D.spec</code>, and all three platforms failed in the packaging step while the build scripts themselves were fine. <code>tools/ci_check.py configs</code> now compiles all three specs and checks that each one is referenced by its build script, so this is caught before the build starts.</span><span class="i18n-zh">某份 spec 被覆盖成了非 spec 内容：曾经整个工作流 YAML 被写进 <code>packaging/GenoPhe3D.spec</code>，导致三个平台都在打包步骤立即失败，而构建脚本本身没有问题。现在 <code>tools/ci_check.py configs</code> 会编译三份 spec，并检查每份都被对应构建脚本引用，因此该问题在构建开始前就会被拦截。</span></p>
+              </div>
+            </div>
+
+            <div class="callout callout--warn">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 3 20h18L12 4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1" fill="currentColor"/></svg>
+              <div>
+                <h4><code>No files were found with the provided path: dist/…-setup.exe</code></h4>
+                <p><span class="i18n-en">The artifact was never produced, usually because the build script exited early. The step that checks artifacts by name turns that into an immediate, specific error instead of a confusing upload failure at the end of the job.</span><span class="i18n-zh">产物根本没有生成，通常是构建脚本提前退出导致的。「按文件名核对产物」这一步会立刻给出明确错误，而不是拖到任务最后出现令人困惑的上传失败。</span></p>
+              </div>
+            </div>
+
+            <div class="callout callout--plain">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v6l4 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+              <div>
+                <h4><span class="i18n-en">Debugging a spec locally</span><span class="i18n-zh">本地排查 spec</span></h4>
+                <p><span class="i18n-en">Run <code>python tools/ci_check.py configs</code>, then <code>specs</code> to dry-run the three specs, check that the first line of each spec is the PyInstaller mode line, and confirm which spec each build script references with <code>grep -rn "packaging/spec/" packaging/*.sh packaging/*.py</code>.</span><span class="i18n-zh">先运行 <code>python tools/ci_check.py configs</code>，再用 <code>specs</code> 干跑三份 spec；确认每份 spec 首行是 PyInstaller 的模式声明，并用 <code>grep -rn "packaging/spec/" packaging/*.sh packaging/*.py</code> 查看各构建脚本引用的是哪份 spec。</span></p>
+              </div>
+            </div>
+          </section>
+        </article>
+
+        <nav class="doc-pager" aria-label="Documentation pages">
+          <a class="doc-pager--prev" href="source.html">
+            <span class="doc-pager__dir"><span class="i18n-en">Previous</span><span class="i18n-zh">上一篇</span></span>
+            <span class="doc-pager__title"><span class="i18n-en">Run from source</span><span class="i18n-zh">从源码运行</span></span>
+          </a>
+          <a class="doc-pager--next" href="notes.html">
+            <span class="doc-pager__dir"><span class="i18n-en">Next</span><span class="i18n-zh">下一篇</span></span>
+            <span class="doc-pager__title"><span class="i18n-en">MTRN-iPP notes</span><span class="i18n-zh">MTRN-iPP 原始笔记</span></span>
+          </a>
+        </nav>
+      </div>
+    </div>
+  </main>
+
+  <div class="doc-scrim" id="doc-scrim"></div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="brand-name">GenoPhe3D</span>
+        <p>
+          <span class="i18n-en">A genotype × phenotype 3D analysis platform for the MTRN-iPP project.</span>
+          <span class="i18n-zh">面向 MTRN-iPP 项目的基因型 × 表型三维分析平台。</span>
+        </p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="index.html"><span class="i18n-en">Documentation</span><span class="i18n-zh">文档首页</span></a>
+        <a href="install.html"><span class="i18n-en">Install</span><span class="i18n-zh">安装</span></a>
+        <a href="pipeline.html"><span class="i18n-en">Pipeline</span><span class="i18n-zh">流程</span></a>
+        <a href="build.html"><span class="i18n-en">Build</span><span class="i18n-zh">打包</span></a>
+        <a href="../index.html"><span class="i18n-en">Website home</span><span class="i18n-zh">网站首页</span></a>
+        <a href="https://github.com/heidi-liu/GenoPhe3D" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+      <div class="footer-meta">
+        <span>© 2026 GenoPhe3D</span>
+        <span>MTRN-iPP · v1.0.0</span>
+      </div>
+    </div>
+  </footer>
+
+  <button class="to-top" id="to-top" aria-label="Back to top">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="Enlarged image">
+    <button class="lightbox__close" type="button" aria-label="Close">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <img src="" alt="" />
+    <p class="lightbox__caption"></p>
+  </div>
+
+  <script src="../js/i18n.js" defer></script>
+  <script src="../js/docs.js" defer></script>
+</body>
+</html>

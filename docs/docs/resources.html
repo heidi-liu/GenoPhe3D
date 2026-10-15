@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Resources &amp; support · GenoPhe3D Documentation</title>
+<meta name="description" content="Download channels, file locations, logs and diagnostics, and how to report a problem with GenoPhe3D." />
+<meta name="theme-color" content="#0a1120" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+<link rel="stylesheet" href="../css/styles.css" />
+<link rel="stylesheet" href="../css/i18n.css" />
+<link rel="stylesheet" href="../css/docs.css" />
+
+<script>
+  (function () {
+    try {
+      var chosen = new URLSearchParams(window.location.search).get("lang")
+        || window.localStorage.getItem("genophe3d-lang");
+      if (chosen === "zh") {
+        var root = document.documentElement;
+        root.setAttribute("data-lang", "zh");
+        root.setAttribute("lang", "zh-CN");
+      }
+    } catch (error) { /* English stands */ }
+  })();
+</script>
+</head>
+
+<body class="doc-page">
+  <div class="ambient" aria-hidden="true">
+    <span class="orb-wrap orb-wrap-a" data-speed="0.16"><span class="orb orb-a"></span></span>
+    <span class="orb-wrap orb-wrap-b" data-speed="0.26"><span class="orb orb-b"></span></span>
+    <span class="orb-wrap orb-wrap-c" data-speed="0.12"><span class="orb orb-c"></span></span>
+    <span class="orb-wrap orb-wrap-d" data-speed="0.22"><span class="orb orb-d"></span></span>
+  </div>
+  <div class="scroll-progress" aria-hidden="true"></div>
+
+  <header class="site-header" id="site-header">
+    <a class="brand" href="../index.html" aria-label="GenoPhe3D home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M9 3 C9 9.5 23 9.5 23 16 C23 22.5 9 22.5 9 29" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+        <path d="M23 3 C23 9.5 9 9.5 9 16 C9 22.5 23 22.5 23 29" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity="0.45" />
+      </svg>
+      <span class="brand-name">GenoPhe3D</span>
+    </a>
+
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="../index.html#overview"><span class="i18n-en">Overview</span><span class="i18n-zh">概览</span></a>
+      <a href="../index.html#workflow"><span class="i18n-en">Workflow</span><span class="i18n-zh">流程</span></a>
+      <a href="../index.html#screenshots"><span class="i18n-en">Screenshots</span><span class="i18n-zh">界面</span></a>
+      <a href="../index.html#features"><span class="i18n-en">Features</span><span class="i18n-zh">特性</span></a>
+      <a href="../index.html#download"><span class="i18n-en">Download</span><span class="i18n-zh">下载</span></a>
+      <a href="index.html" class="is-active"><span class="i18n-en">Docs</span><span class="i18n-zh">文档</span></a>
+    </nav>
+
+    <div class="header-actions">
+      <div class="lang-switch" role="group" aria-label="Language / 语言">
+        <button type="button" data-lang-btn="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang-btn="zh" aria-pressed="false" lang="zh-CN">中文</button>
+      </div>
+      <a class="button button-small button-primary" href="../index.html#download">
+        <span class="i18n-en">Download</span><span class="i18n-zh">下载</span>
+      </a>
+      <button class="menu-toggle" id="menu-toggle" aria-label="Open the documentation menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="doc-hero">
+      <div class="doc-hero__inner">
+        <nav class="doc-crumbs" aria-label="Breadcrumb">
+          <a href="../index.html">GenoPhe3D</a>
+          <span aria-hidden="true">/</span>
+          <a href="index.html"><span class="i18n-en">Documentation</span><span class="i18n-zh">文档</span></a>
+          <span aria-hidden="true">/</span>
+          <span><span class="i18n-en">Resources &amp; support</span><span class="i18n-zh">资源与支持</span></span>
+        </nav>
+
+        <h1>
+          <span class="i18n-en">Resources and support</span>
+          <span class="i18n-zh">资源与支持</span>
+        </h1>
+        <p class="doc-hero__lede">
+          <span class="i18n-en">Where to download the software, where it keeps its files, how to read the logs, and what to send when something needs a closer look.</span>
+          <span class="i18n-zh">软件下载渠道、文件存放位置、如何查看日志，以及反馈问题时应提供的内容。</span>
+        </p>
+
+        <div class="doc-hero__meta">
+          <a class="doc-chip" href="https://github.com/heidi-liu/GenoPhe3D/releases" target="_blank" rel="noopener">
+            <span class="i18n-en">Releases</span><span class="i18n-zh">发行版</span>
+          </a>
+          <a class="doc-chip" href="https://github.com/heidi-liu/GenoPhe3D/issues" target="_blank" rel="noopener">
+            <span class="i18n-en">Issues</span><span class="i18n-zh">问题反馈</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <div class="doc-shell">
+      <button class="doc-sidebar__toggle" id="doc-sidebar-toggle" aria-expanded="false" aria-controls="doc-sidebar" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+        <span class="i18n-en">Documentation menu</span><span class="i18n-zh">文档目录</span>
+      </button>
+
+      <aside class="doc-sidebar" id="doc-sidebar">
+        <div class="doc-sidebar__panel">
+          <p class="doc-nav-label doc-nav-title"><span class="i18n-en">Documentation</span><span class="i18n-zh">文档导航</span></p>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">The software</span><span class="i18n-zh">软件概况</span></p>
+            <ul>
+              <li><a href="index.html"><span class="i18n-en">Platform overview</span><span class="i18n-zh">平台概览</span></a></li>
+              <li><a href="install.html"><span class="i18n-en">Install &amp; first run</span><span class="i18n-zh">安装与首次使用</span></a></li>
+            </ul>
+          </div>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">Workflow and data</span><span class="i18n-zh">流程与数据</span></p>
+            <ul>
+              <li><a href="pipeline.html"><span class="i18n-en">Analysis workflow</span><span class="i18n-zh">分析流程</span></a></li>
+              <li><a href="data.html"><span class="i18n-en">Data types &amp; files</span><span class="i18n-zh">数据类型与文件</span></a></li>
+              <li><a href="reference.html"><span class="i18n-en">Reference data</span><span class="i18n-zh">参考数据与内置数据</span></a></li>
+            </ul>
+          </div>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">Interface and panels</span><span class="i18n-zh">界面与操作</span></p>
+            <ul>
+              <li><a href="tour.html"><span class="i18n-en">Interface overview</span><span class="i18n-zh">界面总览</span></a></li>
+              <li><a href="panel-projects.html"><span class="i18n-en">Project management</span><span class="i18n-zh">项目管理</span></a></li>
+              <li><a href="panel-step1.html"><span class="i18n-en">Step 1 · Image segmentation</span><span class="i18n-zh">第 1 步 · 图像分割</span></a></li>
+              <li><a href="panel-step2.html"><span class="i18n-en">Step 2 · Colour calibration</span><span class="i18n-zh">第 2 步 · 颜色校正</span></a></li>
+              <li><a href="panel-step3.html"><span class="i18n-en">Step 3 · Phenotype prediction</span><span class="i18n-zh">第 3 步 · 表型预测</span></a></li>
+              <li><a href="panel-step4.html"><span class="i18n-en">Step 4 · Model interpretation</span><span class="i18n-zh">第 4 步 · 模型解释</span></a></li>
+            </ul>
+          </div>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">Settings and resources</span><span class="i18n-zh">设置与资源</span></p>
+            <ul>
+              <li><a href="panel-settings.html"><span class="i18n-en">Settings &amp; environment</span><span class="i18n-zh">设置与环境</span></a></li>
+              <li><a href="resources.html" class="is-active"><span class="i18n-en">Resources &amp; support</span><span class="i18n-zh">资源与支持</span></a></li>
+              <li><a href="faq.html"><span class="i18n-en">FAQ</span><span class="i18n-zh">常见问题</span></a></li>
+            </ul>
+          </div>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">Appendix</span><span class="i18n-zh">附录（开发）</span></p>
+            <ul>
+              <li><a href="source.html"><span class="i18n-en">Run from source</span><span class="i18n-zh">从源码运行</span></a></li>
+              <li><a href="build.html"><span class="i18n-en">Build &amp; packaging</span><span class="i18n-zh">构建与打包</span></a></li>
+              <li><a href="notes.html"><span class="i18n-en">MTRN-iPP notes</span><span class="i18n-zh">MTRN-iPP 原始笔记</span></a></li>
+            </ul>
+          </div>
+          <nav class="doc-toc" aria-label="On this page">
+            <p class="doc-nav-label"><span class="i18n-en">On this page</span><span class="i18n-zh">本页目录</span></p>
+            <ul>
+              <li><a href="#downloads"><span class="i18n-en">Download channels</span><span class="i18n-zh">下载渠道</span></a></li>
+              <li><a href="#paths"><span class="i18n-en">File locations</span><span class="i18n-zh">文件位置</span></a></li>
+              <li><a href="#logs"><span class="i18n-en">Logs and diagnostics</span><span class="i18n-zh">日志与诊断</span></a></li>
+              <li><a href="#report"><span class="i18n-en">Reporting a problem</span><span class="i18n-zh">反馈问题</span></a></li>
+              <li><a href="#version"><span class="i18n-en">Versions and updates</span><span class="i18n-zh">版本与升级</span></a></li>
+              <li><a href="#links"><span class="i18n-en">Related material</span><span class="i18n-zh">相关资料</span></a></li>
+            </ul>
+          </nav>
+
+          <div class="doc-sidebar__actions">
+            <a class="doc-sidebar__link" href="panel-settings.html">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3v2m0 14v2M4.2 4.2l1.4 1.4m12.8 12.8 1.4 1.4M3 12h2m14 0h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <span class="i18n-en">Settings panel</span><span class="i18n-zh">设置面板</span>
+            </a>
+            <a class="doc-sidebar__link" href="faq.html">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.8-.9 1.5v.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17" r="1" fill="currentColor"/></svg>
+              <span class="i18n-en">FAQ</span><span class="i18n-zh">常见问题</span>
+            </a>
+          </div>
+        </div>
+      </aside>
+
+      <div class="doc-article">
+        <article class="doc-card prose">
+          <section id="downloads">
+            <h2><span class="i18n-en">Download channels</span><span class="i18n-zh">下载渠道</span></h2>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">Channel</span><span class="i18n-zh">渠道</span></th>
+                    <th><span class="i18n-en">What you get</span><span class="i18n-zh">内容</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><a href="https://github.com/heidi-liu/GenoPhe3D/releases" target="_blank" rel="noopener">GitHub Releases</a></td>
+                    <td><span class="i18n-en">All installers of a version, uploaded together by the build workflow once all three platforms pass verification</span><span class="i18n-zh">某个版本的全部安装包，由构建流程在三个平台都通过自检后一次性发布</span></td>
+                  </tr>
+                  <tr>
+                    <td><a href="https://github.com/heidi-liu/GenoPhe3D" target="_blank" rel="noopener">GitHub repository</a></td>
+                    <td><span class="i18n-en">Source code, issue tracker, and the developer documentation</span><span class="i18n-zh">源码、问题跟踪与开发文档</span></td>
+                  </tr>
+                  <tr>
+                    <td><a href="../index.html#download">Website download section</a></td>
+                    <td><span class="i18n-en">A short list of the same artifacts with platform notes</span><span class="i18n-zh">同样的安装包清单与平台说明</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">Platform</span><span class="i18n-zh">平台</span></th>
+                    <th><span class="i18n-en">Artifact</span><span class="i18n-zh">安装包</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>macOS</td><td><code>GenoPhe3D-&lt;version&gt;-macOS.dmg</code></td></tr>
+                  <tr><td>Windows</td><td><code>GenoPhe3D-&lt;version&gt;-win64-setup.exe</code></td></tr>
+                  <tr><td><span class="i18n-en">Windows · portable</span><span class="i18n-zh">Windows · 免安装版</span></td><td><code>GenoPhe3D-&lt;version&gt;-win64-portable.zip</code></td></tr>
+                  <tr><td>Linux</td><td><code>GenoPhe3D-&lt;version&gt;-linux-x86_64.tar.gz</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="paths">
+            <h2><span class="i18n-en">File locations</span><span class="i18n-zh">文件位置</span></h2>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">What</span><span class="i18n-zh">内容</span></th>
+                    <th>macOS</th>
+                    <th>Windows</th>
+                    <th>Linux</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="i18n-en">Projects and results</span><span class="i18n-zh">项目与结果</span></td>
+                    <td><code>~/GenoPhe3D/&lt;project&gt;</code></td>
+                    <td><code>%USERPROFILE%\GenoPhe3D\&lt;project&gt;</code></td>
+                    <td><code>~/GenoPhe3D/&lt;project&gt;</code></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">Built-in data</span><span class="i18n-zh">内置数据</span></td>
+                    <td><code>&lt;app&gt;/GenoPhe3D-Data</code></td>
+                    <td><code>&lt;install dir&gt;\GenoPhe3D-Data</code></td>
+                    <td><code>&lt;install dir&gt;/GenoPhe3D-Data</code></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">Settings</span><span class="i18n-zh">配置文件</span></td>
+                    <td><code>~/Library/Preferences/GenoPhe3D/settings.json</code></td>
+                    <td><code>%APPDATA%\GenoPhe3D\settings.json</code></td>
+                    <td><code>~/.config/GenoPhe3D/settings.json</code></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="callout callout--plain">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <div>
+                <h4><span class="i18n-en">Overriding locations</span><span class="i18n-zh">自定义位置</span></h4>
+                <p><span class="i18n-en">The project folder is chosen when a project is created. The data folder falls back to the system user-data directory when the install folder is read-only, and <code>GENOPHE3D_DATA_HOME</code> overrides it entirely. All three locations are also shown in the settings dialog with a "show in folder" button.</span><span class="i18n-zh">项目目录在创建项目时选择。安装目录只读时，数据目录会回退到系统用户数据目录，也可用 <code>GENOPHE3D_DATA_HOME</code> 完全覆盖。三处位置在设置对话框中都有显示，并带「在文件夹中显示」按钮。</span></p>
+              </div>
+            </div>
+          </section>
+
+          <section id="logs">
+            <h2><span class="i18n-en">Logs and diagnostics</span><span class="i18n-zh">日志与诊断</span></h2>
+
+            <dl class="def-list">
+              <div class="def-row">
+                <dt><span class="i18n-en">Run log panel</span><span class="i18n-zh">运行日志面板</span></dt>
+                <dd><span class="i18n-en"><span class="kbd">⌘</span>/<span class="kbd">Ctrl</span> + <span class="kbd">L</span>, or 视图 → 运行日志. It streams the output of the running analysis subprocess, so a long Step 3 shows per-epoch progress instead of appearing frozen.</span><span class="i18n-zh"><span class="kbd">⌘</span>/<span class="kbd">Ctrl</span> + <span class="kbd">L</span>，或「视图 → 运行日志」。它实时显示分析子进程的输出，因此耗时的第 3 步会逐轮打印进度，而不是看起来卡住。</span></dd>
+              </div>
+              <div class="def-row">
+                <dt><span class="i18n-en">Environment report</span><span class="i18n-zh">环境报告</span></dt>
+                <dd><span class="i18n-en">Settings → 运行环境 → <em>复制环境信息</em> puts the interpreter, the per-step dependency status and versions on the clipboard, ready to paste into a report.</span><span class="i18n-zh">设置 → 运行环境 →「复制环境信息」会把解释器、各步骤依赖状态与版本复制到剪贴板，可直接粘贴到反馈内容中。</span></dd>
+              </div>
+              <div class="def-row">
+                <dt><span class="i18n-en">About dialog</span><span class="i18n-zh">关于对话框</span></dt>
+                <dd><span class="i18n-en">Help → 关于: version, project name, pipeline summary and the stability note that each step runs in its own subprocess.</span><span class="i18n-zh">「帮助 → 关于」：版本号、项目名称、流程概要，以及「每步独立子进程运行」的稳定性说明。</span></dd>
+              </div>
+              <div class="def-row">
+                <dt><span class="i18n-en">File and Help menus</span><span class="i18n-zh">文件与帮助菜单</span></dt>
+                <dd><span class="i18n-en">File → 打开工作目录 / 显示配置文件 / 显示最近的结果目录 jump straight to the folder you want; Help → 使用说明 opens a short in-app walkthrough of the four steps.</span><span class="i18n-zh">「文件 → 打开工作目录 / 显示配置文件 / 显示最近的结果目录」可直接跳到对应文件夹；「帮助 → 使用说明」会打开软件内的四步流程简介。</span></dd>
+              </div>
+            </dl>
+          </section>
+
+          <section id="report">
+            <h2><span class="i18n-en">Reporting a problem</span><span class="i18n-zh">反馈问题</span></h2>
+
+            <ol class="step-list">
+              <li><span class="i18n-en"><strong>Reproduce it once with the log open</strong> so the panel captures the failing step from the start.</span><span class="i18n-zh"><strong>打开日志后重现一次</strong>，让面板从头记录出错步骤。</span></li>
+              <li><span class="i18n-en"><strong>Copy the complete log</strong>, not just the last lines &mdash; the first error usually appears well above the final one.</span><span class="i18n-zh"><strong>复制完整日志</strong>，而不只是最后几行：第一个错误通常出现在更靠前的位置。</span></li>
+              <li><span class="i18n-en"><strong>Attach the environment report</strong> from the settings dialog.</span><span class="i18n-zh"><strong>附上设置对话框中的环境报告</strong>。</span></li>
+              <li><span class="i18n-en"><strong>Say which step failed and what the inputs were</strong> (file counts, regions, whether built-in data or your own files were used).</span><span class="i18n-zh"><strong>说明失败的步骤与输入情况</strong>（文件数量、区域、使用内置数据还是自有文件）。</span></li>
+              <li><span class="i18n-en"><strong>Open an issue</strong> or contact the maintainer with the log attached.</span><span class="i18n-zh"><strong>提交 issue</strong> 或联系维护者，并附上日志。</span></li>
+            </ol>
+
+            <div class="next-grid">
+              <a class="next-card reveal" href="https://github.com/heidi-liu/GenoPhe3D/issues" target="_blank" rel="noopener">
+                <span class="next-card__label">GitHub</span>
+                <strong><span class="i18n-en">Issue tracker</span><span class="i18n-zh">问题跟踪</span></strong>
+                <p><span class="i18n-en">Attach the run log and the environment report.</span><span class="i18n-zh">附上运行日志与环境报告。</span></p>
+              </a>
+              <a class="next-card reveal" href="faq.html">
+                <span class="next-card__label"><span class="i18n-en">Self-service</span><span class="i18n-zh">自助排查</span></span>
+                <strong><span class="i18n-en">FAQ</span><span class="i18n-zh">常见问题</span></strong>
+                <p><span class="i18n-en">Install warnings, custom data, run times, result interpretation.</span><span class="i18n-zh">安装提示、自定义数据、运行时长与结果解读。</span></p>
+              </a>
+              <a class="next-card reveal" href="panel-settings.html#environment">
+                <span class="next-card__label"><span class="i18n-en">Diagnostics</span><span class="i18n-zh">诊断</span></span>
+                <strong><span class="i18n-en">Environment check</span><span class="i18n-zh">环境检测</span></strong>
+                <p><span class="i18n-en">A missing dependency is named explicitly, which often explains a failing step.</span><span class="i18n-zh">依赖缺失会被明确点名，通常可直接解释某一步失败的原因。</span></p>
+              </a>
+            </div>
+          </section>
+
+          <section id="version">
+            <h2><span class="i18n-en">Versions and updates</span><span class="i18n-zh">版本与升级</span></h2>
+
+            <ul>
+              <li><span class="i18n-en">The version is shown in the sidebar footer of the application window and in the about dialog; it matches the version in the installer file name.</span><span class="i18n-zh">版本号显示在软件窗口侧栏底部与「关于」对话框中，与安装包文件名中的版本号一致。</span></li>
+              <li><span class="i18n-en">To update, install the newer package over the old one. The data folder is kept, so your colour card, weights or reference tables are not lost.</span><span class="i18n-zh">升级时直接安装新版本安装包覆盖即可。数据目录会保留，因此你的色卡、权重或参考表不会丢失。</span></li>
+              <li><span class="i18n-en">Projects are independent of the application: results stay readable after an update, and the folder can be moved between machines.</span><span class="i18n-zh">项目与软件相互独立：升级后结果仍可读取，项目文件夹也可以在不同机器之间迁移。</span></li>
+            </ul>
+          </section>
+
+          <section id="links">
+            <h2><span class="i18n-en">Related material</span><span class="i18n-zh">相关资料</span></h2>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">Material</span><span class="i18n-zh">资料</span></th>
+                    <th><span class="i18n-en">Audience</span><span class="i18n-zh">适用对象</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="i18n-en">This documentation (all pages)</span><span class="i18n-zh">本文档全站</span></td>
+                    <td><span class="i18n-en">Anyone using the software</span><span class="i18n-zh">软件使用者</span></td>
+                  </tr>
+                  <tr>
+                    <td><a href="https://github.com/heidi-liu/GenoPhe3D/blob/main/README.md" target="_blank" rel="noopener">README</a></td>
+                    <td><span class="i18n-en">Quick overview, interface tour and repository layout</span><span class="i18n-zh">快速概览、界面导览与仓库结构</span></td>
+                  </tr>
+                  <tr>
+                    <td><a href="https://github.com/heidi-liu/GenoPhe3D/blob/main/docs/BUILD.md" target="_blank" rel="noopener">Build &amp; packaging guide</a></td>
+                    <td><span class="i18n-en">Maintainers producing installers</span><span class="i18n-zh">需要构建安装包的维护者</span></td>
+                  </tr>
+                  <tr>
+                    <td><a href="https://github.com/heidi-liu/GenoPhe3D/blob/main/docs/MTRN-iPP.md" target="_blank" rel="noopener">MTRN-iPP pipeline notes</a></td>
+                    <td><span class="i18n-en">Developers tracing a result back to the original scripts</span><span class="i18n-zh">需要把结果回溯到原始脚本的开发者</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </article>
+
+        <nav class="doc-pager" aria-label="Documentation pages">
+          <a class="doc-pager--prev" href="panel-settings.html">
+            <span class="doc-pager__dir"><span class="i18n-en">Previous</span><span class="i18n-zh">上一篇</span></span>
+            <span class="doc-pager__title"><span class="i18n-en">Settings &amp; environment</span><span class="i18n-zh">设置与环境</span></span>
+          </a>
+          <a class="doc-pager--next" href="faq.html">
+            <span class="doc-pager__dir"><span class="i18n-en">Next</span><span class="i18n-zh">下一篇</span></span>
+            <span class="doc-pager__title"><span class="i18n-en">FAQ</span><span class="i18n-zh">常见问题</span></span>
+          </a>
+        </nav>
+      </div>
+    </div>
+  </main>
+
+  <div class="doc-scrim" id="doc-scrim"></div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="brand-name">GenoPhe3D</span>
+        <p>
+          <span class="i18n-en">A genotype × phenotype 3D analysis platform for the MTRN-iPP project.</span>
+          <span class="i18n-zh">面向 MTRN-iPP 项目的基因型 × 表型三维分析平台。</span>
+        </p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="index.html"><span class="i18n-en">Documentation</span><span class="i18n-zh">文档首页</span></a>
+        <a href="install.html"><span class="i18n-en">Install</span><span class="i18n-zh">安装</span></a>
+        <a href="pipeline.html"><span class="i18n-en">Workflow</span><span class="i18n-zh">流程</span></a>
+        <a href="data.html"><span class="i18n-en">Data</span><span class="i18n-zh">数据</span></a>
+        <a href="../index.html"><span class="i18n-en">Website home</span><span class="i18n-zh">网站首页</span></a>
+        <a href="https://github.com/heidi-liu/GenoPhe3D" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+      <div class="footer-meta">
+        <span>© 2026 GenoPhe3D</span>
+        <span>MTRN-iPP · v1.0.0</span>
+      </div>
+    </div>
+  </footer>
+
+  <button class="to-top" id="to-top" aria-label="Back to top">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="Enlarged image">
+    <button class="lightbox__close" type="button" aria-label="Close">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <img src="" alt="" />
+    <p class="lightbox__caption"></p>
+  </div>
+
+  <script src="../js/i18n.js" defer></script>
+  <script src="../js/docs.js" defer></script>
+</body>
+</html>

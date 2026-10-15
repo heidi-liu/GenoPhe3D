@@ -1,0 +1,73 @@
+/* ==========================================================================
+   Bilingual helpers, shared by the landing page and the documentation pages.
+
+   Two mechanisms, both driven by <html data-lang="en|zh">:
+
+   1. .i18n-en / .i18n-zh
+      Every translatable string exists twice in the static HTML - once per
+      language - and CSS reveals the member that matches the active language.
+      Nothing is translated at runtime, so the pages keep working with
+      JavaScript disabled (they simply stay in English).
+
+   2. html[data-lang]
+      Set by the small inline script in each page head before the first paint,
+      and updated by js/i18n.js when the visitor presses the switch. The choice
+      is remembered in localStorage under "genophe3d-lang".
+   ========================================================================== */
+
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid var(--line-dark);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.lang-switch button {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  color: rgba(255, 255, 255, 0.66);
+  transition: background 180ms ease, color 180ms ease;
+}
+
+.lang-switch button:hover {
+  color: #fff;
+}
+
+.lang-switch button[aria-pressed="true"] {
+  color: #04121a;
+  background: var(--grad);
+}
+
+.lang-switch button[aria-pressed="true"]:hover {
+  color: #04121a;
+}
+
+/* --- language visibility ------------------------------------------------- */
+
+html[data-lang="en"] .i18n-zh,
+html[data-lang="zh"] .i18n-en {
+  display: none !important;
+}
+
+/* Elements that carry one language each stay in the normal flow so they can be
+   used inline, inside a heading, or as a list item. */
+.i18n-en,
+.i18n-zh {
+  min-width: 0;
+}
+
+/* Chinese display type reads better without the tight Latin tracking. */
+html[data-lang="zh"] .hero-title,
+html[data-lang="zh"] .section-heading h2,
+html[data-lang="zh"] .doc-hero h1,
+html[data-lang="zh"] .prose h2,
+html[data-lang="zh"] .prose h3 {
+  letter-spacing: -0.01em;
+}

@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Four-step pipeline · GenoPhe3D Documentation</title>
+<meta name="description" content="How each GenoPhe3D step works: YOLO segmentation, colour calibration against a standard card, the Multi-ResNet ensemble, and SHAP plus GWAS interpretation." />
+<meta name="theme-color" content="#0a1120" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+<link rel="stylesheet" href="../css/styles.css" />
+<link rel="stylesheet" href="../css/i18n.css" />
+<link rel="stylesheet" href="../css/docs.css" />
+
+<script>
+  (function () {
+    try {
+      var chosen = new URLSearchParams(window.location.search).get("lang")
+        || window.localStorage.getItem("genophe3d-lang");
+      if (chosen === "zh") {
+        var root = document.documentElement;
+        root.setAttribute("data-lang", "zh");
+        root.setAttribute("lang", "zh-CN");
+      }
+    } catch (error) { /* English stands */ }
+  })();
+</script>
+</head>
+
+<body class="doc-page">
+  <div class="ambient" aria-hidden="true">
+    <span class="orb-wrap orb-wrap-a" data-speed="0.16"><span class="orb orb-a"></span></span>
+    <span class="orb-wrap orb-wrap-b" data-speed="0.26"><span class="orb orb-b"></span></span>
+    <span class="orb-wrap orb-wrap-c" data-speed="0.12"><span class="orb orb-c"></span></span>
+    <span class="orb-wrap orb-wrap-d" data-speed="0.22"><span class="orb orb-d"></span></span>
+  </div>
+  <div class="scroll-progress" aria-hidden="true"></div>
+
+  <header class="site-header" id="site-header">
+    <a class="brand" href="../index.html" aria-label="GenoPhe3D home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M9 3 C9 9.5 23 9.5 23 16 C23 22.5 9 22.5 9 29" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+        <path d="M23 3 C23 9.5 9 9.5 9 16 C9 22.5 23 22.5 23 29" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity="0.45" />
+      </svg>
+      <span class="brand-name">GenoPhe3D</span>
+    </a>
+
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="../index.html#overview"><span class="i18n-en">Overview</span><span class="i18n-zh">概览</span></a>
+      <a href="../index.html#workflow"><span class="i18n-en">Workflow</span><span class="i18n-zh">流程</span></a>
+      <a href="../index.html#screenshots"><span class="i18n-en">Screenshots</span><span class="i18n-zh">界面</span></a>
+      <a href="../index.html#features"><span class="i18n-en">Features</span><span class="i18n-zh">特性</span></a>
+      <a href="../index.html#download"><span class="i18n-en">Download</span><span class="i18n-zh">下载</span></a>
+      <a href="index.html" class="is-active"><span class="i18n-en">Docs</span><span class="i18n-zh">文档</span></a>
+    </nav>
+
+    <div class="header-actions">
+      <div class="lang-switch" role="group" aria-label="Language / 语言">
+        <button type="button" data-lang-btn="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang-btn="zh" aria-pressed="false" lang="zh-CN">中文</button>
+      </div>
+      <a class="button button-small button-primary" href="../index.html#download">
+        <span class="i18n-en">Download</span><span class="i18n-zh">下载</span>
+      </a>
+      <button class="menu-toggle" id="menu-toggle" aria-label="Open the documentation menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="doc-hero">
+      <div class="doc-hero__inner">
+        <nav class="doc-crumbs" aria-label="Breadcrumb">
+          <a href="../index.html">GenoPhe3D</a>
+          <span aria-hidden="true">/</span>
+          <a href="index.html"><span class="i18n-en">Documentation</span><span class="i18n-zh">文档</span></a>
+          <span aria-hidden="true">/</span>
+          <span><span class="i18n-en">Four-step pipeline</span><span class="i18n-zh">四步分析流程</span></span>
+        </nav>
+
+        <h1>
+          <span class="i18n-en">The four-step pipeline</span>
+          <span class="i18n-zh">四步分析流程</span>
+        </h1>
+        <p class="doc-hero__lede">
+          <span class="i18n-en">What each step computes, which parameters drive it, and what the numbers look like on a real sample. Every example on this page comes from the bundled demo photo B501-2.</span>
+          <span class="i18n-zh">每一步计算了什么、由哪些参数控制，以及真实样本上的数值表现。本页示例数据全部来自内置示例照片 B501-2。</span>
+        </p>
+
+        <div class="doc-hero__meta">
+          <a class="doc-chip" href="#step1"><span class="i18n-en">1 · Segmentation</span><span class="i18n-zh">1 · 图像分割</span></a>
+          <a class="doc-chip" href="#step2"><span class="i18n-en">2 · Calibration</span><span class="i18n-zh">2 · 颜色校正</span></a>
+          <a class="doc-chip" href="#step3"><span class="i18n-en">3 · Prediction</span><span class="i18n-zh">3 · 表型预测</span></a>
+          <a class="doc-chip" href="#step4"><span class="i18n-en">4 · Interpretation</span><span class="i18n-zh">4 · 模型解释</span></a>
+        </div>
+      </div>
+    </section>
+
+    <div class="doc-shell">
+      <button class="doc-sidebar__toggle" id="doc-sidebar-toggle" aria-expanded="false" aria-controls="doc-sidebar" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+        <span class="i18n-en">Documentation menu</span><span class="i18n-zh">文档目录</span>
+      </button>
+
+      <aside class="doc-sidebar" id="doc-sidebar">
+        <div class="doc-sidebar__panel">
+          <p class="doc-nav-label doc-nav-title"><span class="i18n-en">Documentation</span><span class="i18n-zh">文档导航</span></p>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">The software</span><span class="i18n-zh">软件概况</span></p>
+            <ul>
+              <li><a href="index.html"><span class="i18n-en">Platform overview</span><span class="i18n-zh">平台概览</span></a></li>
+              <li><a href="install.html"><span class="i18n-en">Install &amp; first run</span><span class="i18n-zh">安装与首次使用</span></a></li>
+            </ul>
+          </div>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">Workflow and data</span><span class="i18n-zh">流程与数据</span></p>
+            <ul>
+              <li><a href="pipeline.html" class="is-active"><span class="i18n-en">Analysis workflow</span><span class="i18n-zh">分析流程</span></a></li>
+              <li><a href="data.html"><span class="i18n-en">Data types &amp; files</span><span class="i18n-zh">数据类型与文件</span></a></li>
+              <li><a href="reference.html"><span class="i18n-en">Reference data</span><span class="i18n-zh">参考数据与内置数据</span></a></li>
+            </ul>
+          </div>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">Interface and panels</span><span class="i18n-zh">界面与操作</span></p>
+            <ul>
+              <li><a href="tour.html"><span class="i18n-en">Interface overview</span><span class="i18n-zh">界面总览</span></a></li>
+              <li><a href="panel-projects.html"><span class="i18n-en">Project management</span><span class="i18n-zh">项目管理</span></a></li>
+              <li><a href="panel-step1.html"><span class="i18n-en">Step 1 · Image segmentation</span><span class="i18n-zh">第 1 步 · 图像分割</span></a></li>
+              <li><a href="panel-step2.html"><span class="i18n-en">Step 2 · Colour calibration</span><span class="i18n-zh">第 2 步 · 颜色校正</span></a></li>
+              <li><a href="panel-step3.html"><span class="i18n-en">Step 3 · Phenotype prediction</span><span class="i18n-zh">第 3 步 · 表型预测</span></a></li>
+              <li><a href="panel-step4.html"><span class="i18n-en">Step 4 · Model interpretation</span><span class="i18n-zh">第 4 步 · 模型解释</span></a></li>
+            </ul>
+          </div>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">Settings and resources</span><span class="i18n-zh">设置与资源</span></p>
+            <ul>
+              <li><a href="panel-settings.html"><span class="i18n-en">Settings &amp; environment</span><span class="i18n-zh">设置与环境</span></a></li>
+              <li><a href="resources.html"><span class="i18n-en">Resources &amp; support</span><span class="i18n-zh">资源与支持</span></a></li>
+              <li><a href="faq.html"><span class="i18n-en">FAQ</span><span class="i18n-zh">常见问题</span></a></li>
+            </ul>
+          </div>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">Appendix</span><span class="i18n-zh">附录（开发）</span></p>
+            <ul>
+              <li><a href="source.html"><span class="i18n-en">Run from source</span><span class="i18n-zh">从源码运行</span></a></li>
+              <li><a href="build.html"><span class="i18n-en">Build &amp; packaging</span><span class="i18n-zh">构建与打包</span></a></li>
+              <li><a href="notes.html"><span class="i18n-en">MTRN-iPP notes</span><span class="i18n-zh">MTRN-iPP 原始笔记</span></a></li>
+            </ul>
+          </div>
+
+          <nav class="doc-toc" aria-label="On this page">
+            <p class="doc-nav-label"><span class="i18n-en">On this page</span><span class="i18n-zh">本页目录</span></p>
+            <ul>
+              <li><a href="#flow"><span class="i18n-en">Data flow</span><span class="i18n-zh">数据流转</span></a></li>
+              <li><a href="#step1">1 · <span class="i18n-en">Image segmentation</span><span class="i18n-zh">图像分割</span></a></li>
+              <li><a href="#step2">2 · <span class="i18n-en">Colour calibration</span><span class="i18n-zh">颜色校正</span></a></li>
+              <li><a href="#step3">3 · <span class="i18n-en">Phenotype prediction</span><span class="i18n-zh">表型预测</span></a></li>
+              <li><a href="#step4">4 · <span class="i18n-en">Model interpretation</span><span class="i18n-zh">模型解释</span></a></li>
+              <li><a href="#reading"><span class="i18n-en">Reading the results</span><span class="i18n-zh">结果解读</span></a></li>
+            </ul>
+          </nav>
+
+          <div class="doc-sidebar__actions">
+            <a class="doc-sidebar__link" href="data.html">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <span class="i18n-en">File-by-file reference</span><span class="i18n-zh">逐文件说明</span>
+            </a>
+            <a class="doc-sidebar__link" href="notes.html">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h9l3 3v13H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 10h6M9 14h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <span class="i18n-en">Original MTRN-iPP notes</span><span class="i18n-zh">MTRN-iPP 原始笔记</span>
+            </a>
+          </div>
+        </div>
+      </aside>
+
+      <div class="doc-article">
+        <article class="doc-card prose">
+          <section id="flow">
+            <h2><span class="i18n-en">Data flow</span><span class="i18n-zh">数据流转</span></h2>
+
+            <div class="i18n-en">
+              <p>Four steps, four hand-offs. Every hand-off is a file inside the project folder, which is what makes a run reproducible: nothing important lives only in the memory of the application.</p>
+            </div>
+            <div class="i18n-zh">
+              <p>四个步骤之间共有四次交接，每次交接都是一个存放在项目文件夹中的文件。这正是结果可复现的原因：关键信息不会只留在软件内存里。</p>
+            </div>
+
+            <figure class="diagram reveal">
+              <svg viewBox="0 0 960 250" role="img" aria-label="File-level data flow between the four steps">
+                <defs>
+                  <marker id="arrow-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M0 0 L10 5 L0 10 z" fill="rgba(13,21,38,0.34)" />
+                  </marker>
+                </defs>
+
+                <rect class="d-box" x="20" y="40" width="150" height="72" rx="14" />
+                <text class="d-step i18n-en" x="36" y="68">Photos</text>
+                <text class="d-step i18n-zh" x="36" y="68">照片</text>
+                <text class="d-note" x="36" y="90">*.png / *.jpg</text>
+
+                <rect class="d-box d-box--accent" x="206" y="40" width="170" height="72" rx="14" />
+                <text class="d-step i18n-en" x="222" y="68">Step 1</text>
+                <text class="d-step i18n-zh" x="222" y="68">第 1 步</text>
+                <text class="d-note i18n-en" x="222" y="90">areas + colours</text>
+                <text class="d-note i18n-zh" x="222" y="90">面积与颜色</text>
+
+                <rect class="d-box d-box--accent" x="412" y="40" width="170" height="72" rx="14" />
+                <text class="d-step i18n-en" x="428" y="68">Step 2</text>
+                <text class="d-step i18n-zh" x="428" y="68">第 2 步</text>
+                <text class="d-note i18n-en" x="428" y="90">calibrated Lab</text>
+                <text class="d-note i18n-zh" x="428" y="90">校正后 Lab</text>
+
+                <rect class="d-box d-box--violet" x="618" y="40" width="170" height="72" rx="14" />
+                <text class="d-step i18n-en" x="634" y="68">Step 3</text>
+                <text class="d-step i18n-zh" x="634" y="68">第 3 步</text>
+                <text class="d-note i18n-en" x="634" y="90">predicted Lab</text>
+                <text class="d-note i18n-zh" x="634" y="90">预测 Lab</text>
+
+                <rect class="d-box d-box--amber" x="824" y="40" width="116" height="72" rx="14" />
+                <text class="d-step i18n-en" x="840" y="68">Step 4</text>
+                <text class="d-step i18n-zh" x="840" y="68">第 4 步</text>
+                <text class="d-note i18n-en" x="840" y="90">figures</text>
+                <text class="d-note i18n-zh" x="840" y="90">图形结果</text>
+
+                <line class="d-line d-line--accent" x1="172" y1="76" x2="202" y2="76" marker-end="url(#arrow-flow)" />
+                <line class="d-line d-line--accent" x1="378" y1="76" x2="408" y2="76" marker-end="url(#arrow-flow)" />
+                <line class="d-line d-line--accent" x1="584" y1="76" x2="614" y2="76" marker-end="url(#arrow-flow)" />
+                <line class="d-line d-line--accent" x1="790" y1="76" x2="820" y2="76" marker-end="url(#arrow-flow)" />
+
+                <text class="d-mono" x="196" y="140">region_data.csv</text>
+                <text class="d-mono" x="402" y="140">pred_calibrated.tsv</text>
+                <text class="d-mono" x="608" y="140">pred_lab.txt</text>
+                <text class="d-mono" x="814" y="140">shap_*.png</text>
+
+                <text class="d-note i18n-en" x="20" y="180">Reference data sits alongside: colour card and measured sole Lab for Step 2, reference genotypes and phenotypes for Step 3, a SHAP table and GWAS results for Step 4.</text>
+                <text class="d-note i18n-zh" x="20" y="180">参考数据与流程并行：第 2 步用到色卡与足底实测 Lab，第 3 步用到参考群体基因型与表型，第 4 步用到 SHAP 表与 GWAS 结果。</text>
+                <text class="d-note i18n-en" x="20" y="204">All of them ship with the application, so a demo run needs no external files at all.</text>
+                <text class="d-note i18n-zh" x="20" y="204">这些文件都随软件提供，因此跑通示例无需任何外部文件。</text>
+                <text class="d-note i18n-en" x="20" y="228">Step 3 and Step 4 can also reuse a trained model or a saved SHAP table instead of recomputing them.</text>
+                <text class="d-note i18n-zh" x="20" y="228">第 3、4 步也可以复用已训练的模型或已保存的 SHAP 表，避免重复计算。</text>
+              </svg>
+              <figcaption>
+                <span class="i18n-en">Each step reads the file produced by the previous one. Details of every column are on the <a href="data.html">Inputs &amp; outputs</a> page.</span>
+                <span class="i18n-zh">每一步读取上一步生成的文件。各列的详细说明见<a href="data.html">输入与输出文件</a>页面。</span>
+              </figcaption>
+            </figure>
+          </section>
+
+          <section id="step1">
+            <h2>1 · <span class="i18n-en">Image segmentation and initial colour extraction</span><span class="i18n-zh">图像分割与初步颜色提取</span></h2>
+
+            <div class="i18n-en">
+              <p>Two YOLO models work on each photograph. The first detects the three body regions &mdash; <code>pedalsole</code> (sole), <code>pedal_margins</code> (margin) and <code>epipodium</code> (upper foot). The second detects surface patterns and splits them into deep and light patterns using a brightness difference. Areas, representative colours and pattern shares are then written to <code>region_data.csv</code>.</p>
+            </div>
+            <div class="i18n-zh">
+              <p>每张照片由两个 YOLO 模型处理。第一个模型检测三个身体区域：<code>pedalsole</code>（足底）、<code>pedal_margins</code>（唇边）与 <code>epipodium</code>（上足）；第二个模型检测表面斑纹，并按亮度差把斑纹分为深色与浅色。随后把面积、代表性颜色与斑纹占比写入 <code>region_data.csv</code>。</p>
+            </div>
+
+            <figure class="diagram reveal">
+              <svg viewBox="0 0 960 300" role="img" aria-label="Step 1 logic: two YOLO models produce region masks, pattern masks and colour patches, then a single summary table">
+                <defs>
+                  <marker id="arrow-s1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M0 0 L10 5 L0 10 z" fill="rgba(13,21,38,0.34)" />
+                  </marker>
+                </defs>
+
+                <rect class="d-box" x="20" y="70" width="150" height="86" rx="14" />
+                <text class="d-step i18n-en" x="36" y="98">Ventral photo</text>
+                <text class="d-step i18n-zh" x="36" y="98">腹面照片</text>
+                <text class="d-note" x="36" y="120">*-2.png / *.jpg</text>
+
+                <line class="d-line d-line--accent" x1="172" y1="96" x2="212" y2="96" marker-end="url(#arrow-s1)" />
+                <line class="d-line d-line--accent" x1="172" y1="130" x2="212" y2="130" marker-end="url(#arrow-s1)" />
+
+                <rect class="d-box d-box--accent" x="216" y="40" width="230" height="88" rx="14" />
+                <text class="d-step i18n-en" x="234" y="66">threeparts_best.pt</text>
+                <text class="d-step i18n-zh" x="234" y="66">threeparts_best.pt</text>
+                <text class="d-text i18n-en" x="234" y="90">sole · margins · epipodium</text>
+                <text class="d-text i18n-zh" x="234" y="90">足底 · 唇边 · 上足</text>
+                <text class="d-note" x="234" y="112">conf 0.25 · iou 0.7</text>
+
+                <rect class="d-box d-box--accent" x="216" y="152" width="230" height="88" rx="14" />
+                <text class="d-step i18n-en" x="234" y="178">patterns_best.pt</text>
+                <text class="d-step i18n-zh" x="234" y="178">patterns_best.pt</text>
+                <text class="d-text i18n-en" x="234" y="202">deep patterns · light patterns</text>
+                <text class="d-text i18n-zh" x="234" y="202">深色斑纹 · 浅色斑纹</text>
+                <text class="d-note" x="234" y="224">pattern-conf 0.20 · ΔL 8.0</text>
+
+                <line class="d-line d-line--accent" x1="448" y1="84" x2="486" y2="84" marker-end="url(#arrow-s1)" />
+                <line class="d-line d-line--accent" x1="448" y1="196" x2="486" y2="196" marker-end="url(#arrow-s1)" />
+
+                <rect class="d-box d-box--violet" x="490" y="40" width="230" height="200" rx="14" />
+                <text class="d-step i18n-en" x="508" y="66">Per-sample outputs</text>
+                <text class="d-step i18n-zh" x="508" y="66">每个样本的输出</text>
+                <text class="d-text i18n-en" x="508" y="92">region masks (PNG)</text>
+                <text class="d-text i18n-zh" x="508" y="92">区域掩膜（PNG）</text>
+                <text class="d-text i18n-en" x="508" y="114">representative colour patches</text>
+                <text class="d-text i18n-zh" x="508" y="114">代表性颜色块</text>
+                <text class="d-text i18n-en" x="508" y="136">area per region (px)</text>
+                <text class="d-text i18n-zh" x="508" y="136">各区域面积（像素）</text>
+                <text class="d-text i18n-en" x="508" y="158">pattern share of the epipodium</text>
+                <text class="d-text i18n-zh" x="508" y="158">斑纹占上足的百分比</text>
+                <text class="d-mono" x="508" y="188">region_data.csv</text>
+                <text class="d-note i18n-en" x="508" y="212">one row per photo</text>
+                <text class="d-note i18n-zh" x="508" y="212">每张照片一行</text>
+
+                <line class="d-line d-line--accent" x1="720" y1="140" x2="758" y2="140" marker-end="url(#arrow-s1)" />
+
+                <rect class="d-box d-box--amber" x="762" y="76" width="178" height="128" rx="14" />
+                <text class="d-step i18n-en" x="780" y="102">Feeds</text>
+                <text class="d-step i18n-zh" x="780" y="102">提供给</text>
+                <text class="d-text" x="780" y="128">Step 2 — calibration</text>
+                <text class="d-text i18n-en" x="780" y="152">Area and colour statistics</text>
+                <text class="d-text i18n-zh" x="780" y="152">面积与颜色统计</text>
+                <text class="d-text i18n-en" x="780" y="174">used in the final tables</text>
+                <text class="d-text i18n-zh" x="780" y="174">用于最终结果表</text>
+              </svg>
+              <figcaption>
+                <span class="i18n-en">Step 1 logic. Colour here is a camera colour, not yet a calibrated phenotype.</span>
+                <span class="i18n-zh">第 1 步的逻辑。此时的颜色是相机颜色，还不是校正后的表型。</span>
+              </figcaption>
+            </figure>
+
+            <h3><span class="i18n-en">What it looks like on sample B501-2</span><span class="i18n-zh">示例样本 B501-2 的实际结果</span></h3>
+
+            <div class="figure-grid figure-grid--three">
+              <figure class="figure figure--dark reveal">
+                <div class="figure__frame"><img src="../assets/examples/step1-photo.png" alt="Original ventral photograph of sample B501, captured on a black background" loading="lazy" decoding="async" /></div>
+                <figcaption><span class="i18n-en">Original photograph (shot on black)</span><span class="i18n-zh">原始照片（黑色背景拍摄）</span></figcaption>
+              </figure>
+              <figure class="figure figure--dark reveal">
+                <div class="figure__frame"><img src="../assets/examples/step1-mask.png" alt="Binary mask of the whole abalone foot: white foot on black" loading="lazy" decoding="async" /></div>
+                <figcaption><span class="i18n-en">Whole-foot mask</span><span class="i18n-zh">整体掩膜</span></figcaption>
+              </figure>
+              <figure class="figure figure--dark reveal">
+                <div class="figure__frame"><img src="../assets/examples/step1-regions.png" alt="Segmented abalone with everything outside the mask removed" loading="lazy" decoding="async" /></div>
+                <figcaption><span class="i18n-en">Segmented result, outside removed</span><span class="i18n-zh">分割结果，已去除掩膜外区域</span></figcaption>
+              </figure>
+            </div>
+
+            <div class="figure-grid">
+              <figure class="figure reveal">
+                <div class="figure__frame"><img src="../assets/examples/step1-sole.png" alt="Pedal sole region only" loading="lazy" decoding="async" /></div>
+                <figcaption><span class="i18n-en"><code>pedalsole</code> region</span><span class="i18n-zh"><code>pedalsole</code> 足底区域</span></figcaption>
+              </figure>
+              <figure class="figure reveal">
+                <div class="figure__frame"><img src="../assets/examples/step1-margins.png" alt="Pedal margins region only" loading="lazy" decoding="async" /></div>
+                <figcaption><span class="i18n-en"><code>pedal_margins</code> region</span><span class="i18n-zh"><code>pedal_margins</code> 唇边区域</span></figcaption>
+              </figure>
+              <figure class="figure reveal">
+                <div class="figure__frame"><img src="../assets/examples/step1-patterns.png" alt="Surface pattern region of the epipodium" loading="lazy" decoding="async" /></div>
+                <figcaption><span class="i18n-en">Pattern region of the epipodium</span><span class="i18n-zh">上足表面的斑纹区域</span></figcaption>
+              </figure>
+              <figure class="figure reveal">
+                <div class="figure__frame"><img src="../assets/examples/step1-patterns-deep.png" alt="Deep pattern mask" loading="lazy" decoding="async" /></div>
+                <figcaption><span class="i18n-en">Deep patterns only</span><span class="i18n-zh">仅深色斑纹</span></figcaption>
+              </figure>
+            </div>
+
+            <div class="i18n-en">
+              <p>For B501-2 the models report the areas and camera colours below. Areas are in pixels; the pattern share is relative to the epipodium area.</p>
+            </div>
+            <div class="i18n-zh">
+              <p>对 B501-2，模型给出如下面积与相机颜色。面积单位为像素，斑纹占比相对于上足面积。</p>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">Region</span><span class="i18n-zh">区域</span></th>
+                    <th><span class="i18n-en">Area (px)</span><span class="i18n-zh">面积（像素）</span></th>
+                    <th><span class="i18n-en">Camera colour</span><span class="i18n-zh">相机颜色</span></th>
+                    <th><span class="i18n-en">Share</span><span class="i18n-zh">占比</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>pedalsole</code></td><td>121,620</td><td><code>#889767</code></td><td>&mdash;</td></tr>
+                  <tr><td><code>pedal_margins</code></td><td>312,650</td><td><code>#5b4a39</code></td><td>&mdash;</td></tr>
+                  <tr><td><code>epipodium</code></td><td>532,902</td><td><code>#c9c6b7</code></td><td>&mdash;</td></tr>
+                  <tr><td><span class="i18n-en">Patterns, total</span><span class="i18n-zh">斑纹合计</span></td><td>359,881</td><td><code>#a79987</code></td><td>67.53%</td></tr>
+                  <tr><td><span class="i18n-en">Patterns, deep</span><span class="i18n-zh">深色斑纹</span></td><td>315,239</td><td><code>#2a180b</code></td><td>59.16%</td></tr>
+                  <tr><td><span class="i18n-en">Patterns, light</span><span class="i18n-zh">浅色斑纹</span></td><td>44,642</td><td><code>#c9ba9b</code></td><td>8.38%</td></tr>
+                  <tr><td><span class="i18n-en">Non-pattern epipodium</span><span class="i18n-zh">非斑纹上足</span></td><td>217,663</td><td><code>#c9c6b7</code></td><td>40.84%</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="i18n-en">
+              <p>The camera colours above are exactly what Step 2 corrects. The swatches make the spread visible before any calibration happens:</p>
+            </div>
+            <div class="i18n-zh">
+              <p>上表中的相机颜色正是第 2 步要校正的对象。校正之前的颜色差异在下面的色块中一目了然：</p>
+            </div>
+
+            <div class="swatch-row">
+              <div class="swatch"><span class="swatch__chip" style="background:#889767"></span><span class="swatch__name"><span class="i18n-en">Sole</span><span class="i18n-zh">足底</span></span><span class="swatch__code">#889767</span></div>
+              <div class="swatch"><span class="swatch__chip" style="background:#5b4a39"></span><span class="swatch__name"><span class="i18n-en">Margins</span><span class="i18n-zh">唇边</span></span><span class="swatch__code">#5b4a39</span></div>
+              <div class="swatch"><span class="swatch__chip" style="background:#c9c6b7"></span><span class="swatch__name"><span class="i18n-en">Epipodium</span><span class="i18n-zh">上足</span></span><span class="swatch__code">#c9c6b7</span></div>
+              <div class="swatch"><span class="swatch__chip" style="background:#2a180b"></span><span class="swatch__name"><span class="i18n-en">Deep patterns</span><span class="i18n-zh">深色斑纹</span></span><span class="swatch__code">#2a180b</span></div>
+              <div class="swatch"><span class="swatch__chip" style="background:#c9ba9b"></span><span class="swatch__name"><span class="i18n-en">Light patterns</span><span class="i18n-zh">浅色斑纹</span></span><span class="swatch__code">#c9ba9b</span></div>
+            </div>
+
+            <h3><span class="i18n-en">Parameters</span><span class="i18n-zh">参数</span></h3>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">Parameter</span><span class="i18n-zh">参数</span></th>
+                    <th><span class="i18n-en">Default</span><span class="i18n-zh">默认值</span></th>
+                    <th><span class="i18n-en">Meaning</span><span class="i18n-zh">含义</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>--conf</code></td><td>0.25</td>
+                    <td><span class="i18n-en">Confidence threshold of the three-part model</span><span class="i18n-zh">三部位模型的置信度阈值</span></td>
+                  </tr>
+                  <tr>
+                    <td><code>--pattern-conf</code></td><td>0.20</td>
+                    <td><span class="i18n-en">Confidence threshold of the pattern model</span><span class="i18n-zh">斑纹模型的置信度阈值</span></td>
+                  </tr>
+                  <tr>
+                    <td><code>--iou</code></td><td>0.7</td>
+                    <td><span class="i18n-en">Overlap threshold used to filter duplicate detections</span><span class="i18n-zh">重叠结果的筛选阈值</span></td>
+                  </tr>
+                  <tr>
+                    <td><code>--pattern-mode</code></td><td>split</td>
+                    <td><span class="i18n-en">Split patterns into deep and light within one photo</span><span class="i18n-zh">把同一张图的斑纹分为深色与浅色</span></td>
+                  </tr>
+                  <tr>
+                    <td><code>--deep-delta-L</code></td><td>8.0</td>
+                    <td><span class="i18n-en">Brightness difference that separates deep from light patterns</span><span class="i18n-zh">区分深浅斑纹的亮度差阈值</span></td>
+                  </tr>
+                  <tr>
+                    <td><code>--deep-color-mode</code></td><td>nth_darkest</td>
+                    <td><span class="i18n-en">Representative colour of deep patterns is the &ldquo;n-th darkest&rdquo; valid colour rather than the most frequent one</span><span class="i18n-zh">深色斑纹的代表色取「第 N 黑」的有效颜色，而不是出现次数最多的颜色</span></td>
+                  </tr>
+                  <tr>
+                    <td><code>--deep-color-rank</code></td><td>2</td>
+                    <td><span class="i18n-en">Second darkest: avoids pure-black shadows and gaps</span><span class="i18n-zh">取第二黑：可避开纯黑阴影与缝隙</span></td>
+                  </tr>
+                  <tr>
+                    <td><code>--deep-min-bin-pixels</code></td><td>100</td>
+                    <td><span class="i18n-en">A colour group needs at least this many pixels to take part in the ranking</span><span class="i18n-zh">颜色分组至少包含这么多像素才有资格参与排序</span></td>
+                  </tr>
+                  <tr>
+                    <td><code>--brightness-threshold</code></td><td>25</td>
+                    <td><span class="i18n-en">Very dark pixels are ignored when computing a colour</span><span class="i18n-zh">计算颜色时过滤极暗像素</span></td>
+                  </tr>
+                  <tr>
+                    <td><code>--color-bin-size</code></td><td>16</td>
+                    <td><span class="i18n-en">Quantisation step used to group similar colours</span><span class="i18n-zh">把相近颜色归入同一分组的量化步长</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="callout callout--plain">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v6l4 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+              <div>
+                <h4><span class="i18n-en">These defaults are already tuned for abalone foot muscle</span><span class="i18n-zh">这些默认值已针对鲍鱼足肌调好</span></h4>
+                <p><span class="i18n-en">The depth parameters are the ones that matter: group similar colours, ignore colour groups below 100 pixels, then take the second darkest remaining colour as the representative deep-pattern colour.</span><span class="i18n-zh">其中深色相关参数最关键：先按相近颜色分组，忽略少于 100 像素的颜色组，再从剩余颜色中取第二黑作为深色斑纹的代表色。</span></p>
+              </div>
+            </div>
+          </section>
+
+          <section id="step2">
+            <h2>2 · <span class="i18n-en">Colour calibration</span><span class="i18n-zh">颜色校正</span></h2>
+
+            <div class="i18n-en">
+              <p>Step 1 measures colour as the camera saw it: exposure, white balance and lighting all shift it. Step 2 turns those camera colours into final CIE L\*a\*b\* phenotypes using two references &mdash; the measured sole Lab of the sample, and a standard colour card photographed in the same conditions.</p>
+            </div>
+            <div class="i18n-zh">
+              <p>第 1 步得到的是「相机看到的颜色」，会受曝光、白平衡与光照影响。第 2 步利用两份参考数据把这些相机颜色转成最终的 CIE L\*a\*b\* 表型：样本的足底实测 Lab，以及在同一条件下拍摄的标准色卡。</p>
+            </div>
+
+            <figure class="diagram reveal">
+              <svg viewBox="0 0 960 300" role="img" aria-label="Step 2 logic: camera colours plus measured sole Lab and colour card produce calibrated Lab per region">
+                <defs>
+                  <marker id="arrow-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M0 0 L10 5 L0 10 z" fill="rgba(13,21,38,0.34)" />
+                  </marker>
+                </defs>
+
+                <rect class="d-box d-box--accent" x="20" y="52" width="190" height="86" rx="14" />
+                <text class="d-step i18n-en" x="38" y="80">Step 1 table</text>
+                <text class="d-step i18n-zh" x="38" y="80">第 1 步结果表</text>
+                <text class="d-mono" x="38" y="104">region_data.csv</text>
+                <text class="d-note i18n-en" x="38" y="126">HEX colour per region</text>
+                <text class="d-note i18n-zh" x="38" y="126">各区域的 HEX 颜色</text>
+
+                <rect class="d-box" x="20" y="160" width="190" height="66" rx="14" />
+                <text class="d-step i18n-en" x="38" y="186">Measured sole Lab</text>
+                <text class="d-step i18n-zh" x="38" y="186">足底实测 Lab</text>
+                <text class="d-mono" x="38" y="208">real_sorted.txt</text>
+
+                <rect class="d-box" x="20" y="240" width="190" height="48" rx="14" />
+                <text class="d-step" x="38" y="270">color_card.txt</text>
+
+                <line class="d-line d-line--accent" x1="212" y1="95" x2="250" y2="120" marker-end="url(#arrow-s2)" />
+                <line class="d-line d-line--accent" x1="212" y1="193" x2="250" y2="160" marker-end="url(#arrow-s2)" />
+                <line class="d-line d-line--accent" x1="212" y1="264" x2="250" y2="200" marker-end="url(#arrow-s2)" />
+
+                <rect class="d-box d-box--violet" x="254" y="96" width="230" height="140" rx="14" />
+                <text class="d-step i18n-en" x="272" y="122">Calibration model</text>
+                <text class="d-step i18n-zh" x="272" y="122">校正模型</text>
+                <text class="d-text i18n-en" x="272" y="148">Sole anchors the sample,</text>
+                <text class="d-text i18n-zh" x="272" y="148">足底实测为样本锚定，</text>
+                <text class="d-text i18n-en" x="272" y="168">the card removes the</text>
+                <text class="d-text i18n-zh" x="272" y="168">色卡消除相机与光照</text>
+                <text class="d-text i18n-en" x="272" y="188">camera and lighting bias</text>
+                <text class="d-text i18n-zh" x="272" y="188">带来的系统性偏差</text>
+                <text class="d-note i18n-en" x="272" y="214">dL, da, db are computed per sample and applied per region</text>
+                <text class="d-note i18n-zh" x="272" y="214">逐样本计算 dL、da、db 并应用到各区域</text>
+
+                <line class="d-line d-line--accent" x1="486" y1="166" x2="524" y2="166" marker-end="url(#arrow-s2)" />
+
+                <rect class="d-box d-box--amber" x="528" y="60" width="204" height="106" rx="14" />
+                <text class="d-step i18n-en" x="546" y="86">Regular regions</text>
+                <text class="d-step i18n-zh" x="546" y="86">普通区域</text>
+                <text class="d-text i18n-en" x="546" y="110">sole · epipodium · patterns</text>
+                <text class="d-text i18n-zh" x="546" y="110">足底 · 上足 · 斑纹</text>
+                <text class="d-note i18n-en" x="546" y="136">model: card + sole anchors</text>
+                <text class="d-note i18n-zh" x="546" y="136">model：色卡与足底共同锚定</text>
+                <text class="d-note" x="546" y="156">*_L_final_model</text>
+
+                <rect class="d-box d-box--amber" x="528" y="182" width="204" height="106" rx="14" />
+                <text class="d-step i18n-en" x="546" y="208">Margin region</text>
+                <text class="d-step i18n-zh" x="546" y="208">唇边区域</text>
+                <text class="d-text i18n-en" x="546" y="232">physical-huber + shrink</text>
+                <text class="d-text i18n-zh" x="546" y="232">physical-huber + shrink</text>
+                <text class="d-note i18n-en" x="546" y="258">separate robust regression,</text>
+                <text class="d-note i18n-zh" x="546" y="258">单独的稳健回归，以足底</text>
+                <text class="d-note i18n-en" x="546" y="276">anchored on the sole</text>
+                <text class="d-note i18n-zh" x="546" y="276">实测做样本级锚定</text>
+
+                <line class="d-line d-line--accent" x1="734" y1="166" x2="772" y2="166" marker-end="url(#arrow-s2)" />
+
+                <rect class="d-box d-box--violet" x="776" y="96" width="164" height="140" rx="14" />
+                <text class="d-step i18n-en" x="794" y="122">Calibrated table</text>
+                <text class="d-step i18n-zh" x="794" y="122">校正结果表</text>
+                <text class="d-mono" x="794" y="148">pred_calibrated.tsv</text>
+                <text class="d-text i18n-en" x="794" y="174">L*, a*, b* for every</text>
+                <text class="d-text i18n-zh" x="794" y="174">每个区域的 L*、a*、b*</text>
+                <text class="d-text i18n-en" x="794" y="194">region, ready for</text>
+                <text class="d-text i18n-zh" x="794" y="194">可直接用于下游的</text>
+                <text class="d-text i18n-en" x="794" y="214">statistics and Step 3</text>
+                <text class="d-text i18n-zh" x="794" y="214">统计与第 3 步</text>
+              </svg>
+              <figcaption>
+                <span class="i18n-en">Step 2 logic. The margins are handled by their own robust model because their colour behaves differently from the other regions.</span>
+                <span class="i18n-zh">第 2 步的逻辑。唇边的颜色表现与其他区域差别较大，因此使用单独的稳健模型。</span>
+              </figcaption>
+            </figure>
+
+            <h3><span class="i18n-en">What the calibration changes on B501-2</span><span class="i18n-zh">B501-2 上校正带来的变化</span></h3>
+
+            <div class="i18n-en">
+              <p>The sole is the anchor: its measured value for this sample is L* 47.77, a* 0.80, b* 14.38, and the calibrated result is 47.77 / 0.80 / 14.38. The other regions keep their relative colour but lose the per-photo bias.</p>
+            </div>
+            <div class="i18n-zh">
+              <p>足底是锚点：该样本的足底实测值为 L* 47.77、a* 0.80、b* 14.38，校正结果同样为 47.77 / 0.80 / 14.38。其他区域保留相对颜色关系，同时去除了每张照片各自的偏差。</p>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">Region</span><span class="i18n-zh">区域</span></th>
+                    <th>L*</th><th>a*</th><th>b*</th>
+                    <th><span class="i18n-en">Column in the TSV</span><span class="i18n-zh">TSV 中的列名</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>pedalsole</code></td><td>47.77</td><td>0.80</td><td>14.38</td><td><code>pedalsole_*_final_model</code></td></tr>
+                  <tr><td><code>pedal_margins</code></td><td>39.09</td><td>−7.62</td><td>5.28</td><td><code>pedal_margins_*_final_model</code></td></tr>
+                  <tr><td><code>epipodium</code></td><td>54.00</td><td>3.32</td><td>16.60</td><td><code>epipodium_*_final_model</code></td></tr>
+                  <tr><td><span class="i18n-en">Patterns, deep</span><span class="i18n-zh">深色斑纹</span></td><td>37.76</td><td>23.68</td><td>19.13</td><td><code>patterns_deep_*_final_model</code></td></tr>
+                  <tr><td><span class="i18n-en">Patterns, light</span><span class="i18n-zh">浅色斑纹</span></td><td>50.50</td><td>6.14</td><td>19.79</td><td><code>patterns_light_*_final_model</code></td></tr>
+                  <tr><td><span class="i18n-en">Non-pattern epipodium</span><span class="i18n-zh">非斑纹上足</span></td><td>54.00</td><td>3.32</td><td>16.60</td><td><code>epipodium_nonpattern_*_final_model</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="i18n-en">
+              <p>The calibrated numbers already behave like a colour phenotype: the deep patterns are much darker and much redder (L* 37.76, a* 23.68) than the non-pattern epipodium (54.00, 3.32), while the margins are the darkest and slightly green (a* −7.62).</p>
+            </div>
+            <div class="i18n-zh">
+              <p>校正后的数值已经具备颜色表型的特征：深色斑纹明显更暗、更偏红（L* 37.76、a* 23.68），非斑纹上足则偏亮（54.00、3.32）；唇边最暗且略偏绿（a* −7.62）。</p>
+            </div>
+
+            <h3><span class="i18n-en">Parameters</span><span class="i18n-zh">参数</span></h3>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">Parameter</span><span class="i18n-zh">参数</span></th>
+                    <th><span class="i18n-en">Meaning</span><span class="i18n-zh">含义</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>--all</code></td><td><span class="i18n-en">The Step 1 summary table; must contain <code>image_name</code> and one <code>*_color</code> column per region</span><span class="i18n-zh">第 1 步的汇总表；需包含 <code>image_name</code> 与各区域的 <code>*_color</code> 列</span></td></tr>
+                  <tr><td><code>--real</code></td><td><span class="i18n-en">Measured sole Lab values, matched to samples by ID (<code>B501-2.jpg</code> → <code>B501</code>)</span><span class="i18n-zh">足底实测 Lab，按样本编号匹配（<code>B501-2.jpg</code> → <code>B501</code>）</span></td></tr>
+                  <tr><td><code>--color-card</code></td><td><span class="i18n-en">Colour-card reference: photographed colour versus true Lab</span><span class="i18n-zh">色卡参考数据：拍摄颜色与真实 Lab 的对照</span></td></tr>
+                  <tr><td><code>--out</code></td><td><span class="i18n-en">Output path, normally <code>pred_calibrated.tsv</code></span><span class="i18n-zh">输出路径，通常为 <code>pred_calibrated.tsv</code></span></td></tr>
+                  <tr><td><code>--sole-prefix</code></td><td><span class="i18n-en">Prefix of the sole columns, default <code>pedalsole</code></span><span class="i18n-zh">足底列的前缀，默认 <code>pedalsole</code></span></td></tr>
+                  <tr><td><code>--margins-prefix</code></td><td><span class="i18n-en">Prefix of the margin columns, default <code>pedal_margins</code></span><span class="i18n-zh">唇边列的前缀，默认 <code>pedal_margins</code></span></td></tr>
+                  <tr><td><code>--margins-L-dL-shrink</code></td><td><span class="i18n-en">Strength of the sample-level brightness correction for the margins: 1.0 full, 0.7 partial, 0 none. Validated at 1.0</span><span class="i18n-zh">唇边明度的样本级校正强度：1.0 完整、0.7 校正 70%、0 不校正。已验证值为 1.0</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="callout callout--tip">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-3.5 10.9V17h7v-3.1A6 6 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 20.5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <div>
+                <h4><span class="i18n-en">This step takes seconds</span><span class="i18n-zh">这一步只需几秒</span></h4>
+                <p><span class="i18n-en">Calibration is arithmetic on a table, which makes it the cheapest step to re-run after changing the colour card or the measured sole Lab.</span><span class="i18n-zh">校正本质上是对表格做数值计算，因此在更换色卡或足底实测值之后，这一步是最省时的重跑对象。</span></p>
+              </div>
+            </div>
+          </section>
+
+          <section id="step3">
+            <h2>3 · <span class="i18n-en">Colour phenotype prediction</span><span class="i18n-zh">颜色表型预测</span></h2>
+
+            <div class="i18n-en">
+              <p>Step 3 learns the relationship between genotype and colour phenotype from a reference population, then predicts the phenotype of a candidate population from its SNPs alone. The model is a Multi-ResNet ensemble: several residual networks are trained on different resamples of the reference set, and their predictions are averaged.</p>
+            </div>
+            <div class="i18n-zh">
+              <p>第 3 步从参考群体中学习「基因型—颜色表型」之间的关系，再仅凭候选群体的 SNP 预测其颜色表型。模型为 Multi-ResNet 集成：多个残差网络在不同重采样数据上分别训练，预测结果取平均。</p>
+            </div>
+
+            <figure class="diagram reveal">
+              <svg viewBox="0 0 960 330" role="img" aria-label="Multi-ResNet ensemble: reference SNP and Lab train five residual networks, whose predictions are averaged to give the candidate Lab">
+                <defs>
+                  <marker id="arrow-s3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M0 0 L10 5 L0 10 z" fill="rgba(13,21,38,0.34)" />
+                  </marker>
+                </defs>
+
+                <rect class="d-box d-box--accent" x="20" y="70" width="186" height="60" rx="14" />
+                <text class="d-step i18n-en" x="36" y="96">Reference SNPs</text>
+                <text class="d-step i18n-zh" x="36" y="96">参考群体 SNP</text>
+                <text class="d-note i18n-en" x="36" y="118">top 2000 loci</text>
+                <text class="d-note i18n-zh" x="36" y="118">前 2000 个位点</text>
+
+                <rect class="d-box d-box--accent" x="20" y="142" width="186" height="60" rx="14" />
+                <text class="d-step i18n-en" x="36" y="168">Reference Lab</text>
+                <text class="d-step i18n-zh" x="36" y="168">参考群体 Lab</text>
+                <text class="d-note i18n-en" x="36" y="190">measured phenotype</text>
+                <text class="d-note i18n-zh" x="36" y="190">实测表型</text>
+
+                <rect class="d-box" x="20" y="214" width="186" height="60" rx="14" />
+                <text class="d-step i18n-en" x="36" y="240">Candidate SNPs</text>
+                <text class="d-step i18n-zh" x="36" y="240">候选群体 SNP</text>
+                <text class="d-note i18n-en" x="36" y="262">to be predicted</text>
+                <text class="d-note i18n-zh" x="36" y="262">待预测</text>
+
+                <line class="d-line d-line--accent" x1="208" y1="100" x2="248" y2="130" marker-end="url(#arrow-s3)" />
+                <line class="d-line d-line--accent" x1="208" y1="172" x2="248" y2="152" marker-end="url(#arrow-s3)" />
+                <line class="d-line d-line--accent" x1="208" y1="244" x2="248" y2="212" marker-end="url(#arrow-s3)" />
+
+                <rect class="d-box d-box--violet" x="252" y="60" width="410" height="214" rx="16" />
+                <text class="d-step i18n-en" x="272" y="86">Multi-ResNet ensemble (bagging)</text>
+                <text class="d-step i18n-zh" x="272" y="86">Multi-ResNet 集成（Bagging）</text>
+
+                <rect class="d-chip" x="272" y="100" width="370" height="26" rx="8" />
+                <text class="d-text i18n-en" x="286" y="118">Residual blocks: conv → batch norm → ReLU → shortcut</text>
+                <text class="d-text i18n-zh" x="286" y="118">残差块：卷积 → 批归一化 → ReLU → 捷径连接</text>
+
+                <rect class="d-chip" x="272" y="134" width="176" height="24" rx="8" />
+                <text class="d-note" x="286" y="151">MTRN_model_1.h5</text>
+                <rect class="d-chip" x="466" y="134" width="176" height="24" rx="8" />
+                <text class="d-note" x="480" y="151">MTRN_model_2.h5</text>
+                <rect class="d-chip" x="272" y="164" width="176" height="24" rx="8" />
+                <text class="d-note" x="286" y="181">MTRN_model_3.h5</text>
+                <rect class="d-chip" x="466" y="164" width="176" height="24" rx="8" />
+                <text class="d-note" x="480" y="181">MTRN_model_4.h5</text>
+                <rect class="d-chip" x="272" y="194" width="176" height="24" rx="8" />
+                <text class="d-note" x="286" y="211">MTRN_model_5.h5</text>
+                <text class="d-note i18n-en" x="466" y="211">each: dense(3) → L*, a*, b*</text>
+                <text class="d-note i18n-zh" x="466" y="211">每个模型输出 L*、a*、b*</text>
+                <text class="d-note i18n-en" x="272" y="240">5 models · 100 epochs · batch 64 by default</text>
+                <text class="d-note i18n-zh" x="272" y="240">默认 5 个模型 · 100 轮 · 批次 64</text>
+                <text class="d-note i18n-en" x="272" y="260">Trained models are written next to the results and can be reused</text>
+                <text class="d-note i18n-zh" x="272" y="260">训练好的模型与结果一同保存，可重复使用</text>
+
+                <line class="d-line d-line--accent" x1="664" y1="167" x2="700" y2="167" marker-end="url(#arrow-s3)" />
+
+                <rect class="d-box d-box--amber" x="704" y="110" width="120" height="114" rx="14" />
+                <text class="d-step i18n-en" x="720" y="138">Average</text>
+                <text class="d-step i18n-zh" x="720" y="138">取平均</text>
+                <text class="d-text i18n-en" x="720" y="162">mean over the</text>
+                <text class="d-text i18n-zh" x="720" y="162">对 5 个模型的</text>
+                <text class="d-text i18n-en" x="720" y="180">5 sub-models</text>
+                <text class="d-text i18n-zh" x="720" y="180">预测求均值</text>
+                <text class="d-note" x="720" y="206">reduces variance</text>
+
+                <line class="d-line d-line--accent" x1="826" y1="167" x2="858" y2="167" marker-end="url(#arrow-s3)" />
+
+                <rect class="d-box d-box--violet" x="862" y="118" width="78" height="98" rx="14" />
+                <text class="d-step i18n-en" x="876" y="144">Output</text>
+                <text class="d-step i18n-zh" x="876" y="144">输出</text>
+                <text class="d-mono" x="876" y="170">pred_lab</text>
+                <text class="d-mono" x="876" y="188">.txt</text>
+                <text class="d-note" x="876" y="208">per ID</text>
+
+                <text class="d-note i18n-en" x="20" y="306">One run predicts one region: sole, margins, epipodium, deep patterns and non-pattern epipodium each use their own reference phenotype file.</text>
+                <text class="d-note i18n-zh" x="20" y="306">一次运行预测一个区域：足底、唇边、上足、深色斑纹与非斑纹上足各自使用对应的参考表型文件。</text>
+              </svg>
+              <figcaption>
+                <span class="i18n-en">The ensemble. Averaging several residual networks is what keeps the predictions stable on a few hundred samples.</span>
+                <span class="i18n-zh">集成模型结构。在数百个样本的规模上，对多个残差网络取平均可以显著提升预测稳定性。</span>
+              </figcaption>
+            </figure>
+
+            <h3><span class="i18n-en">Parameters</span><span class="i18n-zh">参数</span></h3>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">Parameter</span><span class="i18n-zh">参数</span></th>
+                    <th><span class="i18n-en">Default</span><span class="i18n-zh">默认值</span></th>
+                    <th><span class="i18n-en">Meaning</span><span class="i18n-zh">含义</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>--ref_snp</code></td><td>&mdash;</td><td><span class="i18n-en">Reference genotype matrix (top 2000 loci in the bundled data)</span><span class="i18n-zh">参考群体基因型矩阵（内置数据为前 2000 个位点）</span></td></tr>
+                  <tr><td><code>--ref_phe</code></td><td>&mdash;</td><td><span class="i18n-en">Reference Lab phenotype for the region being predicted</span><span class="i18n-zh">所预测区域对应的参考群体 Lab 表型</span></td></tr>
+                  <tr><td><code>--cand_snp</code></td><td>&mdash;</td><td><span class="i18n-en">Genotypes of the samples to predict</span><span class="i18n-zh">待预测样本的基因型</span></td></tr>
+                  <tr><td><code>--n_models</code></td><td>5</td><td><span class="i18n-en">Number of sub-models in the ensemble</span><span class="i18n-zh">集成中子模型的数量</span></td></tr>
+                  <tr><td><code>--epochs</code></td><td>100</td><td><span class="i18n-en">Training epochs per sub-model</span><span class="i18n-zh">每个子模型的训练轮数</span></td></tr>
+                  <tr><td><code>--batch_size</code></td><td>64</td><td><span class="i18n-en">Samples per training batch</span><span class="i18n-zh">每个训练批次的样本数</span></td></tr>
+                  <tr><td><code>--models_dir</code></td><td>&mdash;</td><td><span class="i18n-en">Existing <code>MTRN_model_*.h5</code> files to reuse, skipping training</span><span class="i18n-zh">复用已有的 <code>MTRN_model_*.h5</code>，跳过训练</span></td></tr>
+                  <tr><td><code>--true</code></td><td>&mdash;</td><td><span class="i18n-en">Optional observed phenotype; enables the accuracy comparison</span><span class="i18n-zh">可选的真实表型文件，用于精度评估</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="i18n-en">
+              <p>Every prediction is written as <code>ID, L, a, b</code> into <code>&lt;candidate&gt;.pred_lab.txt</code>. When a true-phenotype file is supplied, the page also reports a predicted-versus-observed comparison with Pearson r and its p-value, MAE and RMSE.</p>
+            </div>
+            <div class="i18n-zh">
+              <p>每条预测结果以 <code>ID, L, a, b</code> 的格式写入 <code>&lt;候选文件&gt;.pred_lab.txt</code>。若提供真实表型文件，页面还会给出预测与观测的对比，以及 Pearson r 及其 p 值、MAE 与 RMSE。</p>
+            </div>
+          </section>
+
+          <section id="step4">
+            <h2>4 · <span class="i18n-en">Model interpretation and GWAS figures</span><span class="i18n-zh">模型解释与 GWAS 可视化</span></h2>
+
+            <div class="i18n-en">
+              <p>Prediction alone does not say which loci drove the model. Step 4 computes Kernel SHAP contributions for the SNPs the ensemble uses, ranks them for L\*, a\*, b\* and an overall score, and combines that ranking with GWAS results to produce three figures.</p>
+            </div>
+            <div class="i18n-zh">
+              <p>只有预测结果并不能说明哪些位点在起作用。第 4 步为集成模型使用的位点计算 Kernel SHAP 贡献值，按 L\*、a\*、b\* 与综合得分排序，并与 GWAS 结果结合，产出三张图。</p>
+            </div>
+
+            <figure class="diagram reveal">
+              <svg viewBox="0 0 960 320" role="img" aria-label="Step 4 logic: SHAP values and GWAS results feed a heatmap, a top-SNP bar chart and a Manhattan plot">
+                <defs>
+                  <marker id="arrow-s4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M0 0 L10 5 L0 10 z" fill="rgba(13,21,38,0.34)" />
+                  </marker>
+                </defs>
+
+                <rect class="d-box d-box--violet" x="20" y="52" width="180" height="70" rx="14" />
+                <text class="d-step i18n-en" x="38" y="78">Trained ensemble</text>
+                <text class="d-step i18n-zh" x="38" y="78">已训练集成</text>
+                <text class="d-mono" x="38" y="102">MTRN_model_*.h5</text>
+
+                <rect class="d-box" x="20" y="140" width="180" height="70" rx="14" />
+                <text class="d-step i18n-en" x="38" y="166">GWAS results</text>
+                <text class="d-step i18n-zh" x="38" y="166">GWAS 结果</text>
+                <text class="d-mono" x="38" y="190">gwas.assoc.txt</text>
+
+                <line class="d-line d-line--accent" x1="202" y1="87" x2="240" y2="112" marker-end="url(#arrow-s4)" />
+                <line class="d-line d-line--accent" x1="202" y1="175" x2="240" y2="200" marker-end="url(#arrow-s4)" />
+
+                <rect class="d-box d-box--amber" x="244" y="76" width="200" height="96" rx="14" />
+                <text class="d-step i18n-en" x="262" y="102">Kernel SHAP</text>
+                <text class="d-step i18n-zh" x="262" y="102">Kernel SHAP</text>
+                <text class="d-text i18n-en" x="262" y="126">per-SNP contribution to</text>
+                <text class="d-text i18n-zh" x="262" y="126">计算每个位点对 L*、a*、b*</text>
+                <text class="d-text i18n-en" x="262" y="144">L*, a*, b* and overall</text>
+                <text class="d-text i18n-zh" x="262" y="144">与综合得分的贡献</text>
+                <text class="d-note i18n-en" x="262" y="164">reusable shap table</text>
+                <text class="d-note i18n-zh" x="262" y="164">SHAP 表可重复使用</text>
+
+                <line class="d-line d-line--accent" x1="446" y1="124" x2="484" y2="124" marker-end="url(#arrow-s4)" />
+
+                <rect class="d-box d-box--violet" x="488" y="76" width="452" height="96" rx="14" />
+                <text class="d-step i18n-en" x="506" y="102">Three figures, freely re-plotted</text>
+                <text class="d-step i18n-zh" x="506" y="102">三张图，可反复重新绘制</text>
+                <text class="d-text i18n-en" x="506" y="126">top-N selection, ranking metric and colour scaling can be changed</text>
+                <text class="d-text i18n-zh" x="506" y="126">可调整前 N 位位点数量、排序指标与配色方案</text>
+                <text class="d-note i18n-en" x="506" y="150">without re-running SHAP or retraining anything</text>
+                <text class="d-note i18n-zh" x="506" y="150">无需重新计算 SHAP 或重新训练模型</text>
+
+                <rect class="d-box d-box--accent" x="488" y="196" width="140" height="92" rx="14" />
+                <text class="d-step i18n-en" x="504" y="222">Heatmap</text>
+                <text class="d-step i18n-zh" x="504" y="222">贡献热图</text>
+                <text class="d-note i18n-en" x="504" y="246">top SNPs × L*, a*,</text>
+                <text class="d-note i18n-zh" x="504" y="246">前若干位点 × L*、a*、</text>
+                <text class="d-note i18n-en" x="504" y="264">b*, overall</text>
+                <text class="d-note i18n-zh" x="504" y="264">b* 与综合得分</text>
+                <text class="d-mono" x="504" y="282">shap_heatmap.png</text>
+
+                <rect class="d-box d-box--accent" x="644" y="196" width="140" height="92" rx="14" />
+                <text class="d-step i18n-en" x="660" y="222">Bar chart</text>
+                <text class="d-step i18n-zh" x="660" y="222">条形图</text>
+                <text class="d-note i18n-en" x="660" y="246">top-N ranking for one</text>
+                <text class="d-note i18n-zh" x="660" y="246">针对单个指标的</text>
+                <text class="d-note i18n-en" x="660" y="264">chosen metric</text>
+                <text class="d-note i18n-zh" x="660" y="264">前 N 位排序</text>
+                <text class="d-mono" x="660" y="282">shap_bar.png</text>
+
+                <rect class="d-box d-box--accent" x="800" y="196" width="140" height="92" rx="14" />
+                <text class="d-step i18n-en" x="816" y="222">Manhattan</text>
+                <text class="d-step i18n-zh" x="816" y="222">曼哈顿图</text>
+                <text class="d-note i18n-en" x="816" y="246">GWAS signal with the</text>
+                <text class="d-note i18n-zh" x="816" y="246">GWAS 信号，并标注</text>
+                <text class="d-note i18n-en" x="816" y="264">important SNPs marked</text>
+                <text class="d-note i18n-zh" x="816" y="264">重要位点</text>
+                <text class="d-mono" x="816" y="282">manhattan.png</text>
+
+                <text class="d-note i18n-en" x="20" y="252">The heatmap answers &ldquo;which SNPs matter for which colour channel&rdquo;, the bar chart answers &ldquo;what is the ranking&rdquo;, and the Manhattan plot places those SNPs</text>
+                <text class="d-note i18n-zh" x="20" y="252">热图回答「哪些位点对哪个颜色通道更重要」，条形图给出排序，曼哈顿图把这些位点放回染色体位置上看</text>
+                <text class="d-note i18n-en" x="20" y="272">in the context of the whole GWAS signal.</text>
+                <text class="d-note i18n-zh" x="20" y="272">整体 GWAS 信号之中。</text>
+              </svg>
+              <figcaption>
+                <span class="i18n-en">Step 4 logic. The three figures share one SHAP table, so they stay consistent with each other.</span>
+                <span class="i18n-zh">第 4 步的逻辑。三张图共用同一份 SHAP 表，因此彼此结果一致。</span>
+              </figcaption>
+            </figure>
+
+            <div class="card-grid card-grid--three">
+              <div class="mini-card reveal">
+                <h4><span class="i18n-en">SHAP heatmap</span><span class="i18n-zh">SHAP 贡献热图</span></h4>
+                <p><span class="i18n-en">Top SNPs on one axis, L\*, a\*, b\* and overall on the other. Column-wise scaling makes it easy to see which SNPs are specific to one colour channel.</span><span class="i18n-zh">一个轴是前若干位点，另一个轴是 L\*、a\*、b\* 与综合得分。按列缩放后可以清楚看出哪些位点只对某个颜色通道重要。</span></p>
+              </div>
+              <div class="mini-card reveal">
+                <h4><span class="i18n-en">Top-SNP bar chart</span><span class="i18n-zh">重要位点条形图</span></h4>
+                <p><span class="i18n-en">An independent ranking for a single metric, with raw values printed on the bars. Useful when preparing a figure for a paper.</span><span class="i18n-zh">针对单一指标的独立排序，条上直接标注原始数值，便于制作论文插图。</span></p>
+              </div>
+              <div class="mini-card reveal">
+                <h4><span class="i18n-en">GWAS Manhattan plot</span><span class="i18n-zh">GWAS 曼哈顿图</span></h4>
+                <p><span class="i18n-en">Genome-wide signal per chromosome with the SHAP-important SNPs highlighted, so model evidence and GWAS evidence can be compared directly.</span><span class="i18n-zh">按染色体展示全基因组信号，并高亮 SHAP 重要位点，便于直接比较模型证据与 GWAS 证据。</span></p>
+              </div>
+            </div>
+          </section>
+
+          <section id="reading">
+            <h2><span class="i18n-en">Reading the results</span><span class="i18n-zh">结果解读</span></h2>
+
+            <dl class="def-list">
+              <div class="def-row">
+                <dt><span class="i18n-en">Area columns</span><span class="i18n-zh">面积列</span></dt>
+                <dd><span class="i18n-en">Pixel counts, comparable within one photo set taken with the same camera distance. The pattern share is the more comparable quantity between samples.</span><span class="i18n-zh">像素计数，在同一拍摄距离的照片集合内可比。样本之间更适合比较斑纹占比。</span></dd>
+              </div>
+              <div class="def-row">
+                <dt><span class="i18n-en">L*</span><span class="i18n-zh">L*</span></dt>
+                <dd><span class="i18n-en">Brightness: larger values are lighter.</span><span class="i18n-zh">明度：数值越大越亮。</span></dd>
+              </div>
+              <div class="def-row">
+                <dt><span class="i18n-en">a*</span><span class="i18n-zh">a*</span></dt>
+                <dd><span class="i18n-en">Red&ndash;green axis: positive is redder, negative is greener.</span><span class="i18n-zh">红—绿轴：正值偏红，负值偏绿。</span></dd>
+              </div>
+              <div class="def-row">
+                <dt><span class="i18n-en">b*</span><span class="i18n-zh">b*</span></dt>
+                <dd><span class="i18n-en">Yellow&ndash;blue axis: positive is yellower, negative is bluer.</span><span class="i18n-zh">黄—蓝轴：正值偏黄，负值偏蓝。</span></dd>
+              </div>
+              <div class="def-row">
+                <dt><span class="i18n-en">Pearson r, p</span><span class="i18n-zh">Pearson r、p 值</span></dt>
+                <dd><span class="i18n-en">Agreement between predicted and observed phenotypes when a true-phenotype file is supplied. r near 1 with a small p means the model reproduces the measured colour.</span><span class="i18n-zh">提供真实表型文件时，预测值与观测值的一致程度。r 接近 1 且 p 值较小时，说明模型能较好复现实测颜色。</span></dd>
+              </div>
+              <div class="def-row">
+                <dt>MAE / RMSE</dt>
+                <dd><span class="i18n-en">Average and root-mean-square error in Lab units; MAE is usually the easier number to quote.</span><span class="i18n-zh">以 Lab 单位计的平均误差与均方根误差；引用时 MAE 通常更直观。</span></dd>
+              </div>
+            </dl>
+
+            <div class="callout callout--warn">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 3 20h18L12 4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1" fill="currentColor"/></svg>
+              <div>
+                <h4><span class="i18n-en">Consistency between steps matters more than any single number</span><span class="i18n-zh">步骤之间的一致性比单个数值更重要</span></h4>
+                <p><span class="i18n-en">A prediction is only as good as the calibration behind it, and the calibration is only as good as the photograph. If a sample looks wrong in the Step 2 preview, re-photograph it instead of tuning the model.</span><span class="i18n-zh">预测质量取决于其背后的校正质量，而校正质量取决于照片本身。若某样本在第 2 步预览中已明显异常，应重拍该样本，而不是调参。</span></p>
+              </div>
+            </div>
+          </section>
+        </article>
+
+        <nav class="doc-pager" aria-label="Documentation pages">
+          <a class="doc-pager--prev" href="install.html">
+            <span class="doc-pager__dir"><span class="i18n-en">Previous</span><span class="i18n-zh">上一篇</span></span>
+            <span class="doc-pager__title"><span class="i18n-en">Install &amp; first run</span><span class="i18n-zh">安装与首次使用</span></span>
+          </a>
+          <a class="doc-pager--next" href="data.html">
+            <span class="doc-pager__dir"><span class="i18n-en">Next</span><span class="i18n-zh">下一篇</span></span>
+            <span class="doc-pager__title"><span class="i18n-en">Data types &amp; files</span><span class="i18n-zh">数据类型与文件</span></span>
+          </a>
+        </nav>
+      </div>
+    </div>
+  </main>
+
+  <div class="doc-scrim" id="doc-scrim"></div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="brand-name">GenoPhe3D</span>
+        <p>
+          <span class="i18n-en">A genotype × phenotype 3D analysis platform for the MTRN-iPP project.</span>
+          <span class="i18n-zh">面向 MTRN-iPP 项目的基因型 × 表型三维分析平台。</span>
+        </p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="index.html"><span class="i18n-en">Documentation</span><span class="i18n-zh">文档首页</span></a>
+        <a href="install.html"><span class="i18n-en">Install</span><span class="i18n-zh">安装</span></a>
+        <a href="pipeline.html"><span class="i18n-en">Pipeline</span><span class="i18n-zh">流程</span></a>
+        <a href="build.html"><span class="i18n-en">Build</span><span class="i18n-zh">打包</span></a>
+        <a href="../index.html"><span class="i18n-en">Website home</span><span class="i18n-zh">网站首页</span></a>
+        <a href="https://github.com/heidi-liu/GenoPhe3D" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+      <div class="footer-meta">
+        <span>© 2026 GenoPhe3D</span>
+        <span>MTRN-iPP · v1.0.0</span>
+      </div>
+    </div>
+  </footer>
+
+  <button class="to-top" id="to-top" aria-label="Back to top">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="Enlarged image">
+    <button class="lightbox__close" type="button" aria-label="Close">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <img src="" alt="" />
+    <p class="lightbox__caption"></p>
+  </div>
+
+  <script src="../js/i18n.js" defer></script>
+  <script src="../js/docs.js" defer></script>
+</body>
+</html>

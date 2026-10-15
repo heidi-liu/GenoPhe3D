@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Step 3 · Phenotype prediction panel · GenoPhe3D Documentation</title>
+<meta name="description" content="The Step 3 panel of GenoPhe3D: reference and candidate genotype inputs, the Multi-ResNet ensemble settings, and the predicted Lab results with accuracy metrics." />
+<meta name="theme-color" content="#0a1120" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+<link rel="stylesheet" href="../css/styles.css" />
+<link rel="stylesheet" href="../css/i18n.css" />
+<link rel="stylesheet" href="../css/docs.css" />
+
+<script>
+  (function () {
+    try {
+      var chosen = new URLSearchParams(window.location.search).get("lang")
+        || window.localStorage.getItem("genophe3d-lang");
+      if (chosen === "zh") {
+        var root = document.documentElement;
+        root.setAttribute("data-lang", "zh");
+        root.setAttribute("lang", "zh-CN");
+      }
+    } catch (error) { /* English stands */ }
+  })();
+</script>
+</head>
+
+<body class="doc-page">
+  <div class="ambient" aria-hidden="true">
+    <span class="orb-wrap orb-wrap-a" data-speed="0.16"><span class="orb orb-a"></span></span>
+    <span class="orb-wrap orb-wrap-b" data-speed="0.26"><span class="orb orb-b"></span></span>
+    <span class="orb-wrap orb-wrap-c" data-speed="0.12"><span class="orb orb-c"></span></span>
+    <span class="orb-wrap orb-wrap-d" data-speed="0.22"><span class="orb orb-d"></span></span>
+  </div>
+  <div class="scroll-progress" aria-hidden="true"></div>
+
+  <header class="site-header" id="site-header">
+    <a class="brand" href="../index.html" aria-label="GenoPhe3D home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M9 3 C9 9.5 23 9.5 23 16 C23 22.5 9 22.5 9 29" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+        <path d="M23 3 C23 9.5 9 9.5 9 16 C9 22.5 23 22.5 23 29" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity="0.45" />
+      </svg>
+      <span class="brand-name">GenoPhe3D</span>
+    </a>
+
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="../index.html#overview"><span class="i18n-en">Overview</span><span class="i18n-zh">概览</span></a>
+      <a href="../index.html#workflow"><span class="i18n-en">Workflow</span><span class="i18n-zh">流程</span></a>
+      <a href="../index.html#screenshots"><span class="i18n-en">Screenshots</span><span class="i18n-zh">界面</span></a>
+      <a href="../index.html#features"><span class="i18n-en">Features</span><span class="i18n-zh">特性</span></a>
+      <a href="../index.html#download"><span class="i18n-en">Download</span><span class="i18n-zh">下载</span></a>
+      <a href="index.html" class="is-active"><span class="i18n-en">Docs</span><span class="i18n-zh">文档</span></a>
+    </nav>
+
+    <div class="header-actions">
+      <div class="lang-switch" role="group" aria-label="Language / 语言">
+        <button type="button" data-lang-btn="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang-btn="zh" aria-pressed="false" lang="zh-CN">中文</button>
+      </div>
+      <a class="button button-small button-primary" href="../index.html#download">
+        <span class="i18n-en">Download</span><span class="i18n-zh">下载</span>
+      </a>
+      <button class="menu-toggle" id="menu-toggle" aria-label="Open the documentation menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="doc-hero">
+      <div class="doc-hero__inner">
+        <nav class="doc-crumbs" aria-label="Breadcrumb">
+          <a href="../index.html">GenoPhe3D</a>
+          <span aria-hidden="true">/</span>
+          <a href="index.html"><span class="i18n-en">Documentation</span><span class="i18n-zh">文档</span></a>
+          <span aria-hidden="true">/</span>
+          <span><span class="i18n-en">Step 3 · Phenotype prediction</span><span class="i18n-zh">第 3 步 · 表型预测</span></span>
+        </nav>
+
+        <h1>
+          <span class="i18n-en">Step 3 · Phenotype prediction</span>
+          <span class="i18n-zh">第 3 步 · 表型预测</span>
+        </h1>
+        <p class="doc-hero__lede">
+          <span class="i18n-en">Train a Multi-ResNet ensemble on a reference population and predict the colour phenotype of candidate samples from their genotypes.</span>
+          <span class="i18n-zh">在参考群体上训练 Multi-ResNet 集成模型，并根据基因型预测候选样本的颜色表型。</span>
+        </p>
+      </div>
+    </section>
+
+    <div class="doc-shell">
+      <button class="doc-sidebar__toggle" id="doc-sidebar-toggle" aria-expanded="false" aria-controls="doc-sidebar" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+        <span class="i18n-en">Documentation menu</span><span class="i18n-zh">文档目录</span>
+      </button>
+
+      <aside class="doc-sidebar" id="doc-sidebar">
+        <div class="doc-sidebar__panel">
+          <p class="doc-nav-label doc-nav-title"><span class="i18n-en">Documentation</span><span class="i18n-zh">文档导航</span></p>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">The software</span><span class="i18n-zh">软件概况</span></p>
+            <ul>
+              <li><a href="index.html"><span class="i18n-en">Platform overview</span><span class="i18n-zh">平台概览</span></a></li>
+              <li><a href="install.html"><span class="i18n-en">Install &amp; first run</span><span class="i18n-zh">安装与首次使用</span></a></li>
+            </ul>
+          </div>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">Workflow and data</span><span class="i18n-zh">流程与数据</span></p>
+            <ul>
+              <li><a href="pipeline.html"><span class="i18n-en">Analysis workflow</span><span class="i18n-zh">分析流程</span></a></li>
+              <li><a href="data.html"><span class="i18n-en">Data types &amp; files</span><span class="i18n-zh">数据类型与文件</span></a></li>
+              <li><a href="reference.html"><span class="i18n-en">Reference data</span><span class="i18n-zh">参考数据与内置数据</span></a></li>
+            </ul>
+          </div>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">Interface and panels</span><span class="i18n-zh">界面与操作</span></p>
+            <ul>
+              <li><a href="tour.html"><span class="i18n-en">Interface overview</span><span class="i18n-zh">界面总览</span></a></li>
+              <li><a href="panel-projects.html"><span class="i18n-en">Project management</span><span class="i18n-zh">项目管理</span></a></li>
+              <li><a href="panel-step1.html"><span class="i18n-en">Step 1 · Image segmentation</span><span class="i18n-zh">第 1 步 · 图像分割</span></a></li>
+              <li><a href="panel-step2.html"><span class="i18n-en">Step 2 · Colour calibration</span><span class="i18n-zh">第 2 步 · 颜色校正</span></a></li>
+              <li><a href="panel-step3.html" class="is-active"><span class="i18n-en">Step 3 · Phenotype prediction</span><span class="i18n-zh">第 3 步 · 表型预测</span></a></li>
+              <li><a href="panel-step4.html"><span class="i18n-en">Step 4 · Model interpretation</span><span class="i18n-zh">第 4 步 · 模型解释</span></a></li>
+            </ul>
+          </div>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">Settings and resources</span><span class="i18n-zh">设置与资源</span></p>
+            <ul>
+              <li><a href="panel-settings.html"><span class="i18n-en">Settings &amp; environment</span><span class="i18n-zh">设置与环境</span></a></li>
+              <li><a href="resources.html"><span class="i18n-en">Resources &amp; support</span><span class="i18n-zh">资源与支持</span></a></li>
+              <li><a href="faq.html"><span class="i18n-en">FAQ</span><span class="i18n-zh">常见问题</span></a></li>
+            </ul>
+          </div>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">Appendix</span><span class="i18n-zh">附录（开发）</span></p>
+            <ul>
+              <li><a href="source.html"><span class="i18n-en">Run from source</span><span class="i18n-zh">从源码运行</span></a></li>
+              <li><a href="build.html"><span class="i18n-en">Build &amp; packaging</span><span class="i18n-zh">构建与打包</span></a></li>
+              <li><a href="notes.html"><span class="i18n-en">MTRN-iPP notes</span><span class="i18n-zh">MTRN-iPP 原始笔记</span></a></li>
+            </ul>
+          </div>
+          <nav class="doc-toc" aria-label="On this page">
+            <p class="doc-nav-label"><span class="i18n-en">On this page</span><span class="i18n-zh">本页目录</span></p>
+            <ul>
+              <li><a href="#purpose"><span class="i18n-en">What this panel does</span><span class="i18n-zh">面板作用</span></a></li>
+              <li><a href="#blocks"><span class="i18n-en">Blocks on the page</span><span class="i18n-zh">页面区块</span></a></li>
+              <li><a href="#inputs"><span class="i18n-en">Inputs</span><span class="i18n-zh">输入项</span></a></li>
+              <li><a href="#params"><span class="i18n-en">Parameters</span><span class="i18n-zh">参数说明</span></a></li>
+              <li><a href="#steps"><span class="i18n-en">Step by step</span><span class="i18n-zh">操作流程</span></a></li>
+              <li><a href="#results"><span class="i18n-en">Results and accuracy</span><span class="i18n-zh">结果与精度</span></a></li>
+              <li><a href="#notes"><span class="i18n-en">Things to know</span><span class="i18n-zh">注意事项</span></a></li>
+            </ul>
+          </nav>
+
+          <div class="doc-sidebar__actions">
+            <a class="doc-sidebar__link" href="pipeline.html#step3">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <span class="i18n-en">How the ensemble works</span><span class="i18n-zh">集成模型原理</span>
+            </a>
+            <a class="doc-sidebar__link" href="panel-step4.html">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span class="i18n-en">Next: Step 4 panel</span><span class="i18n-zh">下一步：第 4 步面板</span>
+            </a>
+          </div>
+        </div>
+      </aside>
+
+      <div class="doc-article">
+        <article class="doc-card prose">
+          <section id="purpose">
+            <h2><span class="i18n-en">What this panel does</span><span class="i18n-zh">面板作用</span></h2>
+
+            <div class="i18n-en">
+              <p>Step 3 learns the relationship between genotype and colour phenotype. It trains several residual networks on different resamples of the reference population, predicts the candidate population with each of them, and averages the results into one L*, a*, b* value per sample.</p>
+              <p>Because one run handles one body region, the step is executed once per region: sole, margins, epipodium, deep patterns and non-pattern epipodium each use their own reference phenotype file.</p>
+            </div>
+            <div class="i18n-zh">
+              <p>第 3 步学习基因型与颜色表型之间的关系：在参考群体的不同重采样数据上分别训练多个残差网络，用它们分别预测候选群体，再取平均得到每个样本的一组 L*、a*、b*。</p>
+              <p>由于一次运行只处理一个身体区域，因此该步骤需要按区域分别执行：足底、唇边、上足、深色斑纹与非斑纹上足各自使用对应的参考表型文件。</p>
+            </div>
+
+            <figure class="figure reveal">
+              <div class="figure__frame">
+                <img src="../Shots/05-Pred.png" alt="Step 3 page: reference SNP and Lab phenotype fields, candidate SNP field, optional observed phenotype and model reuse, ensemble parameters, and the predicted Lab, prediction-versus-observed and accuracy tables" loading="lazy" decoding="async" />
+              </div>
+              <figcaption>
+                <span class="i18n-en"><strong>Step 3.</strong> Inputs at the top, metrics and three result tables below: predicted Lab, prediction versus observation, and accuracy.</span>
+                <span class="i18n-zh"><strong>第 3 步。</strong>上方为输入项，下方是精度指标与三张结果表：预测 Lab、预测与观测对比、准确性。</span>
+              </figcaption>
+            </figure>
+          </section>
+
+          <section id="blocks">
+            <h2><span class="i18n-en">Blocks on the page</span><span class="i18n-zh">页面区块</span></h2>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">Block</span><span class="i18n-zh">区块</span></th>
+                    <th><span class="i18n-en">Contents</span><span class="i18n-zh">内容</span></th>
+                    <th><span class="i18n-en">Purpose</span><span class="i18n-zh">作用</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="i18n-en">Input card</span><span class="i18n-zh">输入卡片</span></td>
+                    <td><span class="i18n-en">Reference SNP, reference Lab phenotype, candidate SNP, optional observed phenotype, output directory, optional model directory</span><span class="i18n-zh">参考群体 SNP、参考 Lab 表型、候选群体 SNP、可选观测表型、输出目录、可选复用模型目录</span></td>
+                    <td><span class="i18n-en">Defines the training set, the prediction set and the output location</span><span class="i18n-zh">确定训练集、预测集与输出位置</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">Action buttons</span><span class="i18n-zh">操作按钮</span></td>
+                    <td><span class="i18n-en"><em>开始预测</em>, <em>仅重新评估</em>, <em>内置数据</em></span><span class="i18n-zh">「开始预测」「仅重新评估」「内置数据」</span></td>
+                    <td><span class="i18n-en">Train and predict, recompute only the accuracy report, or restore the bundled inputs</span><span class="i18n-zh">训练并预测、仅重算精度报告，或恢复内置输入</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">Advanced parameters</span><span class="i18n-zh">高级参数</span></td>
+                    <td><span class="i18n-en">Collapsible <em>高级参数（模型与训练设置）</em></span><span class="i18n-zh">可折叠面板「高级参数（模型与训练设置）」</span></td>
+                    <td><span class="i18n-en">Ensemble size, epochs and batch size</span><span class="i18n-zh">集成规模、训练轮数与批次大小</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">Metric cards</span><span class="i18n-zh">指标卡片</span></td>
+                    <td><span class="i18n-en">Headline accuracy numbers after a run with observed phenotypes</span><span class="i18n-zh">提供观测表型时显示主要精度数值</span></td>
+                    <td><span class="i18n-en">Quick answer to &ldquo;how good is this prediction?&rdquo;</span><span class="i18n-zh">快速回答「这次预测效果如何」</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">Result tables</span><span class="i18n-zh">结果表</span></td>
+                    <td><span class="i18n-en"><em>预测 Lab 结果</em>, <em>预测 vs 观测</em>, <em>预测准确性（corr.py 输出）</em></span><span class="i18n-zh">「预测 Lab 结果」「预测 vs 观测」「预测准确性（corr.py 输出）」</span></td>
+                    <td><span class="i18n-en">Predicted values, per-trait comparison, and r / p / MAE / RMSE</span><span class="i18n-zh">预测值、逐性状对比，以及 r / p / MAE / RMSE</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">Footer buttons</span><span class="i18n-zh">底部按钮</span></td>
+                    <td><span class="i18n-en"><em>上一步：颜色校正</em>, <em>导出对比结果</em>, <em>导出预测结果</em>, <em>下一步：模型解释</em></span><span class="i18n-zh">「上一步：颜色校正」「导出对比结果」「导出预测结果」「下一步：模型解释」</span></td>
+                    <td><span class="i18n-en">Export copies, or move on to interpretation</span><span class="i18n-zh">导出副本，或进入模型解释</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="inputs">
+            <h2><span class="i18n-en">Inputs</span><span class="i18n-zh">输入项</span></h2>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">Field</span><span class="i18n-zh">字段</span></th>
+                    <th><span class="i18n-en">Required</span><span class="i18n-zh">是否必填</span></th>
+                    <th><span class="i18n-en">Notes</span><span class="i18n-zh">说明</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="i18n-en">参考群体 SNP</span><span class="i18n-zh">参考群体 SNP</span></td>
+                    <td><span class="i18n-en">yes</span><span class="i18n-zh">必填</span></td>
+                    <td><span class="i18n-en">Transposed genotype matrix: first column is the sample ID, the rest are SNPs.</span><span class="i18n-zh">转置基因型矩阵：第一列为样本 ID，其余为位点。</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">参考 Lab 表型</span><span class="i18n-zh">参考 Lab 表型</span></td>
+                    <td><span class="i18n-en">yes</span><span class="i18n-zh">必填</span></td>
+                    <td><span class="i18n-en">Measured phenotype with L, a, b columns, in the same row order as the reference SNP matrix.</span><span class="i18n-zh">含 L、a、b 三列的实测表型，行顺序需与参考 SNP 矩阵一致。</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">候选群体 SNP</span><span class="i18n-zh">候选群体 SNP</span></td>
+                    <td><span class="i18n-en">yes</span><span class="i18n-zh">必填</span></td>
+                    <td><span class="i18n-en">Same SNP set and order as the reference matrix; prediction rows keep this file's sample IDs.</span><span class="i18n-zh">位点集合与顺序需与参考矩阵一致；预测结果使用该文件的样本编号。</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">观测表型（可选）</span><span class="i18n-zh">观测表型（可选）</span></td>
+                    <td><span class="i18n-en">no</span><span class="i18n-zh">可选</span></td>
+                    <td><span class="i18n-en">Supplying it enables the accuracy comparison; the <em>清空</em> button removes it again.</span><span class="i18n-zh">提供后会启用精度对比；「清空」按钮可移除该文件。</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">输出目录</span><span class="i18n-zh">输出目录</span></td>
+                    <td><span class="i18n-en">yes</span><span class="i18n-zh">必填</span></td>
+                    <td><span class="i18n-en">Predictions and model files are written here; the output file name is derived from the candidate SNP file name.</span><span class="i18n-zh">预测结果与模型文件保存在此；输出文件名由候选 SNP 文件名派生。</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">复用模型（可选）</span><span class="i18n-zh">复用模型（可选）</span></td>
+                    <td><span class="i18n-en">no</span><span class="i18n-zh">可选</span></td>
+                    <td><span class="i18n-en">Point it at a directory containing <code>MTRN_model_*.h5</code> to skip training and predict directly.</span><span class="i18n-zh">指向包含 <code>MTRN_model_*.h5</code> 的目录即可跳过训练直接预测。</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="params">
+            <h2><span class="i18n-en">Parameters</span><span class="i18n-zh">参数说明</span></h2>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">Parameter</span><span class="i18n-zh">参数</span></th>
+                    <th><span class="i18n-en">Default</span><span class="i18n-zh">默认值</span></th>
+                    <th><span class="i18n-en">Range</span><span class="i18n-zh">范围</span></th>
+                    <th><span class="i18n-en">Meaning</span><span class="i18n-zh">含义</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="i18n-en">Bagging 数量</span><span class="i18n-zh">Bagging 数量</span></td>
+                    <td>5</td>
+                    <td>1&ndash;50</td>
+                    <td><span class="i18n-en">Number of independently trained sub-models; more is more stable and slower</span><span class="i18n-zh">独立训练的子模型数量，越多越稳定、耗时越长</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">训练轮数</span><span class="i18n-zh">训练轮数</span></td>
+                    <td>100</td>
+                    <td>1&ndash;2000</td>
+                    <td><span class="i18n-en">Epochs per sub-model</span><span class="i18n-zh">每个子模型的训练轮数</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">批次大小</span><span class="i18n-zh">批次大小</span></td>
+                    <td>64</td>
+                    <td>1&ndash;1024</td>
+                    <td><span class="i18n-en">Samples per parameter update</span><span class="i18n-zh">每次参数更新使用的样本数</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="steps">
+            <h2><span class="i18n-en">Step by step</span><span class="i18n-zh">操作流程</span></h2>
+
+            <ol class="step-list">
+              <li><span class="i18n-en"><strong>Choose the reference SNP and Lab files</strong> (or press <em>内置数据</em> to use the bundled reference population).</span><span class="i18n-zh"><strong>选择参考群体 SNP 与 Lab 表型文件</strong>，或点击「内置数据」使用内置参考群体。</span></li>
+              <li><span class="i18n-en"><strong>Choose the candidate SNP file</strong> for the samples you want to predict.</span><span class="i18n-zh"><strong>选择候选群体 SNP 文件</strong>，即需要预测的样本。</span></li>
+              <li><span class="i18n-en"><strong>Optionally add the observed phenotype</strong> so the run also reports accuracy.</span><span class="i18n-zh"><strong>可选：添加观测表型文件</strong>，运行后会同时给出精度评估。</span></li>
+              <li><span class="i18n-en"><strong>Press <em>开始预测</em>.</strong> Long runs print per-epoch progress in the log panel (<span class="kbd">⌘</span>/<span class="kbd">Ctrl</span> + <span class="kbd">L</span>).</span><span class="i18n-zh"><strong>点击「开始预测」。</strong>耗时较长的运行会在日志面板中逐轮打印进度（<span class="kbd">⌘</span>/<span class="kbd">Ctrl</span> + <span class="kbd">L</span>）。</span></li>
+              <li><span class="i18n-en"><strong>Read the three tables.</strong> Predicted Lab gives the phenotypes; prediction-versus-observed and the accuracy table judge them.</span><span class="i18n-zh"><strong>查看三张结果表。</strong>「预测 Lab 结果」给出表型数值，「预测 vs 观测」与准确性表用于判断质量。</span></li>
+              <li><span class="i18n-en"><strong>Reuse the trained models later:</strong> point <em>复用模型</em> at the output directory to predict a new candidate set without retraining.</span><span class="i18n-zh"><strong>之后可复用模型：</strong>把「复用模型」指向输出目录，即可对新候选群体直接预测而无需重新训练。</span></li>
+              <li><span class="i18n-en"><strong>Repeat per region</strong> if you need sole, margins or pattern phenotypes as well.</span><span class="i18n-zh"><strong>如需足底、唇边或斑纹表型，请按区域重复运行。</strong></span></li>
+            </ol>
+          </section>
+
+          <section id="results">
+            <h2><span class="i18n-en">Results and accuracy</span><span class="i18n-zh">结果与精度</span></h2>
+
+            <div class="i18n-en">
+              <p>Without an observed phenotype the step reports predictions only. With one, it also prints a comparison and the metrics below; only samples present in both files are used for the evaluation.</p>
+            </div>
+            <div class="i18n-zh">
+              <p>未提供观测表型时只给出预测结果；提供后会额外输出对比与下列指标。评估只使用两个文件中都存在的样本。</p>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">Metric</span><span class="i18n-zh">指标</span></th>
+                    <th><span class="i18n-en">Meaning</span><span class="i18n-zh">含义</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>Pearson r</td><td><span class="i18n-en">Correlation between predicted and observed values; closer to 1 is better</span><span class="i18n-zh">预测值与观测值的相关性，越接近 1 越好</span></td></tr>
+                  <tr><td>p-value</td><td><span class="i18n-en">Significance of that correlation</span><span class="i18n-zh">该相关性的显著性</span></td></tr>
+                  <tr><td>MAE</td><td><span class="i18n-en">Mean absolute error in Lab units &mdash; the easiest number to quote</span><span class="i18n-zh">以 Lab 单位计的平均绝对误差，最便于引用</span></td></tr>
+                  <tr><td>RMSE</td><td><span class="i18n-en">Root-mean-square error, more sensitive to large mistakes</span><span class="i18n-zh">均方根误差，对大偏差更敏感</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">Output</span><span class="i18n-zh">输出</span></th>
+                    <th><span class="i18n-en">Contents</span><span class="i18n-zh">内容</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>&lt;candidate&gt;.pred_lab.txt</code></td><td><span class="i18n-en">One row per candidate sample: ID, L, a, b</span><span class="i18n-zh">每个候选样本一行：ID、L、a、b</span></td></tr>
+                  <tr><td><code>MTRN_model_*.h5</code></td><td><span class="i18n-en">The trained sub-models, reusable in Step 3 or Step 4</span><span class="i18n-zh">训练好的子模型，可在第 3 步或第 4 步复用</span></td></tr>
+                  <tr><td><code>prediction_evaluation_Lab.txt</code></td><td><span class="i18n-en">The accuracy report behind the third table</span><span class="i18n-zh">第三张表背后的精度报告</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="notes">
+            <h2><span class="i18n-en">Things to know</span><span class="i18n-zh">注意事项</span></h2>
+
+            <div class="callout callout--plain">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v6l4 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+              <div>
+                <h4><span class="i18n-en">One region per run</span><span class="i18n-zh">一次运行一个区域</span></h4>
+                <p><span class="i18n-en">The reference phenotype file determines which region is predicted. Prepare one file per region, and run the step once for each.</span><span class="i18n-zh">参考表型文件决定了本次预测的区域。请为每个区域准备一份表型文件，并各自运行一次。</span></p>
+              </div>
+            </div>
+
+            <div class="callout callout--tip">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-3.5 10.9V17h7v-3.1A6 6 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 20.5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <div>
+                <h4><span class="i18n-en">Speed up repeats</span><span class="i18n-zh">重复预测加速</span></h4>
+                <p><span class="i18n-en">Training is the slow part. When the same reference population is used again, select the directory that already contains <code>MTRN_model_*.h5</code> and predictions are produced directly.</span><span class="i18n-zh">训练是最耗时的部分。若使用同一参考群体，可在「复用模型」中选择已包含 <code>MTRN_model_*.h5</code> 的目录，直接得到预测结果。</span></p>
+              </div>
+            </div>
+
+            <div class="callout callout--warn">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 3 20h18L12 4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1" fill="currentColor"/></svg>
+              <div>
+                <h4><span class="i18n-en">Predictions are not identical between runs</span><span class="i18n-zh">不同运行的预测值不会完全一致</span></h4>
+                <p><span class="i18n-en">Network training is stochastic, so two runs on the same data differ slightly. Reuse the saved models when you need identical numbers.</span><span class="i18n-zh">网络训练具有随机性，同一份数据两次运行的数值会有微小差异。若需要完全一致的数值，请复用已保存的模型。</span></p>
+              </div>
+            </div>
+          </section>
+        </article>
+
+        <nav class="doc-pager" aria-label="Documentation pages">
+          <a class="doc-pager--prev" href="panel-step2.html">
+            <span class="doc-pager__dir"><span class="i18n-en">Previous</span><span class="i18n-zh">上一篇</span></span>
+            <span class="doc-pager__title"><span class="i18n-en">Step 2 · Colour calibration</span><span class="i18n-zh">第 2 步 · 颜色校正</span></span>
+          </a>
+          <a class="doc-pager--next" href="panel-step4.html">
+            <span class="doc-pager__dir"><span class="i18n-en">Next</span><span class="i18n-zh">下一篇</span></span>
+            <span class="doc-pager__title"><span class="i18n-en">Step 4 · Model interpretation</span><span class="i18n-zh">第 4 步 · 模型解释</span></span>
+          </a>
+        </nav>
+      </div>
+    </div>
+  </main>
+
+  <div class="doc-scrim" id="doc-scrim"></div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="brand-name">GenoPhe3D</span>
+        <p>
+          <span class="i18n-en">A genotype × phenotype 3D analysis platform for the MTRN-iPP project.</span>
+          <span class="i18n-zh">面向 MTRN-iPP 项目的基因型 × 表型三维分析平台。</span>
+        </p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="index.html"><span class="i18n-en">Documentation</span><span class="i18n-zh">文档首页</span></a>
+        <a href="install.html"><span class="i18n-en">Install</span><span class="i18n-zh">安装</span></a>
+        <a href="pipeline.html"><span class="i18n-en">Workflow</span><span class="i18n-zh">流程</span></a>
+        <a href="data.html"><span class="i18n-en">Data</span><span class="i18n-zh">数据</span></a>
+        <a href="../index.html"><span class="i18n-en">Website home</span><span class="i18n-zh">网站首页</span></a>
+        <a href="https://github.com/heidi-liu/GenoPhe3D" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+      <div class="footer-meta">
+        <span>© 2026 GenoPhe3D</span>
+        <span>MTRN-iPP · v1.0.0</span>
+      </div>
+    </div>
+  </footer>
+
+  <button class="to-top" id="to-top" aria-label="Back to top">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="Enlarged image">
+    <button class="lightbox__close" type="button" aria-label="Close">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <img src="" alt="" />
+    <p class="lightbox__caption"></p>
+  </div>
+
+  <script src="../js/i18n.js" defer></script>
+  <script src="../js/docs.js" defer></script>
+</body>
+</html>

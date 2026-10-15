@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Data types &amp; files · GenoPhe3D Documentation</title>
+<meta name="description" content="The data the software reads and writes: photographs, region tables, colour references, genotype and phenotype matrices, SHAP tables and GWAS results, with the column reference for every output file." />
+<meta name="theme-color" content="#0a1120" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+<link rel="stylesheet" href="../css/styles.css" />
+<link rel="stylesheet" href="../css/i18n.css" />
+<link rel="stylesheet" href="../css/docs.css" />
+
+<script>
+  (function () {
+    try {
+      var chosen = new URLSearchParams(window.location.search).get("lang")
+        || window.localStorage.getItem("genophe3d-lang");
+      if (chosen === "zh") {
+        var root = document.documentElement;
+        root.setAttribute("data-lang", "zh");
+        root.setAttribute("lang", "zh-CN");
+      }
+    } catch (error) { /* English stands */ }
+  })();
+</script>
+</head>
+
+<body class="doc-page">
+  <div class="ambient" aria-hidden="true">
+    <span class="orb-wrap orb-wrap-a" data-speed="0.16"><span class="orb orb-a"></span></span>
+    <span class="orb-wrap orb-wrap-b" data-speed="0.26"><span class="orb orb-b"></span></span>
+    <span class="orb-wrap orb-wrap-c" data-speed="0.12"><span class="orb orb-c"></span></span>
+    <span class="orb-wrap orb-wrap-d" data-speed="0.22"><span class="orb orb-d"></span></span>
+  </div>
+  <div class="scroll-progress" aria-hidden="true"></div>
+
+  <header class="site-header" id="site-header">
+    <a class="brand" href="../index.html" aria-label="GenoPhe3D home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M9 3 C9 9.5 23 9.5 23 16 C23 22.5 9 22.5 9 29" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+        <path d="M23 3 C23 9.5 9 9.5 9 16 C9 22.5 23 22.5 23 29" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity="0.45" />
+      </svg>
+      <span class="brand-name">GenoPhe3D</span>
+    </a>
+
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="../index.html#overview"><span class="i18n-en">Overview</span><span class="i18n-zh">概览</span></a>
+      <a href="../index.html#workflow"><span class="i18n-en">Workflow</span><span class="i18n-zh">流程</span></a>
+      <a href="../index.html#screenshots"><span class="i18n-en">Screenshots</span><span class="i18n-zh">界面</span></a>
+      <a href="../index.html#features"><span class="i18n-en">Features</span><span class="i18n-zh">特性</span></a>
+      <a href="../index.html#download"><span class="i18n-en">Download</span><span class="i18n-zh">下载</span></a>
+      <a href="index.html" class="is-active"><span class="i18n-en">Docs</span><span class="i18n-zh">文档</span></a>
+    </nav>
+
+    <div class="header-actions">
+      <div class="lang-switch" role="group" aria-label="Language / 语言">
+        <button type="button" data-lang-btn="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang-btn="zh" aria-pressed="false" lang="zh-CN">中文</button>
+      </div>
+      <a class="button button-small button-primary" href="../index.html#download">
+        <span class="i18n-en">Download</span><span class="i18n-zh">下载</span>
+      </a>
+      <button class="menu-toggle" id="menu-toggle" aria-label="Open the documentation menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="doc-hero">
+      <div class="doc-hero__inner">
+        <nav class="doc-crumbs" aria-label="Breadcrumb">
+          <a href="../index.html">GenoPhe3D</a>
+          <span aria-hidden="true">/</span>
+          <a href="index.html"><span class="i18n-en">Documentation</span><span class="i18n-zh">文档</span></a>
+          <span aria-hidden="true">/</span>
+          <span><span class="i18n-en">Data types &amp; files</span><span class="i18n-zh">数据类型与文件</span></span>
+        </nav>
+
+        <h1>
+          <span class="i18n-en">Data types and files</span>
+          <span class="i18n-zh">数据类型与文件</span>
+        </h1>
+        <p class="doc-hero__lede">
+          <span class="i18n-en">What enters the software, what it writes back, and how each file must be shaped so the four steps can hand data to each other.</span>
+          <span class="i18n-zh">软件需要什么数据、会写出哪些文件，以及每个文件的格式要求，保证四个步骤之间能够顺畅衔接。</span>
+        </p>
+
+        <div class="doc-hero__meta">
+          <span class="doc-chip">region_data.csv</span>
+          <span class="doc-chip">pred_calibrated.tsv</span>
+          <span class="doc-chip">pred_lab.txt</span>
+          <span class="doc-chip">MTRN_model_*.h5</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="doc-shell">
+      <button class="doc-sidebar__toggle" id="doc-sidebar-toggle" aria-expanded="false" aria-controls="doc-sidebar" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+        <span class="i18n-en">Documentation menu</span><span class="i18n-zh">文档目录</span>
+      </button>
+
+      <aside class="doc-sidebar" id="doc-sidebar">
+        <div class="doc-sidebar__panel">
+          <p class="doc-nav-label doc-nav-title"><span class="i18n-en">Documentation</span><span class="i18n-zh">文档导航</span></p>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">The software</span><span class="i18n-zh">软件概况</span></p>
+            <ul>
+              <li><a href="index.html"><span class="i18n-en">Platform overview</span><span class="i18n-zh">平台概览</span></a></li>
+              <li><a href="install.html"><span class="i18n-en">Install &amp; first run</span><span class="i18n-zh">安装与首次使用</span></a></li>
+            </ul>
+          </div>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">Workflow and data</span><span class="i18n-zh">流程与数据</span></p>
+            <ul>
+              <li><a href="pipeline.html"><span class="i18n-en">Analysis workflow</span><span class="i18n-zh">分析流程</span></a></li>
+              <li><a href="data.html" class="is-active"><span class="i18n-en">Data types &amp; files</span><span class="i18n-zh">数据类型与文件</span></a></li>
+              <li><a href="reference.html"><span class="i18n-en">Reference data</span><span class="i18n-zh">参考数据与内置数据</span></a></li>
+            </ul>
+          </div>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">Interface and panels</span><span class="i18n-zh">界面与操作</span></p>
+            <ul>
+              <li><a href="tour.html"><span class="i18n-en">Interface overview</span><span class="i18n-zh">界面总览</span></a></li>
+              <li><a href="panel-projects.html"><span class="i18n-en">Project management</span><span class="i18n-zh">项目管理</span></a></li>
+              <li><a href="panel-step1.html"><span class="i18n-en">Step 1 · Image segmentation</span><span class="i18n-zh">第 1 步 · 图像分割</span></a></li>
+              <li><a href="panel-step2.html"><span class="i18n-en">Step 2 · Colour calibration</span><span class="i18n-zh">第 2 步 · 颜色校正</span></a></li>
+              <li><a href="panel-step3.html"><span class="i18n-en">Step 3 · Phenotype prediction</span><span class="i18n-zh">第 3 步 · 表型预测</span></a></li>
+              <li><a href="panel-step4.html"><span class="i18n-en">Step 4 · Model interpretation</span><span class="i18n-zh">第 4 步 · 模型解释</span></a></li>
+            </ul>
+          </div>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">Settings and resources</span><span class="i18n-zh">设置与资源</span></p>
+            <ul>
+              <li><a href="panel-settings.html"><span class="i18n-en">Settings &amp; environment</span><span class="i18n-zh">设置与环境</span></a></li>
+              <li><a href="resources.html"><span class="i18n-en">Resources &amp; support</span><span class="i18n-zh">资源与支持</span></a></li>
+              <li><a href="faq.html"><span class="i18n-en">FAQ</span><span class="i18n-zh">常见问题</span></a></li>
+            </ul>
+          </div>
+
+          <div class="doc-nav-group">
+            <p class="doc-nav-label"><span class="i18n-en">Appendix</span><span class="i18n-zh">附录（开发）</span></p>
+            <ul>
+              <li><a href="source.html"><span class="i18n-en">Run from source</span><span class="i18n-zh">从源码运行</span></a></li>
+              <li><a href="build.html"><span class="i18n-en">Build &amp; packaging</span><span class="i18n-zh">构建与打包</span></a></li>
+              <li><a href="notes.html"><span class="i18n-en">MTRN-iPP notes</span><span class="i18n-zh">MTRN-iPP 原始笔记</span></a></li>
+            </ul>
+          </div>
+          <nav class="doc-toc" aria-label="On this page">
+            <p class="doc-nav-label"><span class="i18n-en">On this page</span><span class="i18n-zh">本页目录</span></p>
+            <ul>
+              <li><a href="#types"><span class="i18n-en">Input data types</span><span class="i18n-zh">输入数据类型</span></a></li>
+              <li><a href="#project"><span class="i18n-en">Project folder</span><span class="i18n-zh">项目文件夹</span></a></li>
+              <li><a href="#flow"><span class="i18n-en">What each step reads and writes</span><span class="i18n-zh">每一步读写哪些文件</span></a></li>
+              <li><a href="#region-data"><span class="i18n-en">region_data.csv</span><span class="i18n-zh">region_data.csv 列说明</span></a></li>
+              <li><a href="#calibrated"><span class="i18n-en">pred_calibrated.tsv</span><span class="i18n-zh">pred_calibrated.tsv 列说明</span></a></li>
+              <li><a href="#pred-lab"><span class="i18n-en">pred_lab.txt and models</span><span class="i18n-zh">pred_lab.txt 与模型文件</span></a></li>
+              <li><a href="#figures"><span class="i18n-en">Figures</span><span class="i18n-zh">图形结果</span></a></li>
+              <li><a href="#checklist"><span class="i18n-en">Using your own data</span><span class="i18n-zh">使用自己的数据</span></a></li>
+            </ul>
+          </nav>
+
+          <div class="doc-sidebar__actions">
+            <a class="doc-sidebar__link" href="reference.html">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <span class="i18n-en">Bundled reference data</span><span class="i18n-zh">内置参考数据</span>
+            </a>
+            <a class="doc-sidebar__link" href="pipeline.html">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span class="i18n-en">How each file is produced</span><span class="i18n-zh">文件是如何产生的</span>
+            </a>
+          </div>
+        </div>
+      </aside>
+
+      <div class="doc-article">
+        <article class="doc-card prose">
+          <section id="types">
+            <h2><span class="i18n-en">Input data types</span><span class="i18n-zh">输入数据类型</span></h2>
+
+            <div class="i18n-en">
+              <p>The software works with five kinds of input. Only the first is needed for a demo run; the rest are the files you swap in for your own population.</p>
+            </div>
+            <div class="i18n-zh">
+              <p>软件涉及五类输入数据。跑通示例只需第一类，其余是替换成自己群体数据时需要准备的文件。</p>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">Data type</span><span class="i18n-zh">数据类型</span></th>
+                    <th><span class="i18n-en">Used by</span><span class="i18n-zh">使用步骤</span></th>
+                    <th><span class="i18n-en">Format and requirements</span><span class="i18n-zh">格式与要求</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="i18n-en">Ventral photographs</span><span class="i18n-zh">腹面照片</span></td>
+                    <td>Step 1</td>
+                    <td><span class="i18n-en">A folder of <code>jpg</code> / <code>jpeg</code> / <code>png</code>. By default only file names ending in <code>-2</code> are processed; matching is case-sensitive.</span><span class="i18n-zh">一个照片文件夹，支持 <code>jpg</code> / <code>jpeg</code> / <code>png</code>。默认只处理文件名以 <code>-2</code> 结尾的照片；匹配区分大小写。</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">Measured sole Lab</span><span class="i18n-zh">足底实测 Lab</span></td>
+                    <td>Step 2</td>
+                    <td><span class="i18n-en">Text table with <code>SampleID</code>, <code>Pedal_sole_L</code>, <code>Pedal_sole_a</code>, <code>Pedal_sole_b</code> &mdash; one row per sample, used to anchor each photo.</span><span class="i18n-zh">包含 <code>SampleID</code>、<code>Pedal_sole_L</code>、<code>Pedal_sole_a</code>、<code>Pedal_sole_b</code> 的文本表，每个样本一行，用于锚定每张照片。</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">Colour card</span><span class="i18n-zh">标准色卡</span></td>
+                    <td>Step 2</td>
+                    <td><span class="i18n-en">Photographed colour of each card patch against its true Lab value.</span><span class="i18n-zh">色卡每个色块的拍摄颜色与真实 Lab 值对照。</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">Genotype matrices</span><span class="i18n-zh">基因型矩阵</span></td>
+                    <td>Step 3, Step 4</td>
+                    <td><span class="i18n-en">Transposed tables: first column is the sample ID, remaining columns are SNPs. The candidate matrix must carry the same SNPs in the same order as the reference matrix.</span><span class="i18n-zh">转置表：第一列为样本 ID，其余列为位点。候选群体的位点必须与参考群体数量一致、顺序一致。</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="i18n-en">Phenotype tables, SHAP and GWAS</span><span class="i18n-zh">表型表、SHAP 与 GWAS</span></td>
+                    <td>Step 3, Step 4</td>
+                    <td><span class="i18n-en">Lab phenotype tables (<code>L</code>, <code>a</code>, <code>b</code> columns), a SNP importance table, and a GWAS association table with chromosome, position and p-value columns.</span><span class="i18n-zh">Lab 表型表（含 <code>L</code>、<code>a</code>、<code>b</code> 三列）、位点重要性表，以及包含染色体、位置与 P 值列的 GWAS 关联表。</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="callout callout--plain">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v6l4 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+              <div>
+                <h4><span class="i18n-en">Text files use tab separation</span><span class="i18n-zh">文本表使用制表符分隔</span></h4>
+                <p><span class="i18n-en">Genotype, phenotype, SHAP and GWAS tables are tab-separated (a header row is expected). <code>region_data.csv</code> is the one comma-separated file, because it also opens directly in Excel.</span><span class="i18n-zh">基因型、表型、SHAP 与 GWAS 表均为制表符分隔（带表头）。<code>region_data.csv</code> 是唯一的逗号分隔文件，因此可以直接用 Excel 打开。</span></p>
+              </div>
+            </div>
+          </section>
+
+          <section id="project">
+            <h2><span class="i18n-en">Project folder</span><span class="i18n-zh">项目文件夹</span></h2>
+
+            <div class="i18n-en">
+              <p>Creating a project builds the tree below and points every page at the right place, so a run never depends on remembering where things were saved.</p>
+            </div>
+            <div class="i18n-zh">
+              <p>新建项目会创建下面的目录结构，并把各页面指向正确位置，因此运行过程不依赖记忆文件保存位置。</p>
+            </div>
+
+            <pre data-lang="text"><code>&lt;project&gt;/
+├── step1_image_segmentation/
+│   ├── region_data.csv              # one row per photo: areas, colours, pattern shares
+│   ├── &lt;sample&gt;_full_mask.png       # whole-foot mask
+│   ├── &lt;sample&gt;_pedalsole_only.png  # per-region cut-outs
+│   ├── &lt;sample&gt;_*_color_patch.png   # representative colour patches
+│   └── ...
+├── step2_color_calibration/
+│   ├── pred_calibrated.tsv          # calibrated L*a*b* per region
+│   ├── pred_calibrated_summary_model.tsv
+│   ├── pred_calibrated_deltas_model.tsv
+│   └── pred_calibrated_summary_margins_physical_huber_relfix.tsv
+├── step3_phenotype_prediction/
+│   ├── &lt;candidate&gt;.pred_lab.txt     # predicted L, a, b per sample
+│   ├── MTRN_model_*.h5              # trained sub-models, reusable
+│   └── prediction_evaluation_Lab.txt
+└── step4_model_interpretation/
+    ├── shap_heatmap.png
+    ├── shap_bar.png
+    ├── manhattan.png
+    └── shap_snp_importance_*.tsv    # per-trait contribution tables</code></pre>
+
+            <ul>
+              <li><span class="i18n-en">Folder names follow the four steps, so a path in the log already tells you which step wrote it.</span><span class="i18n-zh">目录名与四个步骤一一对应，日志中的路径本身就能说明是哪一步写出的。</span></li>
+              <li><span class="i18n-en"><code>region_data.csv</code> and <code>pred_calibrated.tsv</code> are the two files people most often continue working with in R or Python.</span><span class="i18n-zh"><code>region_data.csv</code> 与 <code>pred_calibrated.tsv</code> 是最常被导出到 R 或 Python 中继续处理的两个文件。</span></li>
+              <li><span class="i18n-en">Everything except the <code>.h5</code> models (Keras files) is plain text or PNG.</span><span class="i18n-zh">除 <code>.h5</code> 模型（Keras 文件）外，其余均为纯文本或 PNG。</span></li>
+            </ul>
+          </section>
+
+          <section id="flow">
+            <h2><span class="i18n-en">What each step reads and writes</span><span class="i18n-zh">每一步读写哪些文件</span></h2>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">Step</span><span class="i18n-zh">步骤</span></th>
+                    <th><span class="i18n-en">Reads</span><span class="i18n-zh">读取</span></th>
+                    <th><span class="i18n-en">Writes</span><span class="i18n-zh">输出</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>1</td>
+                    <td><span class="i18n-en">Photo folder, two <code>.pt</code> weights</span><span class="i18n-zh">照片文件夹、两个 <code>.pt</code> 权重</span></td>
+                    <td><code>region_data.csv</code>, <span class="i18n-en">region masks, colour patches</span><span class="i18n-zh">区域掩膜、颜色块</span></td>
+                  </tr>
+                  <tr>
+                    <td>2</td>
+                    <td><code>region_data.csv</code>, <code>real_sorted.txt</code>, <code>color_card.txt</code></td>
+                    <td><code>pred_calibrated.tsv</code> <span class="i18n-en">+ three diagnostic tables</span><span class="i18n-zh">以及三个诊断表</span></td>
+                  </tr>
+                  <tr>
+                    <td>3</td>
+                    <td><span class="i18n-en">Reference and candidate SNP tables, reference phenotype, optional observed phenotype, optional existing <code>.h5</code> models</span><span class="i18n-zh">参考与候选 SNP 表、参考表型、可选的观测表型、可选的已有 <code>.h5</code> 模型</span></td>
+                    <td><code>&lt;candidate&gt;.pred_lab.txt</code>, <code>MTRN_model_*.h5</code>, <code>prediction_evaluation_Lab.txt</code></td>
+                  </tr>
+                  <tr>
+                    <td>4</td>
+                    <td><span class="i18n-en">Trained models or an existing SHAP table, GWAS results</span><span class="i18n-zh">已训练模型或已有 SHAP 表、GWAS 结果</span></td>
+                    <td><code>shap_heatmap.png</code>, <code>shap_bar.png</code>, <code>manhattan.png</code>, <span class="i18n-en">SHAP importance tables</span><span class="i18n-zh">SHAP 重要性表</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="region-data">
+            <h2><span class="i18n-en">region_data.csv</span><span class="i18n-zh">region_data.csv 列说明</span></h2>
+
+            <div class="i18n-en">
+              <p>One row per photograph. Each region repeats the same pattern: an area in pixels and a representative camera colour; pattern regions also carry a share of the epipodium.</p>
+            </div>
+            <div class="i18n-zh">
+              <p>每张照片一行。各区域列结构一致：像素面积与代表性相机颜色；斑纹区域另附占上足的百分比。</p>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">Column</span><span class="i18n-zh">列名</span></th>
+                    <th><span class="i18n-en">Meaning</span><span class="i18n-zh">含义</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>image_name</code></td><td><span class="i18n-en">Photo file name, used to match samples across steps</span><span class="i18n-zh">照片文件名，用于跨步骤匹配样本</span></td></tr>
+                  <tr><td><code>pedalsole_area</code>, <code>pedalsole_color</code></td><td><span class="i18n-en">Sole area and camera colour</span><span class="i18n-zh">足底面积与相机颜色</span></td></tr>
+                  <tr><td><code>pedal_margins_area</code>, <code>pedal_margins_color</code></td><td><span class="i18n-en">Margin area and camera colour</span><span class="i18n-zh">唇边面积与相机颜色</span></td></tr>
+                  <tr><td><code>epipodium_area</code>, <code>epipodium_color</code></td><td><span class="i18n-en">Whole upper-foot area and camera colour</span><span class="i18n-zh">上足整体面积与相机颜色</span></td></tr>
+                  <tr><td><code>patterns_total_area</code>, <code>patterns_total_color</code>, <code>patterns_total_pct</code></td><td><span class="i18n-en">All patterns combined, and their share of the epipodium</span><span class="i18n-zh">斑纹合计及其占上足的比例</span></td></tr>
+                  <tr><td><code>patterns_deep_*</code></td><td><span class="i18n-en">Deep patterns: area, colour, share</span><span class="i18n-zh">深色斑纹：面积、颜色、占比</span></td></tr>
+                  <tr><td><code>patterns_light_*</code></td><td><span class="i18n-en">Light patterns: area, colour, share</span><span class="i18n-zh">浅色斑纹：面积、颜色、占比</span></td></tr>
+                  <tr><td><code>epipodium_nonpattern_area</code>, <code>epipodium_nonpattern_color</code>, <code>nonpattern_pct</code></td><td><span class="i18n-en">Epipodium without patterns</span><span class="i18n-zh">上足中不含斑纹的部分</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="callout callout--plain">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <div>
+                <h4><span class="i18n-en">Colour format</span><span class="i18n-zh">颜色格式</span></h4>
+                <p><span class="i18n-en">Colours are hexadecimal RGB strings such as <code>#889767</code>, taken from the pixels of the region after very dark pixels are excluded.</span><span class="i18n-zh">颜色为十六进制 RGB 字符串（如 <code>#889767</code>），取自该区域排除极暗像素后的颜色。</span></p>
+              </div>
+            </div>
+          </section>
+
+          <section id="calibrated">
+            <h2><span class="i18n-en">pred_calibrated.tsv</span><span class="i18n-zh">pred_calibrated.tsv 列说明</span></h2>
+
+            <div class="i18n-en">
+              <p>Calibration keeps its work visible: for each region the file carries the camera colour, the pre-calibration estimate (<code>*_pred0</code>), the per-sample offsets (<code>dL_m</code>, <code>da_m</code>, <code>db_m</code>) and the final calibrated value (<code>*_final_model</code>).</p>
+            </div>
+            <div class="i18n-zh">
+              <p>校正过程完整保留：每个区域都包含相机颜色、校正前估计值（<code>*_pred0</code>）、逐样本偏移量（<code>dL_m</code>、<code>da_m</code>、<code>db_m</code>）与最终校正值（<code>*_final_model</code>）。</p>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">Column pattern</span><span class="i18n-zh">列名模式</span></th>
+                    <th><span class="i18n-en">Meaning</span><span class="i18n-zh">含义</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td><span class="i18n-en">all columns of <code>region_data.csv</code></span><span class="i18n-zh"><code>region_data.csv</code> 的全部列</span></td><td><span class="i18n-en">Carried through unchanged, so one row still describes one photo</span><span class="i18n-zh">原样保留，一行仍对应一张照片</span></td></tr>
+                  <tr><td><code>SampleID</code></td><td><span class="i18n-en">Sample identifier derived from the file name, used to join the measured sole Lab values</span><span class="i18n-zh">由文件名推导的样本编号，用于关联足底实测 Lab</span></td></tr>
+                  <tr><td><code>Pedal_sole_L</code>, <code>Pedal_sole_a</code>, <code>Pedal_sole_b</code></td><td><span class="i18n-en">Measured sole Lab, joined from <code>real_sorted.txt</code></span><span class="i18n-zh">由 <code>real_sorted.txt</code> 关联进来的足底实测 Lab</span></td></tr>
+                  <tr><td><code>&lt;region&gt;_{L,a,b}_pred0</code></td><td><span class="i18n-en">Pre-calibration estimate for that region from its camera colour</span><span class="i18n-zh">由相机颜色得到的该区域校正前估计值</span></td></tr>
+                  <tr><td><code>dL_m</code>, <code>da_m</code>, <code>db_m</code></td><td><span class="i18n-en">Per-sample offset between the estimated and the measured sole colour</span><span class="i18n-zh">该样本足底估计颜色与实测颜色之间的偏移量</span></td></tr>
+                  <tr><td><code>&lt;region&gt;_{L,a,b}_final_model</code></td><td><span class="i18n-en">Final calibrated phenotype &mdash; the numbers to use downstream</span><span class="i18n-zh">最终校正表型，即下游使用的数值</span></td></tr>
+                  <tr><td><code>pedal_margins_*_final_model_before_relfix</code></td><td><span class="i18n-en">Margin values before the final relative fix, kept for diagnostics</span><span class="i18n-zh">唇边在最终相对修正之前的数值，用于诊断</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="callout callout--tip">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-3.5 10.9V17h7v-3.1A6 6 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 20.5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <div>
+                <h4><span class="i18n-en">Diagnosing one sample</span><span class="i18n-zh">诊断单个样本</span></h4>
+                <p><span class="i18n-en">A large <code>dL_m</code> means the photo's exposure sat far from what the model expects for that sample &mdash; usually a lighting problem rather than a pipeline problem.</span><span class="i18n-zh"><code>dL_m</code> 偏大说明该照片曝光与该样本预期相差较远，通常是光照问题而非流程问题。</span></p>
+              </div>
+            </div>
+          </section>
+
+          <section id="pred-lab">
+            <h2><span class="i18n-en">pred_lab.txt and model files</span><span class="i18n-zh">pred_lab.txt 与模型文件</span></h2>
+
+            <div class="i18n-en">
+              <p>Step 3 writes one text table per run, named after the candidate genotype file, with four columns:</p>
+            </div>
+            <div class="i18n-zh">
+              <p>第 3 步每次运行输出一张文本表，文件名以候选基因型文件命名，包含四列：</p>
+            </div>
+
+            <pre data-lang="text"><code>ID        L        a        b
+B501      47.77    0.80     14.38
+B506      51.20    1.94     16.02
+...</code></pre>
+
+            <dl class="def-list">
+              <div class="def-row">
+                <dt><span class="i18n-en">ID</span><span class="i18n-zh">ID</span></dt>
+                <dd><span class="i18n-en">Candidate sample identifier, taken from the first column of the candidate SNP file.</span><span class="i18n-zh">候选样本编号，取自候选 SNP 文件第一列。</span></dd>
+              </div>
+              <div class="def-row">
+                <dt>L, a, b</dt>
+                <dd><span class="i18n-en">Ensemble average of the predicted CIE L*a*b* phenotype for the region that was run.</span><span class="i18n-zh">该区域预测 CIE L*a*b* 表型的集成平均结果。</span></dd>
+              </div>
+              <div class="def-row">
+                <dt><code>MTRN_model_*.h5</code></dt>
+                <dd><span class="i18n-en">One Keras model per sub-model. Point the software at these files (Step 3 or Step 4 &rarr; 复用模型 / 模型目录) to predict again without retraining.</span><span class="i18n-zh">每个子模型一个 Keras 模型文件。在软件中把「复用模型 / 模型目录」指向这些文件即可直接预测，无需重新训练。</span></dd>
+              </div>
+              <div class="def-row">
+                <dt><code>prediction_evaluation_Lab.txt</code></dt>
+                <dd><span class="i18n-en">Accuracy report written when an observed phenotype file is supplied: Pearson r, p-value, MAE and RMSE per trait.</span><span class="i18n-zh">提供观测表型文件时生成的精度报告：每个性状的 Pearson r、p 值、MAE 与 RMSE。</span></dd>
+              </div>
+            </dl>
+          </section>
+
+          <section id="figures">
+            <h2><span class="i18n-en">Figure outputs</span><span class="i18n-zh">图形结果</span></h2>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="i18n-en">File</span><span class="i18n-zh">文件</span></th>
+                    <th><span class="i18n-en">Step</span><span class="i18n-zh">步骤</span></th>
+                    <th><span class="i18n-en">What it shows</span><span class="i18n-zh">展示内容</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>&lt;sample&gt;_full_mask.png</code></td><td>1</td><td><span class="i18n-en">Binary mask of the whole foot</span><span class="i18n-zh">整体足部二值掩膜</span></td></tr>
+                  <tr><td><code>&lt;sample&gt;_&lt;region&gt;_only.png</code></td><td>1</td><td><span class="i18n-en">Single region cut out of the photo</span><span class="i18n-zh">从照片中裁出的单个区域</span></td></tr>
+                  <tr><td><code>&lt;sample&gt;_&lt;region&gt;_color_patch.png</code></td><td>1</td><td><span class="i18n-en">Representative colour of that region</span><span class="i18n-zh">该区域的代表性颜色</span></td></tr>
+                  <tr><td><code>shap_heatmap.png</code></td><td>4</td><td><span class="i18n-en">Top SNPs against L*, a*, b* and the overall score</span><span class="i18n-zh">前若干位点与 L*、a*、b* 及综合得分的对应关系</span></td></tr>
+                  <tr><td><code>shap_bar.png</code></td><td>4</td><td><span class="i18n-en">Top-N ranking for one selected metric</span><span class="i18n-zh">所选指标的前 N 位排序</span></td></tr>
+                  <tr><td><code>manhattan.png</code></td><td>4</td><td><span class="i18n-en">GWAS signal per chromosome with important SNPs marked</span><span class="i18n-zh">按染色体的 GWAS 信号，并标注重要位点</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="i18n-en">
+              <p>Figures are PNG (300 dpi by default) and the SHAP table behind them stays as TSV, so the plots can be redrawn with different top-N or scaling without recomputing anything.</p>
+            </div>
+            <div class="i18n-zh">
+              <p>图件默认以 300 dpi 输出为 PNG，背后的 SHAP 表保存为 TSV，因此可以调整前 N 位数量或配色重新出图，无需重新计算。</p>
+            </div>
+          </section>
+
+          <section id="checklist">
+            <h2><span class="i18n-en">Using your own data</span><span class="i18n-zh">使用自己的数据</span></h2>
+
+            <ol class="step-list">
+              <li><span class="i18n-en"><strong>Photographs.</strong> Shoot ventral views under the same lighting as the colour card, and name files so the suffix rule matches (default <code>*-2</code>).</span><span class="i18n-zh"><strong>照片。</strong>在与色卡相同的光照条件下拍摄腹面照片，并让文件名符合后缀规则（默认 <code>*-2</code>）。</span></li>
+              <li><span class="i18n-en"><strong>Sample IDs.</strong> Keep one identifier per sample and use it consistently in the photo name, the measured sole Lab table and the genotype tables.</span><span class="i18n-zh"><strong>样本编号。</strong>每个样本使用同一个编号，并在照片名、足底实测 Lab 表与基因型表中保持一致。</span></li>
+              <li><span class="i18n-en"><strong>Colour references.</strong> Replace the colour card and the measured sole Lab with your own measurements; keep the column names the software expects.</span><span class="i18n-zh"><strong>颜色参考。</strong>替换为自己的色卡与足底实测值，并保持软件要求的列名。</span></li>
+              <li><span class="i18n-en"><strong>Genotypes.</strong> Build reference and candidate matrices with the same SNP set in the same order; the first column is the sample ID.</span><span class="i18n-zh"><strong>基因型。</strong>参考与候选矩阵使用同一套位点且顺序一致，第一列为样本 ID。</span></li>
+              <li><span class="i18n-en"><strong>One region per run.</strong> Step 3 predicts a single region per run, so prepare one reference phenotype file per region and run the step once per region.</span><span class="i18n-zh"><strong>每次一个区域。</strong>第 3 步一次只预测一个区域，因此需要为每个区域准备对应的参考表型文件，并分别运行。</span></li>
+              <li><span class="i18n-en"><strong>Keep the project folder.</strong> It holds the inputs, intermediate tables and figures, so results stay reproducible and easy to share.</span><span class="i18n-zh"><strong>保留项目文件夹。</strong>其中包含输入、中间结果与图件，便于复现与分享。</span></li>
+            </ol>
+
+            <div class="callout callout--warn">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 3 20h18L12 4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1" fill="currentColor"/></svg>
+              <div>
+                <h4><span class="i18n-en">Areas are only comparable within one photo set</span><span class="i18n-zh">面积只在同一批照片内可比</span></h4>
+                <p><span class="i18n-en">Pixel counts depend on camera distance and resolution. Compare pattern <em>shares</em> between samples, and keep a fixed setup when comparing areas.</span><span class="i18n-zh">像素面积取决于拍摄距离与分辨率。样本之间建议比较斑纹<em>占比</em>；若需比较面积，请保持拍摄条件一致。</span></p>
+              </div>
+            </div>
+          </section>
+        </article>
+
+        <nav class="doc-pager" aria-label="Documentation pages">
+          <a class="doc-pager--prev" href="pipeline.html">
+            <span class="doc-pager__dir"><span class="i18n-en">Previous</span><span class="i18n-zh">上一篇</span></span>
+            <span class="doc-pager__title"><span class="i18n-en">Analysis workflow</span><span class="i18n-zh">分析流程</span></span>
+          </a>
+          <a class="doc-pager--next" href="reference.html">
+            <span class="doc-pager__dir"><span class="i18n-en">Next</span><span class="i18n-zh">下一篇</span></span>
+            <span class="doc-pager__title"><span class="i18n-en">Reference data</span><span class="i18n-zh">参考数据与内置数据</span></span>
+          </a>
+        </nav>
+      </div>
+    </div>
+  </main>
+
+  <div class="doc-scrim" id="doc-scrim"></div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="brand-name">GenoPhe3D</span>
+        <p>
+          <span class="i18n-en">A genotype × phenotype 3D analysis platform for the MTRN-iPP project.</span>
+          <span class="i18n-zh">面向 MTRN-iPP 项目的基因型 × 表型三维分析平台。</span>
+        </p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="index.html"><span class="i18n-en">Documentation</span><span class="i18n-zh">文档首页</span></a>
+        <a href="install.html"><span class="i18n-en">Install</span><span class="i18n-zh">安装</span></a>
+        <a href="pipeline.html"><span class="i18n-en">Workflow</span><span class="i18n-zh">流程</span></a>
+        <a href="data.html"><span class="i18n-en">Data</span><span class="i18n-zh">数据</span></a>
+        <a href="../index.html"><span class="i18n-en">Website home</span><span class="i18n-zh">网站首页</span></a>
+        <a href="https://github.com/heidi-liu/GenoPhe3D" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+      <div class="footer-meta">
+        <span>© 2026 GenoPhe3D</span>
+        <span>MTRN-iPP · v1.0.0</span>
+      </div>
+    </div>
+  </footer>
+
+  <button class="to-top" id="to-top" aria-label="Back to top">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="Enlarged image">
+    <button class="lightbox__close" type="button" aria-label="Close">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <img src="" alt="" />
+    <p class="lightbox__caption"></p>
+  </div>
+
+  <script src="../js/i18n.js" defer></script>
+  <script src="../js/docs.js" defer></script>
+</body>
+</html>
