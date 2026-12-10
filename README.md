@@ -105,12 +105,42 @@ the trained models.
 
 ## Analysis pipeline
 
-| Step | Name | What it does | Main outputs |
-| --- | --- | --- | --- |
-| 1 | Image segmentation | Detects sole, margins, epipodium, and surface patterns; extracts initial areas and colours | `region_data.csv`, region masks, colour patches |
-| 2 | Colour calibration | Corrects camera colours to CIE L\*a\*b\* using measured sole Lab and a colour card | `pred_calibrated.tsv` |
-| 3 | Phenotype prediction | Trains a Multi-ResNet ensemble and predicts candidate colour phenotypes | `pred_lab.txt`, `MTRN_model_*.h5`, accuracy metrics |
-| 4 | Model interpretation | Computes SHAP SNP contributions and visualises them with GWAS results | SHAP heatmap, top SNP bar chart, Manhattan plot |
+<table width="100%">
+  <thead>
+    <tr>
+      <th scope="col" width="64">Step</th>
+      <th scope="col" width="188">Name</th>
+      <th scope="col" width="340">What it does</th>
+      <th scope="col" width="304">Main outputs</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>Image segmentation</td>
+      <td>Detects sole, margins, epipodium, and surface patterns; extracts initial areas and colours</td>
+      <td><code>region_data.csv</code>, region masks, colour patches</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>Colour calibration</td>
+      <td>Corrects camera colours to CIE L*a*b* using measured sole Lab and a colour card</td>
+      <td><code>pred_calibrated.tsv</code></td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>Phenotype prediction</td>
+      <td>Trains a Multi-ResNet ensemble and predicts candidate colour phenotypes</td>
+      <td><code>pred_lab.txt</code>, <code>MTRN_model_*.h5</code>, accuracy metrics</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>Model interpretation</td>
+      <td>Computes SHAP SNP contributions and visualises them with GWAS results</td>
+      <td>SHAP heatmap, top SNP bar chart, Manhattan plot</td>
+    </tr>
+  </tbody>
+</table>
 
 ## Installation
 
@@ -119,12 +149,37 @@ the trained models.
 Download the release artifact for your platform and run it. No Python or conda
 installation is required.
 
-| Platform | Artifact | Notes |
-| --- | --- | --- |
-| macOS | `GenoPhe3D-<version>-macOS.dmg` | Drag the app into Applications |
-| Windows | `GenoPhe3D-<version>-win64-setup.exe` | Guided installer with uninstaller |
-| Windows | `GenoPhe3D-<version>-win64-portable.zip` | Portable build (top-level `GenoPhe3D\` folder) |
-| Linux | `GenoPhe3D-<version>-linux-x86_64.tar.gz` | Extract and run `GenoPhe3D/GenoPhe3D` |
+<table width="100%">
+  <thead>
+    <tr>
+      <th scope="col" width="134">Platform</th>
+      <th scope="col" width="382">Artifact</th>
+      <th scope="col" width="380">Notes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>macOS</td>
+      <td><code>GenoPhe3D-&lt;version&gt;-macOS.dmg</code></td>
+      <td>Drag the app into Applications</td>
+    </tr>
+    <tr>
+      <td>Windows</td>
+      <td><code>GenoPhe3D-&lt;version&gt;-win64-setup.exe</code></td>
+      <td>Guided installer with uninstaller</td>
+    </tr>
+    <tr>
+      <td>Windows</td>
+      <td><code>GenoPhe3D-&lt;version&gt;-win64-portable.zip</code></td>
+      <td>Portable build (top-level <code>GenoPhe3D\</code> folder)</td>
+    </tr>
+    <tr>
+      <td>Linux</td>
+      <td><code>GenoPhe3D-&lt;version&gt;-linux-x86_64.tar.gz</code></td>
+      <td>Extract and run <code>GenoPhe3D/GenoPhe3D</code></td>
+    </tr>
+  </tbody>
+</table>
 
 On macOS the temporary signature only guarantees that the app can be opened on
 the machine that built it. On another machine, right-click the app in Finder
@@ -150,32 +205,83 @@ xattr -dr com.apple.quarantine /Applications/GenoPhe3D.app
 
 Projects and results are created by default under the user home directory:
 
-| Platform | Default project root |
-| --- | --- |
-| macOS | `~/GenoPhe3D/<project>` |
-| Windows | `%USERPROFILE%\GenoPhe3D\<project>` |
-| Linux | `~/GenoPhe3D/<project>` |
+<table width="100%">
+  <thead>
+    <tr>
+      <th scope="col" width="160">Platform</th>
+      <th scope="col" width="736">Default project root</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>macOS</td>
+      <td><code>~/GenoPhe3D/&lt;project&gt;</code></td>
+    </tr>
+    <tr>
+      <td>Windows</td>
+      <td><code>%USERPROFILE%\GenoPhe3D\&lt;project&gt;</code></td>
+    </tr>
+    <tr>
+      <td>Linux</td>
+      <td><code>~/GenoPhe3D/&lt;project&gt;</code></td>
+    </tr>
+  </tbody>
+</table>
 
 Built-in data (model weights, colour cards, reference tables, demo photos) is
 copied from a read-only payload into an editable data folder next to the
 installed application:
 
-| Platform | Data folder |
-| --- | --- |
-| macOS | `<GenoPhe3D.app location>/GenoPhe3D-Data` |
-| Windows | `<install dir>\GenoPhe3D-Data` |
-| Linux | `<install dir>/GenoPhe3D-Data` |
+<table width="100%">
+  <thead>
+    <tr>
+      <th scope="col" width="160">Platform</th>
+      <th scope="col" width="736">Data folder</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>macOS</td>
+      <td><code>&lt;GenoPhe3D.app location&gt;/GenoPhe3D-Data</code></td>
+    </tr>
+    <tr>
+      <td>Windows</td>
+      <td><code>&lt;install dir&gt;\GenoPhe3D-Data</code></td>
+    </tr>
+    <tr>
+      <td>Linux</td>
+      <td><code>&lt;install dir&gt;/GenoPhe3D-Data</code></td>
+    </tr>
+  </tbody>
+</table>
 
 The files in that folder can be freely modified, for example to swap in your
 own colour card or model weights. If the install folder is not writable the
 application falls back to the system user-data directory, and
 `GENOPHE3D_DATA_HOME` can override the location. The settings file is stored at:
 
-| Platform | Settings file |
-| --- | --- |
-| macOS | `~/Library/Preferences/GenoPhe3D/settings.json` |
-| Windows | `%APPDATA%\GenoPhe3D\settings.json` |
-| Linux | `~/.config/GenoPhe3D/settings.json` |
+<table width="100%">
+  <thead>
+    <tr>
+      <th scope="col" width="160">Platform</th>
+      <th scope="col" width="736">Settings file</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>macOS</td>
+      <td><code>~/Library/Preferences/GenoPhe3D/settings.json</code></td>
+    </tr>
+    <tr>
+      <td>Windows</td>
+      <td><code>%APPDATA%\GenoPhe3D\settings.json</code></td>
+    </tr>
+    <tr>
+      <td>Linux</td>
+      <td><code>~/.config/GenoPhe3D/settings.json</code></td>
+    </tr>
+  </tbody>
+</table>
 
 ## Running from source
 
