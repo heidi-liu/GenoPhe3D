@@ -2,14 +2,14 @@
 ; 生成：dist\GenoPhe3D-<版本>-win64-setup.exe
 ;
 ; 平时由 packaging/build_windows.py 调用，路径通过 /D 传进来（不依赖当前工作目录）：
-;   ISCC.exe /DMyAppVersion=1.0.0 /DMySourceDir=<abs> /DMyOutputDir=<abs>
+;   ISCC.exe /DMyAppVersion=1.2.0 /DMySourceDir=<abs> /DMyOutputDir=<abs>
 ;            /DMyIconFile=<abs> /DMyLicenseFile=<abs> installer_windows.iss
 ;
 ; 也可以直接在本目录下执行 "ISCC.exe installer_windows.iss"：
 ; 这时用下面 #ifndef 里的默认值（相对本脚本所在目录）。
 
 #ifndef MyAppVersion
-  #define MyAppVersion "1.0.0"
+  #define MyAppVersion "1.2.0"
 #endif
 #ifndef MySourceDir
   #define MySourceDir "..\dist\GenoPhe3D"

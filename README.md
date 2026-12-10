@@ -5,7 +5,7 @@
 **Website:** [**https://genophe3d.netlify.app**](https://genophe3d.netlify.app)
 
 GenoPhe3D is a cross-platform desktop application that packages the
-**MTRN-iPP** pipeline into a guided, project-based workflow. It turns raw abalone
+four-step analysis pipeline into a guided, project-based workflow. It turns raw abalone
 ventral photographs into calibrated CIE L\*a\*b\* colour phenotypes, predicts
 colour traits from genotypes with a Multi-ResNet ensemble, and explains those
 predictions with SHAP and GWAS visualisations.
@@ -36,7 +36,7 @@ normal desktop installer and work through four steps.
 
 ### Project management
 
-![Project management](docs/Shots/01-Projects.png)
+![Project management](docs/Shots/en/projects.webp)
 
 The home page is the entry point for every analysis. It shows the current
 project (name, location, creation time, and the bundled sample-photo folder),
@@ -47,7 +47,7 @@ input and output paths for all four steps.
 
 ### Settings and environment
 
-![Settings and environment](docs/Shots/02-Setting.png)
+![Settings and environment](docs/Shots/en/settings.webp)
 
 This dialog groups project information, interface language, built-in data,
 runtime environment, and paths into one place. The environment table shows the
@@ -59,7 +59,7 @@ all advanced parameters can be reset to their validated defaults.
 
 ### Step 1 — Image segmentation
 
-![Step 1 - Image segmentation](docs/Shots/03-Segment.png)
+![Step 1 - Image segmentation](docs/Shots/en/segmentation-results.webp)
 
 Step 1 segments abalone ventral photos with two YOLO models: one detects the
 sole (`pedalsole`), margins (`pedal_margins`), and epipodium (`epipodium`); the
@@ -71,7 +71,7 @@ pattern-share statistics for every sample.
 
 ### Step 2 — Colour calibration
 
-![Step 2 - Colour calibration](docs/Shots/04-LAB.png)
+![Step 2 - Colour calibration](docs/Shots/en/calibration-results.webp)
 
 Step 2 converts the camera-dependent colours from Step 1 into final
 CIE L\*a\*b\* phenotypes. It combines the measured sole Lab values with a
@@ -82,7 +82,7 @@ representative colour before calibration, and the calibrated L\*a\*b\* value.
 
 ### Step 3 — Phenotype prediction
 
-![Step 3 - Phenotype prediction](docs/Shots/05-Pred.png)
+![Step 3 - Phenotype prediction](docs/Shots/en/prediction-results.webp)
 
 Step 3 trains a Multi-ResNet ensemble on the reference population and predicts
 colour phenotypes for the candidate population. Inputs include reference and
@@ -94,7 +94,7 @@ be reused to skip training.
 
 ### Step 4 — Model interpretation
 
-![Step 4 - Model interpretation](docs/Shots/06-Vis.png)
+![Step 4 - Model interpretation](docs/Shots/en/interpretation-shap.webp)
 
 Step 4 explains the predictions. It computes Kernel SHAP contributions for the
 SNPs used by the ensemble, ranks them by importance for L\*, a\*, b\*, and an
@@ -344,7 +344,7 @@ The workflow `.github/workflows/build-desktop.yml` can be triggered manually or
 by pushing a version tag. It runs the three platforms as separate jobs, installs
 the pinned dependencies, dry-runs all three specs, calls the matching build
 script, checks the artifacts by name, and verifies each bundle before uploading
-it. Pushing a tag such as `v1.0.0` attaches the complete set of installers to a
+it. Pushing a tag such as `v1.2.0` attaches the complete set of installers to a
 GitHub Release once all three platforms succeed.
 
 See [docs/BUILD.md](docs/BUILD.md) for the full packaging guide, including
@@ -386,10 +386,11 @@ step4_model_interpretation.zip   archived Step 4 reference scripts
 ## Documentation
 
 - [docs/BUILD.md](docs/BUILD.md) — build and packaging guide.
-- [docs/MTRN-iPP.md](docs/MTRN-iPP.md) — detailed MTRN-iPP pipeline notes,
+- [docs/GenoPhe3D.md](docs/GenoPhe3D.md) — detailed GenoPhe3D pipeline notes,
   including the original command-line scripts, parameters, and interpretation
   plotting instructions.
 - [docs/Shots/](docs/Shots/) — the UI screenshots used in this README.
+- Desktop and website interface icons use [theSVG Glass](https://thesvg.org/ui).
 
 ## Support
 

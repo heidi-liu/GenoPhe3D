@@ -58,7 +58,7 @@
       </svg>
       <span>
         <span class="brand__name">GenoPhe3D</span>
-        <span class="brand__sub" data-zh="MTRN-iPP · 基因型 × 表型">MTRN-iPP · Genotype × Phenotype</span>
+        <span class="brand__sub" data-zh="GenoPhe3D · 基因型 × 表型">Genotype × Phenotype</span>
       </span>
     </a>
 
@@ -96,7 +96,7 @@
           <a href="install.html" data-zh="安装说明">Install guide</a>
           <a href="readme.html" aria-current="page" data-zh="项目概览">README</a>
           <a href="build.html" data-zh="构建与打包">Build & packaging</a>
-          <a href="pipeline.html" data-zh="MTRN-iPP 流程笔记">Pipeline notes</a>
+          <a href="pipeline.html" data-zh="GenoPhe3D 流程笔记">Pipeline notes</a>
   <a href="../index.html#download" data-zh="下载">Download</a>
   <a href="../index.html" data-zh="返回网站首页">Back to the site</a>
 </div>
@@ -145,7 +145,7 @@
 <p><strong>Genotype × Phenotype 3D analysis platform for abalone colour phenotyping</strong></p>
 <p><strong>Website:</strong> <a target="_blank" rel="noopener" href="https://genophe3d.netlify.app"><strong>https://genophe3d.netlify.app</strong></a></p>
 <p>GenoPhe3D is a cross-platform desktop application that packages the
-<strong>MTRN-iPP</strong> pipeline into a guided, project-based workflow. It turns raw abalone
+<strong>GenoPhe3D</strong> pipeline into a guided, project-based workflow. It turns raw abalone
 ventral photographs into calibrated CIE L*a*b* colour phenotypes, predicts
 colour traits from genotypes with a Multi-ResNet ensemble, and explains those
 predictions with SHAP and GWAS visualisations.</p>
@@ -172,7 +172,7 @@ deep-learning failure never takes the user interface down.</li>
 </ul>
 <h2 id="interface-tour">Interface tour</h2>
 <h3 id="project-management">Project management</h3>
-<p><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="../Shots/01-Projects.png" alt="Project management"></p>
+<p><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="../../Shots/en/projects.webp" alt="Project management"></p>
 <p>The home page is the entry point for every analysis. It shows the current
 project (name, location, creation time, and the bundled sample-photo folder),
 provides a form for creating a new project, and lists recently used projects.
@@ -180,7 +180,7 @@ The data and uninstall card at the bottom reports where built-in data is stored
 and how much space it occupies. Creating a project automatically fills in the
 input and output paths for all four steps.</p>
 <h3 id="settings-and-environment">Settings and environment</h3>
-<p><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="../Shots/02-Setting.png" alt="Settings and environment"></p>
+<p><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="../../Shots/en/settings.webp" alt="Settings and environment"></p>
 <p>This dialog groups project information, interface language, built-in data,
 runtime environment, and paths into one place. The environment table shows the
 dependencies required by each step, their status, and their versions. In the
@@ -189,7 +189,7 @@ in source mode it points to the external interpreter used to run the pipeline.
 The dialog is also where built-in data can be inspected or restored and where
 all advanced parameters can be reset to their validated defaults.</p>
 <h3 id="step-1-image-segmentation">Step 1 — Image segmentation</h3>
-<p><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="../Shots/03-Segment.png" alt="Step 1 - Image segmentation"></p>
+<p><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="../../Shots/en/segmentation-results.webp" alt="Step 1 - Image segmentation"></p>
 <p>Step 1 segments abalone ventral photos with two YOLO models: one detects the
 sole (<code>pedalsole</code>), margins (<code>pedal_margins</code>), and epipodium (<code>epipodium</code>); the
 other detects surface patterns and further splits them into dark and light
@@ -198,7 +198,7 @@ and representative colour patches, with area metrics and a share-of-epipodium
 bar. The final table and the exported <code>region_data.csv</code> hold area, colour, and
 pattern-share statistics for every sample.</p>
 <h3 id="step-2-colour-calibration">Step 2 — Colour calibration</h3>
-<p><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="../Shots/04-LAB.png" alt="Step 2 - Colour calibration"></p>
+<p><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="../../Shots/en/calibration-results.webp" alt="Step 2 - Colour calibration"></p>
 <p>Step 2 converts the camera-dependent colours from Step 1 into final
 CIE L*a*b* phenotypes. It combines the measured sole Lab values with a
 standard colour-card comparison to correct lighting, white-balance, and camera
@@ -206,7 +206,7 @@ drift. The results table shows, for each region, the segmentation preview, the
 representative colour before calibration, and the calibrated L*a*b* value.
 <code>pred_calibrated.tsv</code> is the input for downstream colour-phenotype statistics.</p>
 <h3 id="step-3-phenotype-prediction">Step 3 — Phenotype prediction</h3>
-<p><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="../Shots/05-Pred.png" alt="Step 3 - Phenotype prediction"></p>
+<p><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="../../Shots/en/prediction-results.webp" alt="Step 3 - Phenotype prediction"></p>
 <p>Step 3 trains a Multi-ResNet ensemble on the reference population and predicts
 colour phenotypes for the candidate population. Inputs include reference and
 candidate SNP matrices and the reference Lab phenotype; an optional observed
@@ -215,7 +215,7 @@ predicted Lab values, predicted-versus-observed comparison, and overall
 accuracy (Pearson r, p-value, MAE, RMSE). Existing <code>MTRN_model_*.h5</code> models can
 be reused to skip training.</p>
 <h3 id="step-4-model-interpretation">Step 4 — Model interpretation</h3>
-<p><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="../Shots/06-Vis.png" alt="Step 4 - Model interpretation"></p>
+<p><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="../../Shots/en/interpretation-shap.webp" alt="Step 4 - Model interpretation"></p>
 <p>Step 4 explains the predictions. It computes Kernel SHAP contributions for the
 SNPs used by the ensemble, ranks them by importance for L*, a*, b*, and an
 overall score, and produces three figures: a SHAP contribution heatmap, a top
@@ -450,10 +450,10 @@ step4_model_interpretation.zip   archived Step 4 reference scripts
 <h2 id="documentation">Documentation</h2>
 <ul>
 <li><a href="build.html">docs/BUILD.md</a> — build and packaging guide.</li>
-<li><a href="pipeline.html">docs/MTRN-iPP.md</a> — detailed MTRN-iPP pipeline notes,
+<li><a href="pipeline.html">docs/GenoPhe3D.md</a> — detailed GenoPhe3D pipeline notes,
 including the original command-line scripts, parameters, and interpretation
 plotting instructions.</li>
-<li><a href="../Shots/">docs/Shots/</a> — the UI screenshots used in this README.</li>
+<li><a href="../../Shots/">docs/Shots/</a> — the UI screenshots used in this README.</li>
 </ul>
 <h2 id="support">Support</h2>
 <p>When reporting a problem, open the in-app <strong>Run log</strong> panel (⌘/Ctrl+L) and
@@ -488,8 +488,8 @@ include the full log with the report.</p>
       </svg>
           <span class="brand__name">GenoPhe3D</span>
         </span>
-        <p class="site-footer__blurb" data-zh="面向 MTRN-iPP 项目的基因型 × 表型三维分析平台：从鲍鱼照片到经过校正、可解释的颜色表型。">
-          A genotype × phenotype 3D analysis platform for the MTRN-iPP project:
+        <p class="site-footer__blurb" data-zh="面向 GenoPhe3D 项目的基因型 × 表型三维分析平台：从鲍鱼照片到经过校正、可解释的颜色表型。">
+          A genotype × phenotype 3D analysis platform for the GenoPhe3D project:
           from abalone photographs to calibrated, explained colour phenotypes.
         </p>
       </div>
@@ -500,7 +500,7 @@ include the full log with the report.</p>
           <li><a href="install.html" data-zh="安装说明">Install guide</a></li>
           <li><a href="readme.html" data-zh="项目概览">README</a></li>
           <li><a href="build.html" data-zh="构建与打包">Build & packaging</a></li>
-          <li><a href="pipeline.html" data-zh="MTRN-iPP 流程笔记">Pipeline notes</a></li>
+          <li><a href="pipeline.html" data-zh="GenoPhe3D 流程笔记">Pipeline notes</a></li>
         </ul>
       </div>
 
@@ -516,7 +516,7 @@ include the full log with the report.</p>
     </div>
 
     <div class="site-footer__base">
-      <span>© 2026 GenoPhe3D · MTRN-iPP</span>
+      <span>© 2026 GenoPhe3D</span>
       <span data-zh="基因型 × 表型三维分析平台">Genotype × Phenotype 3D analysis platform</span>
     </div>
   </div>

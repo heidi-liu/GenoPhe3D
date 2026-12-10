@@ -136,7 +136,7 @@ class Step1Page(BasePage):
         if not images.is_dir() or not any(images.glob("*.png")):
             self.show_message(
                 "示例数据不可用",
-                "没有找到示例照片。可在「设置与环境检测 → 内置数据」里执行恢复。",
+                "没有找到示例照片。可在「系统设置 → 内置数据」里执行恢复。",
                 "warn",
             )
             return

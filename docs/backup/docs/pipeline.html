@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 
-<title data-zh="MTRN-iPP 流程笔记 · GenoPhe3D">MTRN-iPP 流程笔记 · GenoPhe3D</title>
+<title data-zh="GenoPhe3D 流程笔记 · GenoPhe3D">GenoPhe3D 流程笔记 · GenoPhe3D</title>
 <meta name="description" content="四个步骤的原始脚本、运行命令、参数解释、输出文件说明与解释性绘图代码。" />
 <meta name="theme-color" content="#041a20" />
 
@@ -58,7 +58,7 @@
       </svg>
       <span>
         <span class="brand__name">GenoPhe3D</span>
-        <span class="brand__sub" data-zh="MTRN-iPP · 基因型 × 表型">MTRN-iPP · Genotype × Phenotype</span>
+        <span class="brand__sub" data-zh="GenoPhe3D · 基因型 × 表型">Genotype × Phenotype</span>
       </span>
     </a>
 
@@ -96,7 +96,7 @@
           <a href="install.html" data-zh="安装说明">Install guide</a>
           <a href="readme.html" data-zh="项目概览">README</a>
           <a href="build.html" data-zh="构建与打包">Build & packaging</a>
-          <a href="pipeline.html" aria-current="page" data-zh="MTRN-iPP 流程笔记">Pipeline notes</a>
+          <a href="pipeline.html" aria-current="page" data-zh="GenoPhe3D 流程笔记">Pipeline notes</a>
   <a href="../index.html#download" data-zh="下载">Download</a>
   <a href="../index.html" data-zh="返回网站首页">Back to the site</a>
 </div>
@@ -114,12 +114,12 @@
           <span>Pipeline notes</span>
         </nav>
 
-        <h1 data-zh="MTRN-iPP 流程笔记">MTRN-iPP 流程笔记</h1>
+        <h1 data-zh="GenoPhe3D 流程笔记">GenoPhe3D 流程笔记</h1>
         <p class="doc-head__lede" data-zh="四个步骤的原始脚本、运行命令、参数解释、输出文件说明与解释性绘图代码。">四个步骤的原始脚本、运行命令、参数解释、输出文件说明与解释性绘图代码。</p>
 
         <div class="doc-head__meta">
           <span class="tag-lang tag-lang--zh" data-zh="正文中文">正文中文</span>
-          <a href="https://github.com/heidi-liu/GenoPhe3D/blob/main/docs/MTRN-iPP.md" target="_blank" rel="noopener" data-zh="查看 Markdown 源文件">Markdown source</a>
+          <a href="https://github.com/heidi-liu/GenoPhe3D/blob/main/docs/GenoPhe3D.md" target="_blank" rel="noopener" data-zh="查看 Markdown 源文件">Markdown source</a>
           <a href="../index.html#docs" data-zh="全部文档">All documentation</a>
         </div>
       </div>
@@ -142,14 +142,14 @@
 
         <div>
           <article class="prose">
-<p>下面所有文件都是/Users/liuheidi/Desktop开头的，是刘桂嘉电脑的路径，如果文件MTRN-iPP放在另外一台电脑/Users/liuheidi/Desktop需要改变，其他不变</p>
+<p>下面所有文件都是/Users/liuheidi/Desktop开头的，是刘桂嘉电脑的路径，如果文件GenoPhe3D放在另外一台电脑/Users/liuheidi/Desktop需要改变，其他不变</p>
 <p>所有数据都是切割后小的测试数据</p>
 <h2 id="0所有步骤">0.所有步骤</h2>
 <h2 id="1第一步图片分割和初步颜色提取">1.第一步图片分割和初步颜色提取</h2>
-<p>需要的代码在“/Users/liuheidi/Desktop/MTRN-iPP/step1_image_segmentation/script/”里面</p>
-<pre data-lang="shell"><code class="language-shell">/Users/liuheidi/Desktop/MTRN-iPP/step1_image_segmentation/script/AbaloneYOLO.py
-/Users/liuheidi/Desktop/MTRN-iPP/step1_image_segmentation/script/patterns_best.pt
-/Users/liuheidi/Desktop/MTRN-iPP/step1_image_segmentation/script/threeparts_best.pt
+<p>需要的代码在“/Users/liuheidi/Desktop/GenoPhe3D/step1_image_segmentation/script/”里面</p>
+<pre data-lang="shell"><code class="language-shell">/Users/liuheidi/Desktop/GenoPhe3D/step1_image_segmentation/script/AbaloneYOLO.py
+/Users/liuheidi/Desktop/GenoPhe3D/step1_image_segmentation/script/patterns_best.pt
+/Users/liuheidi/Desktop/GenoPhe3D/step1_image_segmentation/script/threeparts_best.pt
 
 AbaloneYOLO.py 是运行和数据处理程序，threeparts_best.pt 是鲍鱼身体区域分割模型，patterns_best.pt 是鲍鱼表面斑纹分割模型；三者共同完成鲍鱼图像的自动分割、颜色提取和表型数据统计。
 
@@ -176,11 +176,11 @@ epipodium：上足区域
 浅色斑纹
 非斑纹区域
 </code></pre>
-<p>分割的照片都在文件里/Users/liuheidi/Desktop/MTRN-iPP/step1_image_segmentation/abalone_picture，集合有20张照片</p>
+<p>分割的照片都在文件里/Users/liuheidi/Desktop/GenoPhe3D/step1_image_segmentation/abalone_picture，集合有20张照片</p>
 <h3 id="11软件设计界面">1.1.软件设计界面</h3>
 <p><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://iocas.oss-cn-qingdao.aliyuncs.com/XiaMenUniversity/exec-4da3ddea-ce44-4ea6-a100-dea1b4d8d735.png" alt="exec-4da3ddea-ce44-4ea6-a100-dea1b4d8d735"></p>
 <h3 id="12运行代码">1.2.运行代码</h3>
-<pre data-lang="shell"><code class="language-shell">python /Users/liuheidi/Desktop/MTRN-iPP/step1_image_segmentation/script/AbaloneYOLO.py -i /Users/liuheidi/Desktop/MTRN-iPP/step1_image_segmentation/abalone_picture -o /Users/liuheidi/Desktop/MTRN-iPP/step1_image_segmentation/result_output --model-3parts /Users/liuheidi/Desktop/MTRN-iPP/step1_image_segmentation/script/threeparts_best.pt --model-pattern /Users/liuheidi/Desktop/MTRN-iPP/step1_image_segmentation/script/patterns_best.pt --pattern &#39;*-2&#39; --ext jpg jpeg png --deep-color-mode nth_darkest --deep-color-rank 2 --deep-min-bin-pixels 100
+<pre data-lang="shell"><code class="language-shell">python /Users/liuheidi/Desktop/GenoPhe3D/step1_image_segmentation/script/AbaloneYOLO.py -i /Users/liuheidi/Desktop/GenoPhe3D/step1_image_segmentation/abalone_picture -o /Users/liuheidi/Desktop/GenoPhe3D/step1_image_segmentation/result_output --model-3parts /Users/liuheidi/Desktop/GenoPhe3D/step1_image_segmentation/script/threeparts_best.pt --model-pattern /Users/liuheidi/Desktop/GenoPhe3D/step1_image_segmentation/script/patterns_best.pt --pattern &#39;*-2&#39; --ext jpg jpeg png --deep-color-mode nth_darkest --deep-color-rank 2 --deep-min-bin-pixels 100
 </code></pre>
 <h4 id="121参数解释">1.2.1.参数解释</h4>
 <pre data-lang="shell"><code class="language-shell">-i .../abalone_picture
@@ -241,8 +241,8 @@ abalone-2.png：处理
 <h4 id="122正确运行会在屏幕打印出的结果">1.2.2.正确运行会在屏幕打印出的结果</h4>
 <pre data-lang="shell"><code class="language-shell">
 ### 下面是代码的正常运行打印结果
-[INFO] Loading 3-parts model: Users/liuheidi/Desktop/MTRN-iPP/step1_image_segmentation/script/threeparts_best.pt
-[INFO] Loading pattern model: /Users/liuheidi/Desktop/MTRN-iPP/step1_image_segmentation/script/patterns_best.pt
+[INFO] Loading 3-parts model: Users/liuheidi/Desktop/GenoPhe3D/step1_image_segmentation/script/threeparts_best.pt
+[INFO] Loading pattern model: /Users/liuheidi/Desktop/GenoPhe3D/step1_image_segmentation/script/patterns_best.pt
 [INFO] Processing: B2010-2.png
 [INFO] Processing: B2050-2.png
 [INFO] Processing: B2069-2.png
@@ -265,13 +265,13 @@ abalone-2.png：处理
 [INFO] Processing: B976-2.png
 
 [OK] All images processed.
-[OK] Outputs dir: //Users/liuheidi/Desktop/MTRN-iPP/step1_image_segmentation/result_output
-[OK] CSV saved to: /Users/liuheidi/Desktop/MTRN-iPP/step1_image_segmentation/result_output/region_data.csv
+[OK] Outputs dir: //Users/liuheidi/Desktop/GenoPhe3D/step1_image_segmentation/result_output
+[OK] CSV saved to: /Users/liuheidi/Desktop/GenoPhe3D/step1_image_segmentation/result_output/region_data.csv
 </code></pre>
-<p>这一步的输出结果以样本/Users/liuheidi/Desktop/MTRN-iPP/step1_image_segmentation/abalone_picture/B501-2.png为例</p>
+<p>这一步的输出结果以样本/Users/liuheidi/Desktop/GenoPhe3D/step1_image_segmentation/abalone_picture/B501-2.png为例</p>
 <img src="https://iocas.oss-cn-qingdao.aliyuncs.com/XiaMenUniversity/202608112206393.png" alt="image-20260811220644170" style="zoom:33%;" />
 
-<p>输出的结果在文件/Users/liuheidi/Desktop/MTRN-iPP/step1_image_segmentation/result_output里面</p>
+<p>输出的结果在文件/Users/liuheidi/Desktop/GenoPhe3D/step1_image_segmentation/result_output里面</p>
 <h4 id="123文件输出结果解释">1.2.3.文件输出结果解释</h4>
 <p><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://iocas.oss-cn-qingdao.aliyuncs.com/XiaMenUniversity/image-20260811230808888.png" alt="image-20260811230808888"></p>
 <p><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://iocas.oss-cn-qingdao.aliyuncs.com/XiaMenUniversity/image-20260811230827440.png" alt="image-20260811230827440"></p>
@@ -285,7 +285,7 @@ abalone-2.png：处理
 <h4 id="124需要展示的图片">1.2.4.需要展示的图片</h4>
 <p><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://iocas.oss-cn-qingdao.aliyuncs.com/XiaMenUniversity/image-20260813212714455.png" alt="image-20260813212714455"></p>
 <p><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://iocas.oss-cn-qingdao.aliyuncs.com/XiaMenUniversity/image-20260813212756509.png" alt="image-20260813212756509"></p>
-<pre data-lang="shell"><code class="language-shell">以路径下`/Users/liuheidi/Desktop/MTRN-iPP/step1_image_segmentation/abalone_picture`的`B501-2.png`样本为例，软件结果页面需要展示路径下`/Users/liuheidi/Desktop/MTRN-iPP/step1_image_segmentation/result_output`以下11张图片和`region_data.csv`里面的2个参数，其他中间输出图片不用展示。
+<pre data-lang="shell"><code class="language-shell">以路径下`/Users/liuheidi/Desktop/GenoPhe3D/step1_image_segmentation/abalone_picture`的`B501-2.png`样本为例，软件结果页面需要展示路径下`/Users/liuheidi/Desktop/GenoPhe3D/step1_image_segmentation/result_output`以下11张图片和`region_data.csv`里面的2个参数，其他中间输出图片不用展示。
 
 展示时建议分为三部分：
 一、原始图片
@@ -448,7 +448,7 @@ B501在 `region_data.csv` 中的主要结果如下：
 面积单位是像素数。斑纹占比均以上足整体面积为分母计算。
 ## 6. 软件分析流程中的位置
 
-本步骤属于MTRN-iPP流程的第一步：
+本步骤属于GenoPhe3D流程的第一步：
 
 原始鲍鱼照片  
 → YOLO组织和斑纹分割  
@@ -468,9 +468,9 @@ B501在 `region_data.csv` 中的主要结果如下：
 → region_data.csv
 </code></pre>
 <h2 id="2第二步颜色校正">2.第二步颜色校正</h2>
-<p>这一步不需要展示但是在运行步骤3.gwas定位的之前运行2.颜色校正这一步。就是对1.第一步图片分割和初步颜色提取的最终文件/Users/liuheidi/Desktop/MTRN-iPP/step1_image_segmentation/result_output/region_data.csv里面的颜色做校色</p>
+<p>这一步不需要展示但是在运行步骤3.gwas定位的之前运行2.颜色校正这一步。就是对1.第一步图片分割和初步颜色提取的最终文件/Users/liuheidi/Desktop/GenoPhe3D/step1_image_segmentation/result_output/region_data.csv里面的颜色做校色</p>
 <p>目的是服务下面3.gwas定位的表型，提供校色后的表型文件</p>
-<p>所有代码都在/Users/liuheidi/Desktop/MTRN-iPP/step2_color_calibration/scripts/</p>
+<p>所有代码都在/Users/liuheidi/Desktop/GenoPhe3D/step2_color_calibration/scripts/</p>
 <pre data-lang="shell"><code class="language-shell">color_calibration.py 是颜色校正和数据处理程序，region_data.csv 是第一步生成的初步颜色数据，real_sorted.txt 是鲍鱼足底的真实 Lab 颜色数据，color_card.txt 是标准色卡的拍摄颜色与真实颜色对照数据；四者共同完成鲍鱼不同身体区域的颜色校正，并输出最终的 Lab 颜色表型数据。
 
 color_calibration.py
@@ -511,7 +511,7 @@ color_card.txt
 
 pred_calibrated.tsv
     这是第二步生成的主要结果文件。
-    /Users/liuheidi/Desktop/MTRN-iPP/step2_color_calibration/scripts/pred_calibrated.tsv
+    /Users/liuheidi/Desktop/GenoPhe3D/step2_color_calibration/scripts/pred_calibrated.tsv
     文件中保存足底、唇边、上足、深色斑纹和非斑纹区域校正后的 CIE Lab 颜色数据。
     其中：
     L：颜色明度，数值越大表示颜色越亮
@@ -524,22 +524,22 @@ pred_calibrated.tsv
 <h3 id="21软件设计界面">2.1.软件设计界面</h3>
 <p><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://iocas.oss-cn-qingdao.aliyuncs.com/XiaMenUniversity/exec-b36a5cdc-2e3d-4c77-836d-f3e8fd4c3aa3.png" alt="exec-b36a5cdc-2e3d-4c77-836d-f3e8fd4c3aa3"></p>
 <h3 id="22运行代码">2.2.运行代码</h3>
-<pre><code>python /Users/liuheidi/Desktop/MTRN-iPP/step2_color_calibration/scripts/color_calibration.py   --all /Users/liuheidi/Desktop/MTRN-iPP/step2_color_calibration/scripts/region_data.csv   --real /Users/liuheidi/Desktop/MTRN-iPP/step2_color_calibration/scripts/real_sorted.txt   --color-card /Users/liuheidi/Desktop/MTRN-iPP/step2_color_calibration/scripts/color_card.txt   --out /Users/liuheidi/Desktop/MTRN-iPP/step2_color_calibration/result_output/pred_calibrated.tsv   --sole-prefix pedalsole   --margins-prefix pedal_margins   --margins-L-dL-shrink 1.0
+<pre><code>python /Users/liuheidi/Desktop/GenoPhe3D/step2_color_calibration/scripts/color_calibration.py   --all /Users/liuheidi/Desktop/GenoPhe3D/step2_color_calibration/scripts/region_data.csv   --real /Users/liuheidi/Desktop/GenoPhe3D/step2_color_calibration/scripts/real_sorted.txt   --color-card /Users/liuheidi/Desktop/GenoPhe3D/step2_color_calibration/scripts/color_card.txt   --out /Users/liuheidi/Desktop/GenoPhe3D/step2_color_calibration/result_output/pred_calibrated.tsv   --sole-prefix pedalsole   --margins-prefix pedal_margins   --margins-L-dL-shrink 1.0
 </code></pre>
 <pre><code>python color_calibration.py   --all region_data.csv   --real real_sorted.txt   --color-card color_card.txt   --out pred_calibrated.tsv   --sole-prefix pedalsole   --margins-prefix pedal_margins   --margins-L-dL-shrink 1.0
 </code></pre>
 <p>第二步接收第一步生成的 <code>region_data.csv</code>，结合鲍鱼足底实测 Lab 数据和标准色卡数据，对足底、唇边、上足、斑纹及非斑纹区域的初始颜色进行校正，最终输出各区域校正后的 CIE L<em>a</em>b* 颜色表型。</p>
 <h4 id="221需要的程序和数据文件">2.2.1.需要的程序和数据文件</h4>
 <p>程序及辅助数据位于：</p>
-<pre><code>/Users/liuheidi/Desktop/MTRN-iPP/step2_color_calibration/scripts/
+<pre><code>/Users/liuheidi/Desktop/GenoPhe3D/step2_color_calibration/scripts/
 </code></pre>
 <p>需要以下三个固定文件：</p>
 <pre><code>color_calibration.py
 real_sorted.txt
 color_card.txt
 </code></pre>
-<p>此外，还需要读取第一步生成的(这一步也同时放在/Users/liuheidi/Desktop/MTRN-iPP/step2_color_calibration/scripts/目录下，是550张完整图片的颜色数据。测试数据时用完整550张照片的颜色提前表型文件，这个/Users/liuheidi/Desktop/MTRN-iPP/step1_image_segmentation/result_output/目录下面是20张小测试集的数据，为什么不用这个是只有20个表型，gwas结果不好看。为了第3步测试数据gwas结果好看，测试数据读的是/Users/liuheidi/Desktop/MTRN-iPP/step2_color_calibration/scripts/region_data.csv，真实读取的还是/Users/liuheidi/Desktop/MTRN-iPP/step1_image_segmentation/result_output/region_data.csv这个)：</p>
-<pre><code>/Users/liuheidi/Desktop/MTRN-iPP/step1_image_segmentation/result_output/region_data.csv
+<p>此外，还需要读取第一步生成的(这一步也同时放在/Users/liuheidi/Desktop/GenoPhe3D/step2_color_calibration/scripts/目录下，是550张完整图片的颜色数据。测试数据时用完整550张照片的颜色提前表型文件，这个/Users/liuheidi/Desktop/GenoPhe3D/step1_image_segmentation/result_output/目录下面是20张小测试集的数据，为什么不用这个是只有20个表型，gwas结果不好看。为了第3步测试数据gwas结果好看，测试数据读的是/Users/liuheidi/Desktop/GenoPhe3D/step2_color_calibration/scripts/region_data.csv，真实读取的还是/Users/liuheidi/Desktop/GenoPhe3D/step1_image_segmentation/result_output/region_data.csv这个)：</p>
+<pre><code>/Users/liuheidi/Desktop/GenoPhe3D/step1_image_segmentation/result_output/region_data.csv
 </code></pre>
 <ol>
 <li><code>color_calibration.py</code></li>
@@ -610,11 +610,11 @@ real_b
 <p>唇边颜色与其他组织区域差异较大，因此使用单独的稳健回归模型。唇边模型主要利用足底实测数据进行样本级锚定，以减少不同照片之间的光照漂移。</p>
 <h4 id="223运行命令">2.2.3.运行命令</h4>
 <p>为了避免相对路径导致文件找不到，软件中建议全部使用绝对路径：</p>
-<pre><code>python /Users/liuheidi/Desktop/MTRN-iPP/step2_color_calibration/scripts/color_calibration.py \
-  --all /Users/liuheidi/Desktop/MTRN-iPP/step1_image_segmentation/result_output/region_data.csv \
-  --real /Users/liuheidi/Desktop/MTRN-iPP/step2_color_calibration/scripts/real_sorted.txt \
-  --color-card /Users/liuheidi/Desktop/MTRN-iPP/step2_color_calibration/scripts/color_card.txt \
-  --out /Users/liuheidi/Desktop/MTRN-iPP/step2_color_calibration/result_output/pred_calibrated.tsv \
+<pre><code>python /Users/liuheidi/Desktop/GenoPhe3D/step2_color_calibration/scripts/color_calibration.py \
+  --all /Users/liuheidi/Desktop/GenoPhe3D/step1_image_segmentation/result_output/region_data.csv \
+  --real /Users/liuheidi/Desktop/GenoPhe3D/step2_color_calibration/scripts/real_sorted.txt \
+  --color-card /Users/liuheidi/Desktop/GenoPhe3D/step2_color_calibration/scripts/color_card.txt \
+  --out /Users/liuheidi/Desktop/GenoPhe3D/step2_color_calibration/result_output/pred_calibrated.tsv \
   --sole-prefix pedalsole \
   --margins-prefix pedal_margins \
   --margins-L-dL-shrink 1.0
@@ -681,7 +681,7 @@ pedalsole_b_final_model
 </code></pre>
 <p>目前已经针对鲍鱼数据设置为 <code>1.0</code>，软件页面不需要让普通用户修改。</p>
 <h4 id="225正常运行时的屏幕信息">2.2.5.正常运行时的屏幕信息</h4>
-<p>最后结果输出在：/Users/liuheidi/Desktop/MTRN-iPP/step2_color_calibration/result_output/</p>
+<p>最后结果输出在：/Users/liuheidi/Desktop/GenoPhe3D/step2_color_calibration/result_output/</p>
 <p>正常运行时会出现类似信息：</p>
 <pre><code>== 读取数据 ==
 == 运行：其它部位 model；唇边 physical-huber + shrink + relfix ==
@@ -701,7 +701,7 @@ pedalsole_b_final_model
 <li><code>pred_calibrated.tsv</code> 中包含 <code>*_L_final_model</code>、<code>*_a_final_model</code> 和 <code>*_b_final_model</code> 字段。</li>
 </ol>
 <h4 id="226输出文件">2.2.6.输出文件</h4>
-<p>运行完成后，在/Users/liuheidi/Desktop/MTRN-iPP/step2_color_calibration/result_output/ 目录下生成四个文件。</p>
+<p>运行完成后，在/Users/liuheidi/Desktop/GenoPhe3D/step2_color_calibration/result_output/ 目录下生成四个文件。</p>
 <ol>
 <li><code>pred_calibrated.tsv</code></li>
 </ol>
@@ -877,19 +877,19 @@ SampleID = B501
 <h3 id="31软件设计界面">3.1.软件设计界面</h3>
 <p><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://iocas.oss-cn-qingdao.aliyuncs.com/XiaMenUniversity/exec-c276c1f2-01a6-4bbd-bcac-eac55e50d1ee.png" alt="exec-c276c1f2-01a6-4bbd-bcac-eac55e50d1ee"></p>
 <h3 id="32运行代码">3.2.运行代码</h3>
-<pre data-lang="shell"><code class="language-shell">python /Users/liuheidi/Desktop/MTRN-iPP/step3_phenotype_prediction/scripts/MultiResNet_SHAP.py \
+<pre data-lang="shell"><code class="language-shell">python /Users/liuheidi/Desktop/GenoPhe3D/step3_phenotype_prediction/scripts/MultiResNet_SHAP.py \
   --mode predict \
-  --ref_snp /Users/liuheidi/Desktop/MTRN-iPP/step3_phenotype_prediction/scripts/train_genotype_transposed_top2000.txt \
-  --ref_phe /Users/liuheidi/Desktop/MTRN-iPP/step3_phenotype_prediction/scripts/new_train_lab_phe.txt \
-  --cand_snp /Users/liuheidi/Desktop/MTRN-iPP/step3_phenotype_prediction/scripts/test_genotype_transposed_top2000.txt \
-  --output /Users/liuheidi/Desktop/MTRN-iPP/step3_phenotype_prediction/scripts \
+  --ref_snp /Users/liuheidi/Desktop/GenoPhe3D/step3_phenotype_prediction/scripts/train_genotype_transposed_top2000.txt \
+  --ref_phe /Users/liuheidi/Desktop/GenoPhe3D/step3_phenotype_prediction/scripts/new_train_lab_phe.txt \
+  --cand_snp /Users/liuheidi/Desktop/GenoPhe3D/step3_phenotype_prediction/scripts/test_genotype_transposed_top2000.txt \
+  --output /Users/liuheidi/Desktop/GenoPhe3D/step3_phenotype_prediction/scripts \
   --n_models 5 \
   --epochs 100 \
   --batch_size 64
 </code></pre>
 <h4 id="321参数解释">3.2.1.参数解释</h4>
-<p>需要的代码在“<code>/Users/liuheidi/Desktop/MTRN-iPP/step3_phenotype_prediction/scripts/</code>”里面。</p>
-<pre><code>/Users/liuheidi/Desktop/MTRN-iPP/step3_phenotype_prediction/scripts/MultiResNet_SHAP.py
+<p>需要的代码在“<code>/Users/liuheidi/Desktop/GenoPhe3D/step3_phenotype_prediction/scripts/</code>”里面。</p>
+<pre><code>/Users/liuheidi/Desktop/GenoPhe3D/step3_phenotype_prediction/scripts/MultiResNet_SHAP.py
 </code></pre>
 <p><code>MultiResNet_SHAP.py</code> 是鲍鱼颜色表型预测和模型数据处理程序。第三步使用脚本中的 <code>predict</code> 模式，根据参考群体的 SNP 基因型和已知 CIE Lab 颜色表型（ L* ，a* ，b* ）训练 Multi-ResNet模型，然后根据候选群体的 SNP 基因型预测鲍鱼不同足部区域的颜色表型。</p>
 <p>该脚本同时包含第三步“表型预测”和第四步“模型可解释性分析”两种功能：</p>
@@ -945,7 +945,7 @@ b：预测的黄—蓝色值
 ################################
 `--ref_snp`
 ```
---ref_snp /Users/liuheidi/Desktop/MTRN-iPP/step3_phenotype_prediction/scripts/train_genotype_transposed_top2000.txt
+--ref_snp /Users/liuheidi/Desktop/GenoPhe3D/step3_phenotype_prediction/scripts/train_genotype_transposed_top2000.txt
 ```
 指定参考群体，也就是训练群体的SNP基因型文件。
 文件名中的：
@@ -964,7 +964,7 @@ top2000：使用筛选出的前2000个SNP标记
 ################################
 `--ref_phe`
 ```
---ref_phe /Users/liuheidi/Desktop/MTRN-iPP/step3_phenotype_prediction/scripts/new_train_lab_phe.txt
+--ref_phe /Users/liuheidi/Desktop/GenoPhe3D/step3_phenotype_prediction/scripts/new_train_lab_phe.txt
 ```
 指定参考群体的真实颜色表型文件。
 文件必须包含：
@@ -991,7 +991,7 @@ train_genotype_transposed_top2000.txt
 ################################
 `--cand_snp`
 ```
---cand_snp /Users/liuheidi/Desktop/MTRN-iPP/step3_phenotype_prediction/scripts/test_genotype_transposed_top2000.txt
+--cand_snp /Users/liuheidi/Desktop/GenoPhe3D/step3_phenotype_prediction/scripts/test_genotype_transposed_top2000.txt
 ```
 指定需要预测颜色表型的候选群体或测试群体SNP文件。
 程序读取该文件中的SNP基因型，并为每个样本预测：
@@ -1010,7 +1010,7 @@ b*
 ################################
 `--output`
 ```
---output /Users/liuheidi/Desktop/MTRN-iPP/step3_phenotype_prediction/scripts
+--output /Users/liuheidi/Desktop/GenoPhe3D/step3_phenotype_prediction/scripts
 ```
 指定预测结果保存文件夹。
 程序会根据 `--cand_snp` 的文件名自动生成结果文件。
@@ -1024,7 +1024,7 @@ test_genotype_transposed_top2000.pred_lab.txt
 ```
 完整路径为：
 ```
-/Users/liuheidi/Desktop/MTRN-iPP/step3_phenotype_prediction/scripts/test_genotype_transposed_top2000.pred_lab.txt
+/Users/liuheidi/Desktop/GenoPhe3D/step3_phenotype_prediction/scripts/test_genotype_transposed_top2000.pred_lab.txt
 ```
 输出文件包含：
 ```
@@ -1128,11 +1128,11 @@ Bagging模型数量：5
 需要注意：这条命令一次只能预测一个区域的一组 `L*、a*、b*`。如果要预测足底、唇边、斑纹和非斑纹，需要分别准备各区域的参考表型文件并分别运行。
 </code></pre>
 <h4 id="323预测表型如果有真实表型可以验证预测准确性">3.2.3.预测表型如果有真实表型可以验证预测准确性</h4>
-<p>软件/Users/liuheidi/Desktop/MTRN-iPP/step3_phenotype_prediction/scripts/corr.py</p>
-<pre data-lang="shell"><code class="language-shell">python /Users/liuheidi/Desktop/MTRN-iPP/step3_phenotype_prediction/scripts/corr.py \
-  --prediction /Users/liuheidi/Desktop/MTRN-iPP/step3_phenotype_prediction/scripts/test_genotype_transposed_top2000.pred_lab.txt \
-  --true /Users/liuheidi/Desktop/MTRN-iPP/step3_phenotype_prediction/scripts/test_lab_phe.txt \
-  --output /Users/liuheidi/Desktop/MTRN-iPP/step3_phenotype_prediction/result_output
+<p>软件/Users/liuheidi/Desktop/GenoPhe3D/step3_phenotype_prediction/scripts/corr.py</p>
+<pre data-lang="shell"><code class="language-shell">python /Users/liuheidi/Desktop/GenoPhe3D/step3_phenotype_prediction/scripts/corr.py \
+  --prediction /Users/liuheidi/Desktop/GenoPhe3D/step3_phenotype_prediction/scripts/test_genotype_transposed_top2000.pred_lab.txt \
+  --true /Users/liuheidi/Desktop/GenoPhe3D/step3_phenotype_prediction/scripts/test_lab_phe.txt \
+  --output /Users/liuheidi/Desktop/GenoPhe3D/step3_phenotype_prediction/result_output
 </code></pre>
 <pre data-lang="shell"><code class="language-shell">参数说明
 参数	是否必填	说明
@@ -1230,11 +1230,11 @@ Matched rows: 55 / pred=55 / true=55
 </div><h4 id="423shap-贡献性排序的具体运行">4.2.3.SHAP 贡献性排序的具体运行</h4>
 <p>对参考群体全部样本进行解释的示例命令如下：</p>
 <p>正常效果比较好的参数</p>
-<pre data-lang="bash"><code class="language-bash">python /Users/liuheidi/Desktop/MTRN-iPP/step4_/scripts/MultiResNet_SHAP.py \
+<pre data-lang="bash"><code class="language-bash">python /Users/liuheidi/Desktop/GenoPhe3D/step4_/scripts/MultiResNet_SHAP.py \
   --mode explain \
-  --ref_snp /Users/liuheidi/Desktop/MTRN-iPP/step4_/scripts/train_genotype_transposed_top2000.txt \
-  --ref_phe /Users/liuheidi/Desktop/MTRN-iPP/step4_/scripts/new_train_lab_phe.txt \
-  --output  /Users/liuheidi/Desktop/MTRN-iPP/step4_/result_output \
+  --ref_snp /Users/liuheidi/Desktop/GenoPhe3D/step4_/scripts/train_genotype_transposed_top2000.txt \
+  --ref_phe /Users/liuheidi/Desktop/GenoPhe3D/step4_/scripts/new_train_lab_phe.txt \
+  --output  /Users/liuheidi/Desktop/GenoPhe3D/step4_/result_output \
   --n_bg 100 \
   --n_explain 0 \
   --n_models 5 \
@@ -1242,11 +1242,11 @@ Matched rows: 55 / pred=55 / true=55
   --batch_size 64
 </code></pre>
 <p>下面是运行比较快的参数</p>
-<pre data-lang="shell"><code class="language-shell">python /Users/liuheidi/Desktop/MTRN-iPP/step4_/scripts/MultiResNet_SHAP.py \
+<pre data-lang="shell"><code class="language-shell">python /Users/liuheidi/Desktop/GenoPhe3D/step4_/scripts/MultiResNet_SHAP.py \
   --mode explain \
-  --ref_snp /Users/liuheidi/Desktop/MTRN-iPP/step4_/scripts/train_genotype_transposed_top2000.txt \
-  --ref_phe /Users/liuheidi/Desktop/MTRN-iPP/step4_/scripts/new_train_lab_phe.txt \
-  --output  /Users/liuheidi/Desktop/MTRN-iPP/step4_/result_output \
+  --ref_snp /Users/liuheidi/Desktop/GenoPhe3D/step4_/scripts/train_genotype_transposed_top2000.txt \
+  --ref_phe /Users/liuheidi/Desktop/GenoPhe3D/step4_/scripts/new_train_lab_phe.txt \
+  --output  /Users/liuheidi/Desktop/GenoPhe3D/step4_/result_output \
   --n_bg 10 \
   --n_explain 20 \
   --n_models 5 \
@@ -1326,7 +1326,7 @@ shap_snp_importance_b_sorted.tsv
 shap_snp_importance_overall_sorted.tsv
 </code></pre>
 <p>各文件包含 <code>SNP、abs_SHAP_L、abs_SHAP_a、abs_SHAP_b、abs_SHAP_overall</code> 五列。<code>abs_SHAP_L</code>、<code>abs_SHAP_a</code> 和 <code>abs_SHAP_b</code> 分别表示 SNP 对三个颜色性状的平均绝对贡献；<code>abs_SHAP_overall</code> 为三个性状平均绝对 SHAP 值的算术平均，用于衡量位点对 Lab 综合颜色表型的总体贡献。</p>
-<p>画贡献位点2个页面展示图使用/Users/liuheidi/Desktop/MTRN-iPP/step4_model_interpretation/scripts/shap_snp_importance_a_sorted.tsv</p>
+<p>画贡献位点2个页面展示图使用/Users/liuheidi/Desktop/GenoPhe3D/step4_model_interpretation/scripts/shap_snp_importance_a_sorted.tsv</p>
 <p><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://iocas.oss-cn-qingdao.aliyuncs.com/XiaMenUniversity/image-20260819171642475.png" alt="image-20260819171642475"></p>
 <p><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://iocas.oss-cn-qingdao.aliyuncs.com/XiaMenUniversity/image-20260819172444667.png" alt="image-20260819172444667"></p>
 <p>2个图画图代码</p>
@@ -1339,7 +1339,7 @@ library(readr)
 # =========================
 # 0) 读文件
 # =========================
-file &lt;- &quot;/Users/liuheidi/Desktop/MTRN-iPP/step4_model_interpretation/scripts/shap_snp_importance_a_sorted.tsv&quot;
+file &lt;- &quot;/Users/liuheidi/Desktop/GenoPhe3D/step4_model_interpretation/scripts/shap_snp_importance_a_sorted.tsv&quot;
 
 # gene.txt 通常是 tab 分隔（\t）
 df &lt;- readr::read_delim(file, delim = &quot;\t&quot;, show_col_types = FALSE)
@@ -1513,7 +1513,7 @@ ggsave(
 
 </code></pre>
 <p>gwas的图，提供使用者可画可不画</p>
-<p>要通过gwas的软件生成/Users/liuheidi/Desktop/MTRN-iPP/step4_model_interpretation/scripts/pedalsole_b_final_model.assoc.txt</p>
+<p>要通过gwas的软件生成/Users/liuheidi/Desktop/GenoPhe3D/step4_model_interpretation/scripts/pedalsole_b_final_model.assoc.txt</p>
 <p>才能画</p>
 <p>代码为</p>
 <pre data-lang="r"><code class="language-R">
@@ -1530,7 +1530,7 @@ topN &lt;- 4000
 # 1) 读 GWAS 结果
 # =========================
 chrzea &lt;- read.table(
-  &quot;/Users/liuheidi/Desktop/MTRN-iPP/step4_model_interpretation/scripts/pedalsole_b_final_model.assoc.txt&quot;,
+  &quot;/Users/liuheidi/Desktop/GenoPhe3D/step4_model_interpretation/scripts/pedalsole_b_final_model.assoc.txt&quot;,
   header = TRUE,
   sep    = &quot;\t&quot;,
   stringsAsFactors = FALSE
@@ -1551,7 +1551,7 @@ new_dfze &lt;- new_dfze %&gt;%
 # 2) 读 SHAP 排名结果
 # =========================
 shap &lt;- read.table(
-  &quot;/Users/liuheidi/Desktop/MTRN-iPP/step4_model_interpretation/scripts/shap_snp_importance_b_sorted.tsv&quot;,
+  &quot;/Users/liuheidi/Desktop/GenoPhe3D/step4_model_interpretation/scripts/shap_snp_importance_b_sorted.tsv&quot;,
   header = TRUE,
   sep    = &quot;\t&quot;,
   stringsAsFactors = FALSE
@@ -1655,16 +1655,16 @@ p_qq &lt;- CMplot(
 → 输出 SHAP 数组、SNP 排名表及可视化结果
 </code></pre>
 <h2 id="5最后软件页面展示的图写了python脚本也可以画就不用更换环境">5.最后软件页面展示的图写了python脚本也可以画就不用更换环境</h2>
-<p>画图在/Users/liuheidi/Desktop/MTRN-iPP/5picture/plot_interpretation.py这个路径下面</p>
+<p>画图在/Users/liuheidi/Desktop/GenoPhe3D/5picture/plot_interpretation.py这个路径下面</p>
 <p><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://iocas.oss-cn-qingdao.aliyuncs.com/XiaMenUniversity/image-20260819233739837.png" alt="image-20260819233739837"></p>
 <p><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://iocas.oss-cn-qingdao.aliyuncs.com/XiaMenUniversity/image-20260819233757582.png" alt="image-20260819233757582"></p>
 <p><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://iocas.oss-cn-qingdao.aliyuncs.com/XiaMenUniversity/image-20260819233809818.png" alt="image-20260819233809818"></p>
 <h3 id="如何运行">如何运行</h3>
-<pre data-lang="shell"><code class="language-shell"># MTRN-iPP 模型解释绘图程序运行与参数说明
+<pre data-lang="shell"><code class="language-shell"># GenoPhe3D 模型解释绘图程序运行与参数说明
 
 ## 1. 程序用途
 
-`plot_interpretation.py` 用于将 MTRN-iPP 第四步产生的 SHAP SNP 重要性结果和 GWAS 关联分析结果绘制为以下三类图片：
+`plot_interpretation.py` 用于将 GenoPhe3D 第四步产生的 SHAP SNP 重要性结果和 GWAS 关联分析结果绘制为以下三类图片：
 
 1. **SHAP 贡献热图**：比较同一批 SNP 对 L\*、a\*、b\* 和综合表型的贡献。
 2. **Top SNP 柱状图**：按照指定 SHAP 指标展示贡献最高的 SNP。
@@ -2132,7 +2132,7 @@ conda run -n mtrn python plot_interpretation.py manhattan \
 
 ## 11. 推荐的正式运行命令
 
-对于当前 MTRN-iPP 第四步数据，推荐使用：
+对于当前 GenoPhe3D 第四步数据，推荐使用：
 
 ```bash
 conda run -n mtrn python plot_interpretation.py all \
@@ -2156,7 +2156,7 @@ conda run -n mtrn python plot_interpretation.py all \
 该命令适合作为离线软件“Run Interpretation”按钮对应的后台执行命令。
 </code></pre>
 <h3 id="51shap-热图">5.1SHAP 热图</h3>
-<pre data-lang="shell"><code class="language-shell">conda run -n mtrn-ipp python plot_interpretation.py heatmap \
+<pre data-lang="shell"><code class="language-shell">conda run -n genophe3d python plot_interpretation.py heatmap \
   --shap shap_snp_importance_b_sorted.tsv \
   --output shap_heatmap.png \
   --rank-by abs_SHAP_b \
@@ -2164,7 +2164,7 @@ conda run -n mtrn python plot_interpretation.py all \
   --scale column
 </code></pre>
 <h3 id="52top-snp-柱状图">5.2Top SNP 柱状图</h3>
-<pre data-lang="shell"><code class="language-shell">conda run -n mtrn-ipp python plot_interpretation.py bar \
+<pre data-lang="shell"><code class="language-shell">conda run -n genophe3d python plot_interpretation.py bar \
   --shap shap_snp_importance_b_sorted.tsv \
   --output shap_bar.png \
   --metric abs_SHAP_overall \
@@ -2172,7 +2172,7 @@ conda run -n mtrn python plot_interpretation.py all \
   --normalize
 </code></pre>
 <h3 id="53manhattan-图">5.3Manhattan 图：</h3>
-<pre data-lang="shell"><code class="language-shell">conda run -n mtrn-ipp python plot_interpretation.py manhattan \
+<pre data-lang="shell"><code class="language-shell">conda run -n genophe3d python plot_interpretation.py manhattan \
   --gwas pedalsole_b_final_model.assoc.txt \
   --shap shap_snp_importance_b_sorted.tsv \
   --output manhattan.png \
@@ -2207,8 +2207,8 @@ conda run -n mtrn python plot_interpretation.py all \
       </svg>
           <span class="brand__name">GenoPhe3D</span>
         </span>
-        <p class="site-footer__blurb" data-zh="面向 MTRN-iPP 项目的基因型 × 表型三维分析平台：从鲍鱼照片到经过校正、可解释的颜色表型。">
-          A genotype × phenotype 3D analysis platform for the MTRN-iPP project:
+        <p class="site-footer__blurb" data-zh="面向 GenoPhe3D 项目的基因型 × 表型三维分析平台：从鲍鱼照片到经过校正、可解释的颜色表型。">
+          A genotype × phenotype 3D analysis platform for the GenoPhe3D project:
           from abalone photographs to calibrated, explained colour phenotypes.
         </p>
       </div>
@@ -2219,7 +2219,7 @@ conda run -n mtrn python plot_interpretation.py all \
           <li><a href="install.html" data-zh="安装说明">Install guide</a></li>
           <li><a href="readme.html" data-zh="项目概览">README</a></li>
           <li><a href="build.html" data-zh="构建与打包">Build & packaging</a></li>
-          <li><a href="pipeline.html" data-zh="MTRN-iPP 流程笔记">Pipeline notes</a></li>
+          <li><a href="pipeline.html" data-zh="GenoPhe3D 流程笔记">Pipeline notes</a></li>
         </ul>
       </div>
 
@@ -2235,7 +2235,7 @@ conda run -n mtrn python plot_interpretation.py all \
     </div>
 
     <div class="site-footer__base">
-      <span>© 2026 GenoPhe3D · MTRN-iPP</span>
+      <span>© 2026 GenoPhe3D</span>
       <span data-zh="基因型 × 表型三维分析平台">Genotype × Phenotype 3D analysis platform</span>
     </div>
   </div>

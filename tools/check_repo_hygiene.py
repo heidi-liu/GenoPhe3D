@@ -47,7 +47,7 @@ REQUIRED_FILES: tuple[str, ...] = (
     "README.md",
     # 2026-09-21「Update folders」把这两份文件搬了家：清单跟着改成实际路径，
     # 否则体检会在构建之前就报「核心文件未入库」，三个平台的 CI 都跑不到打包。
-    "docs/MTRN-iPP.md",
+    "docs/GenoPhe3D.md",
     "launch/start_genophe3d.py",
     "environment.yml",
     "requirements-build.txt",
@@ -101,7 +101,7 @@ FORBIDDEN_SUFFIXES: tuple[str, ...] = (".pyc", ".pyo", ".dmg", ".exe", ".zip", "
 #: 这些目录必须被 .gitignore 覆盖（用 git check-ignore 反向验证）
 IGNORED_SAMPLES: tuple[str, ...] = (
     "build/x.log",
-    "dist/GenoPhe3D-1.0.0-macOS.dmg",
+    "dist/GenoPhe3D-1.2.0-macOS.dmg",
     ".genophe3d/data/README.txt",
     "RefUI/reference.png",
     "step1_image_segmentation/raw.npy",

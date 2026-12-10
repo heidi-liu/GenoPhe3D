@@ -63,6 +63,14 @@
     root.setAttribute("data-lang", next);
     root.setAttribute("lang", next === "zh" ? "zh-CN" : "en");
     syncButtons(next);
+    document.querySelectorAll("[data-localized-shot]").forEach(function (image) {
+      var src = image.getAttribute("src").replace(/(Shots\/)(en|zh)\//, "$1" + next + "/");
+      if (image.getAttribute("src") !== src) image.setAttribute("src", src);
+      if (image.dataset.altZh) {
+        image.dataset.altEn = image.dataset.altEn || image.alt;
+        image.alt = next === "zh" ? image.dataset.altZh : image.dataset.altEn;
+      }
+    });
 
     if (persist) {
       try {

@@ -544,7 +544,7 @@ class Step4Page(BasePage):
             reveal_in_file_manager(output)
         self.show_message(
             "分析完成",
-            tr("MTRN-iPP 四步分析已全部完成。\n")
+            tr("GenoPhe3D 四步分析已全部完成。\n")
             + tr("结果目录：") + (output or tr("未设置")),
             "info",
         )

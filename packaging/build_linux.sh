@@ -64,8 +64,8 @@ cat > "dist/$APP_NAME/GenoPhe3D.desktop" <<'DESKTOP'
 Type=Application
 Name=GenoPhe3D
 Name[zh_CN]=GenoPhe3D 基因型×表型三维分析
-Comment=Genotype × phenotype 3D colour analysis (MTRN-iPP)
-Comment[zh_CN]=基因型 × 表型三维颜色分析（MTRN-iPP）
+Comment=Genotype × phenotype 3D colour analysis
+Comment[zh_CN]=基因型 × 表型三维颜色分析
 Exec=GenoPhe3D
 Icon=GenoPhe3D
 Terminal=false

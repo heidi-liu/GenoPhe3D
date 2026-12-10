@@ -55,7 +55,7 @@ info_plist = {
     "CFBundleShortVersionString": APP_VERSION,
     "CFBundleVersion": APP_VERSION,
     "CFBundleExecutable": APP_NAME,
-    "NSHumanReadableCopyright": f"{APP_ORGANIZATION} · MTRN-iPP",
+    "NSHumanReadableCopyright": APP_ORGANIZATION,
     "NSHighResolutionCapable": True,
     "LSMinimumSystemVersion": "11.0",
     "LSApplicationCategoryType": "public.app-category.education",

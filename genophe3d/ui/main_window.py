@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 from pathlib import Path
+from threading import Thread
 
-from PySide6.QtCore import QObject, QThread, QTimer, Qt, Signal
+from PySide6.QtCore import QObject, QTimer, Qt, Signal
 from PySide6.QtGui import QAction, QCloseEvent, QKeySequence
 from PySide6.QtWidgets import (
     QFrame,
@@ -32,9 +33,10 @@ from ..core.runner import Command, JobRunner
 from ..core.settings import Settings
 from ..core.utils import executable_python, open_with_default_app, reveal_in_file_manager
 from ..i18n import current_language, en, is_english, set_language, tr, tr_join
-from .components import LogView, ghost_button, hbox, secondary_button
-from .icons import icon
+from .components import LogView, PanelIsland, ghost_button, hbox, secondary_button
+from .icons import app_icon_pixmap, icon
 from .sidebar import Sidebar
+from .pages.documentation import DocumentationPage
 from .theme import COLORS
 
 
@@ -110,7 +112,7 @@ class MainWindow(QMainWindow):
         middle = "" if is_english() else f" · {APP_NAME_CN}"
         project = self.settings.project_name
         suffix = f" [{project}]" if project else ""
-        self.setWindowTitle(f"{APP_NAME}{middle} — {PIPELINE_NAME}{suffix}")
+        self.setWindowTitle(f"{APP_NAME}{middle}{suffix}")
 
     def project_root(self) -> Path:
         """当前项目目录（没有项目时退回默认工作目录，仅用于子进程 cwd）。"""
@@ -167,7 +169,11 @@ class MainWindow(QMainWindow):
             # 任务照常跑完，结果仍写在项目目录里，只是界面不再实时刷新。
             self._active_page = None
             self.append_log(tr("[界面] 正在运行任务，界面重建后不再实时刷新进度"))
-        page = self.settings.last_page or 1
+        page = self.settings.last_page
+        if page not in range(5):
+            page = 0
+            self.settings.last_page = 0
+            self.save_settings()
         central = self.centralWidget()
         if central is not None:
             central.setParent(None)
@@ -195,25 +201,28 @@ class MainWindow(QMainWindow):
         central.setObjectName("Root")
         central.setAttribute(Qt.WA_StyledBackground, True)
         root = QHBoxLayout(central)
-        root.setContentsMargins(0, 0, 0, 0)
-        root.setSpacing(0)
+        root.setContentsMargins(12, 10, 12, 12)
+        root.setSpacing(12)
 
-        self.sidebar = Sidebar(central)
+        self.sidebar = Sidebar(central, compact=self.settings.sidebar_compact)
+        self.sidebar.compact_changed.connect(self._save_sidebar_preference)
         self.sidebar.step_selected.connect(self.go_to_page)
         self.sidebar.settings_clicked.connect(self.open_settings)
         root.addWidget(self.sidebar)
 
-        right = QWidget(central)
-        right_layout = QVBoxLayout(right)
+        self.workspace = PanelIsland(central)
+        self.workspace.setObjectName("WorkspaceIsland")
+        self.workspace.setAttribute(Qt.WA_StyledBackground, True)
+        right_layout = QVBoxLayout(self.workspace)
         right_layout.setContentsMargins(0, 0, 0, 0)
         right_layout.setSpacing(0)
 
-        self.stack = QStackedWidget(right)
+        self.stack = QStackedWidget(self.workspace)
         right_layout.addWidget(self.stack, 1)
 
         # 日志面板：包一层容器，左右留出与页面一致的边距，并加一条分隔线，
         # 看起来是「抽屉」而不是贴在窗口边缘的一条色带。
-        self.log_area = QWidget(right)
+        self.log_area = QWidget(self.workspace)
         log_layout = QVBoxLayout(self.log_area)
         log_layout.setContentsMargins(26, 0, 26, 12)
         log_layout.setSpacing(8)
@@ -228,10 +237,10 @@ class MainWindow(QMainWindow):
         self.log_area.setVisible(self.settings.show_log_panel)
         right_layout.addWidget(self.log_area)
 
-        self._build_task_bar(right)
+        self._build_task_bar(self.workspace)
         right_layout.addWidget(self.task_bar)
 
-        root.addWidget(right, 1)
+        root.addWidget(self.workspace, 1)
         self.setCentralWidget(central)
 
         # 页面在创建时才导入，避免启动时加载全部重依赖
@@ -247,12 +256,22 @@ class MainWindow(QMainWindow):
             2: Step2Page(self),
             3: Step3Page(self),
             4: Step4Page(self),
+            5: DocumentationPage(self),
         }
-        for index in (0, 1, 2, 3, 4):
-            self.stack.addWidget(self.pages[index])
+        for page in self.pages.values():
+            self.stack.addWidget(page)
 
         self._sync_project_state()
-        self.go_to_page(self.settings.last_page or 0)
+        initial_page = self.settings.last_page
+        if initial_page not in range(5):
+            initial_page = 0
+            self.settings.last_page = 0
+            self.save_settings()
+        self.go_to_page(initial_page)
+
+    def _save_sidebar_preference(self, compact: bool) -> None:
+        self.settings.sidebar_compact = compact
+        self.save_settings()
 
     def _build_task_bar(self, parent: QWidget) -> None:
         self.task_bar = QWidget(parent)
@@ -264,7 +283,7 @@ class MainWindow(QMainWindow):
         self.task_status = QLabel(tr("就绪"), self.task_bar)
         self.task_status.setObjectName("TaskStatus")
         self.task_status.setProperty("state", "idle")
-        self.task_status.setMinimumWidth(240)
+        self.task_status.setMinimumWidth(100)
 
         self.task_progress = QProgressBar(self.task_bar)
         self.task_progress.setFixedWidth(180)
@@ -301,7 +320,7 @@ class MainWindow(QMainWindow):
         about_action.triggered.connect(self.show_about)
         app_menu.addAction(about_action)
 
-        settings_action = QAction(tr("设置与环境检测…"), self)
+        settings_action = QAction(tr("系统设置…"), self)
         settings_action.setIcon(icon("settings-2", COLORS.primary, 16))
         settings_action.setMenuRole(QAction.PreferencesRole)
         settings_action.setShortcut(QKeySequence(QKeySequence.Preferences))
@@ -379,7 +398,7 @@ class MainWindow(QMainWindow):
     def show_about(self) -> None:
         """关于：与界面其它位置一致的「中文 + 英文小字」排版，英文界面只有英文。"""
         box = QMessageBox(self)
-        box.setIcon(QMessageBox.Information)
+        box.setIconPixmap(app_icon_pixmap(64))
         box.setWindowTitle(tr("关于 {APP_NAME}").format(APP_NAME=APP_NAME))
         box.setTextFormat(Qt.RichText)
         box.setText(self._about_html())
@@ -413,31 +432,24 @@ class MainWindow(QMainWindow):
         )
 
     def show_usage(self) -> None:
-        QMessageBox.information(
-            self,
-            tr("使用说明"),
-            tr("<b>四步分析流程</b><br>")
-            + tr("1. <b>图像分割</b>：选择鲍鱼腹面照片目录与两个 YOLO 权重，输出 region_data.csv 与各区域抠图。<br>")
-            + tr("2. <b>颜色校正</b>：用足底实测 Lab 与标准色卡把初始颜色校正成 CIE L*a*b* 表型。<br>")
-            + tr("3. <b>表型预测</b>：用参考群体训练 Multi-ResNet 集成模型，预测候选群体颜色表型。<br>")
-            + tr("4. <b>模型解释</b>：Kernel SHAP 计算位点贡献，并输出 GWAS Manhattan 图。<br><br>")
-            + tr("每一步都可以在「高级参数」里调整脚本参数，默认值已按项目验证结果设置。<br>")
-            + tr("运行过程与报错都会显示在「运行日志」面板中，可用 ⌘/Ctrl+L 切换显示。"),
-        )
+        self.go_to_page(5)
 
     # ------------------------------------------------------------------
     # 导航
     # ------------------------------------------------------------------
     def go_to_page(self, index: int) -> None:
-        """切换到某一页：0 是首页（项目管理），1…4 是四个分析步骤。"""
-        index = max(0, min(4, int(index)))
-        if index and not self.settings.project_name:
+        """切换到某一页：0 是项目首页，1…4 是分析步骤，5 是软件文档。"""
+        index = max(0, min(5, int(index)))
+        if 1 <= index <= 4 and not self.settings.project_name:
             # 没有项目时不允许进入分析页：回到首页并提示
             self.show_task_status("warn", tr("请先在首页创建或打开项目"))
             index = 0
         self.stack.setCurrentIndex(index)
         self.sidebar.set_active_step(index)
-        self.settings.last_page = index
+        # Keep the embedded Chromium page transient: if its renderer is
+        # unavailable on a machine, the next launch must recover to the home
+        # page instead of immediately reopening the page that failed.
+        self.settings.last_page = 0 if index == 5 else index
         page = self.pages.get(index)
         if page is not None:
             page.activate()
@@ -553,16 +565,11 @@ class MainWindow(QMainWindow):
     # 环境检测
     # ------------------------------------------------------------------
     def _start_environment_probe(self) -> None:
-        self._thread = QThread(self)
         self._probe = EnvironmentProbe(
             "" if runtime.is_frozen() else (self.settings.python_executable or executable_python())
         )
-        self._probe.moveToThread(self._thread)
-        self._thread.started.connect(self._probe.run)
-        self._probe.finished.connect(self._on_environment_ready)
-        self._probe.finished.connect(self._thread.quit)
-        self._thread.finished.connect(self._probe.deleteLater)
-        self._thread.start()
+        self._probe.finished.connect(self._on_environment_ready, Qt.QueuedConnection)
+        Thread(target=self._probe.run, name="genophe3d-environment", daemon=True).start()
 
     def _on_environment_ready(self, report: object) -> None:
         self.environment = report  # type: ignore[assignment]
@@ -600,16 +607,6 @@ class MainWindow(QMainWindow):
                 self.append_log(tr("[环境检测] 正常（子进程环境：{notes}）").format(
                     notes="、".join(notes)))
 
-    def _stop_environment_probe(self) -> None:
-        thread = getattr(self, "_thread", None)
-        if thread is None:
-            return
-        if thread.isRunning():
-            thread.quit()
-            if not thread.wait(3000):  # pragma: no cover - 关闭窗口时的兜底
-                thread.terminate()
-                thread.wait(1000)
-
     def open_settings(self) -> None:
         from .pages.settings_dialog import SettingsDialog
 
@@ -623,7 +620,7 @@ class MainWindow(QMainWindow):
             QMessageBox.critical(
                 self,
                 tr("无法打开设置"),
-                tr("设置与环境检测窗口打开失败：{error}").format(error=exc),
+                tr("系统设置窗口打开失败：{error}").format(error=exc),
                 QMessageBox.Ok,
             )
             return
@@ -653,7 +650,8 @@ class MainWindow(QMainWindow):
     def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802 - Qt 接口
         if self.runner.is_running:
             self.runner.cancel()
-        self._stop_environment_probe()
+        if hasattr(self, "_probe"):
+            self._probe.finished.disconnect(self._on_environment_ready)
         self.settings.window_geometry = bytes(self.saveGeometry().toBase64()).decode("ascii")
         self.save_settings()
         super().closeEvent(event)

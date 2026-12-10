@@ -67,6 +67,7 @@ _EN: dict[str, str] = {
     "恢复默认": "Reset",
     "清空": "Clear",
     "关闭": "Close",
+    "保存": "Save",
     "另存为": "Save as",
     "放大": "Zoom in",
     "缩小": "Zoom out",
@@ -106,6 +107,13 @@ _EN: dict[str, str] = {
     "关于 {APP_NAME}": "About {APP_NAME}",
     "设置与环境检测…": "Settings & environment…",
     "设置与环境检测": "Settings & environment",
+    "系统设置…": "System Settings…",
+    "系统设置": "System Settings",
+    "系统设置窗口打开失败：{error}": "Could not open system settings: {error}",
+    "文档页面加载失败，请检查程序安装文件是否完整。":
+        "The documentation page could not load. Check that the app installation is complete.",
+    "文档渲染进程异常退出（状态 {status}，代码 {code}）。":
+        "The documentation renderer exited unexpectedly (status {status}, code {code}).",
     "退出 {APP_NAME}": "Quit {APP_NAME}",
     "打开工作目录": "Open workspace folder",
     "显示配置文件": "Show settings file",
@@ -125,6 +133,10 @@ _EN: dict[str, str] = {
     "步骤2": "Step 2",
     "步骤3": "Step 3",
     "步骤4": "Step 4",
+    "步骤1：图像分割": "Step 1 · Image Segmentation",
+    "步骤2：颜色校正": "Step 2 · Color Calibration",
+    "步骤3：表型预测": "Step 3 · Phenotype Prediction",
+    "步骤4：模型解释": "Step 4 · Model Interpretation",
     "绘图": "Plots",
     "还没有可显示的结果目录": "No results folder to show yet",
     "工作目录：{path}": "Workspace: {path}",
@@ -163,7 +175,14 @@ _EN: dict[str, str] = {
     "分析流程": "Workflow",
     "环境检测中…": "Checking environment…",
     "版本 {APP_VERSION}": "Version {APP_VERSION}",
-    "{PIPELINE_NAME} · 鲍鱼颜色表型分析": "{PIPELINE_NAME} · Abalone colour phenotyping",
+    "颜色表型与基因型预测": "Colour phenotyping and genetics",
+    "软件文档": "Documentation",
+    "文档首页": "Documentation home",
+    "后退": "Back",
+    "前进": "Forward",
+    "展开侧栏": "Expand sidebar",
+    "收起侧栏": "Collapse sidebar",
+    "鲍鱼颜色表型分析": "Abalone colour phenotyping",
     # ---- 页面骨架 ----
     "等待运行": "Idle",
     "运行中": "Running",
@@ -688,7 +707,7 @@ _EN: dict[str, str] = {
     "导出图件": "Export figures",
     "完成分析": "Finish",
     "分析完成": "Analysis complete",
-    "MTRN-iPP 四步分析已全部完成。\n": "All four MTRN-iPP steps are complete.\n",
+    "GenoPhe3D 四步分析已全部完成。\n": "All four GenoPhe3D steps are complete.\n",
     "上次运行的设置": "Settings from the last run",
     "结果目录：": "Results folder: ",
     "已导出：": "Exported: ",
@@ -762,7 +781,7 @@ _EN: dict[str, str] = {
     "高级参数已重置为默认值（重新打开软件后生效）":
         "Advanced parameters were reset to defaults (effective after restarting the app)",
     "关于": "About",
-    "{app} · {pipeline} 桌面分析平台\n": "{app} · {pipeline} desktop analysis platform\n",
+    "{app} 桌面分析平台\n": "{app} desktop analysis platform\n",
     "分析流程：图像分割与颜色提取 → 颜色校正 → Multi-ResNet 表型预测 → SHAP 与 GWAS 解释。\n":
         "Pipeline: image segmentation → colour calibration → Multi-ResNet prediction → SHAP & GWAS "
         "interpretation.\n",
@@ -798,7 +817,7 @@ _EN: dict[str, str] = {
     "四步分析的所有结果都会保存到项目文件夹里，创建后即可开始分析。":
         "All four steps save their results inside the project folder; analysis starts once it exists.",
     "项目名称": "Project name",
-    "例如 MTRN-Project-20260920": "e.g. MTRN-Project-20260920",
+    "例如 GenoPhe3D-Project-20260920": "e.g. GenoPhe3D-Project-20260920",
     "保存位置": "Location",
     "项目文件夹": "Project folder",
     "提示：项目名称推荐使用英文、数字与连字符（跨系统路径兼容更好）；保存位置默认在用户主目录下的 GenoPhe3D，可直接使用或另选。":
@@ -963,7 +982,7 @@ _EN: dict[str, str] = {
         "Fills in the bundled sample photo folder only (the image folder)",
     "已填入示例照片目录：{path}": "Sample photo folder filled in: {path}",
     "示例数据不可用": "Demo data unavailable",
-    "没有找到示例照片。可在「设置与环境检测 → 内置数据」里执行恢复。":
+    "没有找到示例照片。可在「系统设置 → 内置数据」里执行恢复。":
         "Sample photos were not found. Use “Settings → Built-in data → Restore” to reinstall them.",
     "把足底实测 Lab、色卡与参考区域表恢复成软件自带的内置数据（不改动输出路径）":
         "Restore the bundled measured Lab, colour card and reference region table (output paths are "
@@ -1001,7 +1020,7 @@ _EN: dict[str, str] = {
     "随程序内置环境（{version}）": "Bundled environment ({version})",
     "源码模式 · Python {python}": "Source mode · Python {python}",
     "无法打开设置": "Cannot open settings",
-    "设置与环境检测窗口打开失败：{error}":
+    "系统设置窗口打开失败：{error}":
         "The settings window could not be opened: {error}",
     "无法创建项目：{error}": "Cannot create the project: {error}",
     "无法创建输出目录：{error}": "Cannot create the output folder: {error}",

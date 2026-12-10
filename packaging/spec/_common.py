@@ -181,6 +181,11 @@ def analysis_inputs(repo, build_dir=None, log=log_message):
     if not resources.is_dir():
         raise SystemExit(f"[spec] 找不到程序资源目录：{resources}")
     datas = [(str(resources), "genophe3d/resources")]
+    docs = repo / "docs"
+    datas.append((str(docs / "index.html"), "docs"))
+    for name in ("assets", "css", "docs", "js", "Shots"):
+        datas.append((str(docs / name), f"docs/{name}"))
+
 
     # 安装包母本：tools/gather_payload.py 汇集到 build/stage/payload。
     # 程序首次运行时把它复制到安装目录下的数据文件夹（genophe3d/core/datastore.py）。

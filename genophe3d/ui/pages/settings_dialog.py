@@ -1,11 +1,11 @@
-"""设置与环境检测对话框。"""
+"""系统设置对话框。"""
 
 from __future__ import annotations
 
 from PySide6.QtCore import Qt, QTimer
-from PySide6.QtWidgets import QComboBox, QDialog, QLabel, QScrollArea, QWidget
+from PySide6.QtWidgets import QComboBox, QDialog, QLabel, QListView, QScrollArea, QWidget
 
-from ...branding import APP_NAME, APP_VERSION, PIPELINE_NAME
+from ...branding import APP_NAME, APP_VERSION
 from ...core import datastore, env_check, runtime
 from ...core.utils import reveal_in_file_manager
 from ...i18n import LANGUAGES, current_language, tr, tr_join
@@ -25,10 +25,10 @@ from ..components import (
 from ..theme import COLORS
 
 STEP_LABELS = {
-    "step1": "Step 1 图像分割",
-    "step2": "Step 2 颜色校正",
-    "step3": "Step 3 表型预测",
-    "step4": "Step 4 模型解释",
+    "step1": "步骤1：图像分割",
+    "step2": "步骤2：颜色校正",
+    "step3": "步骤3：表型预测",
+    "step4": "步骤4：模型解释",
     "plots": "图件绘制",
 }
 
@@ -37,7 +37,7 @@ class SettingsDialog(QDialog):
     def __init__(self, window) -> None:
         super().__init__(window)
         self.window_ref = window
-        self.setWindowTitle("设置与环境检测")
+        self.setWindowTitle(tr("系统设置"))
         self.resize(880, 700)
 
         root = vbox(self, margins=(18, 18, 18, 18), spacing=14)
@@ -93,6 +93,12 @@ class SettingsDialog(QDialog):
         language_label.setObjectName("FieldLabel")
         language_label.setFixedWidth(150)
         self.language_combo = QComboBox(language_row)
+        language_view = QListView(self.language_combo)
+        language_view.setObjectName("LanguagePopup")
+        language_view.setSpacing(0)
+        language_view.setUniformItemSizes(True)
+        language_view.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.language_combo.setView(language_view)
         for code, label in LANGUAGES.items():
             self.language_combo.addItem(label, code)
         self.language_combo.setCurrentIndex(
@@ -228,7 +234,7 @@ class SettingsDialog(QDialog):
         # ---- 关于 ----
         about = Card("关于", "", content, icon="info")
         about.add_widget(QLabel(
-            tr("{app} · {pipeline} 桌面分析平台\n").format(app=APP_NAME, pipeline=PIPELINE_NAME)
+            tr("{app} 桌面分析平台\n").format(app=APP_NAME)
             + tr("版本 {version}\n\n").format(version=APP_VERSION)
             + tr("分析流程：图像分割与颜色提取 → 颜色校正 → Multi-ResNet 表型预测 → SHAP 与 GWAS 解释。\n")
             + tr("所有分析均在独立子进程中运行，界面不会因为深度学习框架崩溃而中断。")
@@ -239,7 +245,7 @@ class SettingsDialog(QDialog):
         footer = QWidget(self)
         footer_layout = hbox(footer, spacing=10)
         footer_layout.addStretch(1)
-        close = primary_button("关闭", "check")
+        close = primary_button("保存", "check")
         close.clicked.connect(self.accept)
         footer_layout.addWidget(close)
         root.addWidget(footer)
@@ -356,8 +362,10 @@ class SettingsDialog(QDialog):
 
     # ------------------------------------------------------------------
     def accept(self) -> None:
-        """关闭对话框；如果语言变了，稍后在主窗口里重建界面。"""
+        """先保存当前选项，再关闭；语言变化后重建主界面。"""
         code = self.language_combo.currentData() or current_language()
+        self.window_ref.settings.language = str(code)
+        self.window_ref.save_settings()
         super().accept()
         window = self.window_ref
         if code != current_language():

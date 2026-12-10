@@ -23,7 +23,7 @@
 
   var SHOTS = [
     {
-      src: "Shots/01-Projects.png",
+      src: "../Shots/en/projects.webp",
       en: {
         short: "Project management",
         title: "Project management",
@@ -36,7 +36,7 @@
       }
     },
     {
-      src: "Shots/02-Setting.png",
+      src: "../Shots/en/settings.webp",
       en: {
         short: "Settings & environment",
         title: "Settings & environment",
@@ -49,7 +49,7 @@
       }
     },
     {
-      src: "Shots/03-Segment.png",
+      src: "../Shots/en/segmentation-results.webp",
       en: {
         short: "Image segmentation",
         title: "Image segmentation",
@@ -62,7 +62,7 @@
       }
     },
     {
-      src: "Shots/04-LAB.png",
+      src: "../Shots/en/calibration-results.webp",
       en: {
         short: "Colour calibration",
         title: "Colour calibration",
@@ -75,7 +75,7 @@
       }
     },
     {
-      src: "Shots/05-Pred.png",
+      src: "../Shots/en/prediction-results.webp",
       en: {
         short: "Phenotype prediction",
         title: "Phenotype prediction",
@@ -88,7 +88,7 @@
       }
     },
     {
-      src: "Shots/06-Vis.png",
+      src: "../Shots/en/interpretation-shap.webp",
       en: {
         short: "Model interpretation",
         title: "Model interpretation",

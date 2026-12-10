@@ -30,7 +30,10 @@
         en: "Create or open a project. Every step writes into one project folder, so inputs and outputs are filled in automatically.",
         zh: "创建或打开项目。所有步骤都写入同一个项目文件夹，因此输入与输出路径会自动填好。"
       },
-      src: "Shots/01-Projects.png"
+      panel: "panel-projects.html",
+      views: [
+        { file: "projects", en: "Project workspace", zh: "项目工作区" }
+      ]
     },
     {
       title: { en: "Settings & environment", zh: "设置与环境" },
@@ -38,7 +41,10 @@
         en: "Switch language, inspect built-in data, check the runtime environment, and reset advanced parameters from one dialog.",
         zh: "在同一个对话框中切换语言、查看内置数据、检查运行环境并重置高级参数。"
       },
-      src: "Shots/02-Setting.png"
+      panel: "panel-settings.html",
+      views: [
+        { file: "settings", en: "Interface language", zh: "界面语言" }
+      ]
     },
     {
       title: { en: "Image segmentation", zh: "图像分割" },
@@ -46,7 +52,11 @@
         en: "YOLO segmentation of sole, margins, and epipodium, with area metrics, region masks, and representative colour patches.",
         zh: "用 YOLO 分割足底、唇边与上足，并给出面积指标、区域掩膜与代表性颜色块。"
       },
-      src: "Shots/03-Segment.png"
+      panel: "panel-step1.html",
+      views: [
+        { file: "segmentation-run", en: "Run configuration", zh: "运行配置" },
+        { file: "segmentation-results", en: "Masks and colours", zh: "掩膜色块" }
+      ]
     },
     {
       title: { en: "Colour calibration", zh: "颜色校正" },
@@ -54,7 +64,11 @@
         en: "Camera colours are corrected into final CIE L*a*b* phenotypes using measured sole Lab values and a colour card.",
         zh: "利用足底实测 Lab 与标准色卡，把相机颜色校正为最终的 CIE L*a*b* 表型。"
       },
-      src: "Shots/04-LAB.png"
+      panel: "panel-step2.html",
+      views: [
+        { file: "calibration-run", en: "Run configuration", zh: "运行配置" },
+        { file: "calibration-results", en: "Calibrated Lab values", zh: "校正色值" }
+      ]
     },
     {
       title: { en: "Phenotype prediction", zh: "表型预测" },
@@ -62,7 +76,11 @@
         en: "The Multi-ResNet ensemble predicts candidate colours and reports prediction-versus-observed accuracy.",
         zh: "Multi-ResNet 集成模型预测候选群体颜色，并给出预测与观测的精度对比。"
       },
-      src: "Shots/05-Pred.png"
+      panel: "panel-step3.html",
+      views: [
+        { file: "prediction-run", en: "Run configuration", zh: "运行配置" },
+        { file: "prediction-results", en: "Predictions and accuracy", zh: "预测精度" }
+      ]
     },
     {
       title: { en: "Model interpretation", zh: "模型解释" },
@@ -70,7 +88,12 @@
         en: "SHAP contributions, top SNP rankings, and a GWAS Manhattan plot explain the predictions.",
         zh: "通过 SHAP 贡献、重要位点排序与 GWAS 曼哈顿图解释预测结果。"
       },
-      src: "Shots/06-Vis.png"
+      panel: "panel-step4.html",
+      views: [
+        { file: "interpretation-inputs", en: "Input files", zh: "输入文件" },
+        { file: "interpretation-shap", en: "SHAP heatmap and ranking", zh: "位点热图" },
+        { file: "interpretation-gwas", en: "Manhattan plot and SNP table", zh: "关联结果" }
+      ]
     }
   ];
 
@@ -82,125 +105,122 @@
   var shotPrev = document.getElementById("shot-prev");
   var shotNext = document.getElementById("shot-next");
   var viewerFrame = document.getElementById("viewer-frame");
+  var shotViews = document.getElementById("shot-views");
+  var shotLink = document.getElementById("shot-link");
+  var shotOpen = document.getElementById("shot-open");
   var currentShot = 0;
-  var imageTimer = null;
+  var currentView = 0;
 
-  function preloadShots() {
-    SHOTS.forEach(function (shot) {
-      var image = new Image();
-      image.src = shot.src;
-    });
-  }
 
-  function setShot(index) {
-    currentShot = (index + SHOTS.length) % SHOTS.length;
-    var shot = SHOTS[currentShot];
+  function setShot(index, viewIndex) {
+    currentShot = index;
+    currentView = viewIndex;
+    var shot = SHOTS[index];
+    var view = shot.views[viewIndex];
+    var src = "Shots/" + lang() + "/" + view.file + ".webp";
 
     shotItems.forEach(function (item, i) {
-      var active = i === currentShot;
+      var active = i === index;
       item.classList.toggle("is-active", active);
-      item.setAttribute("aria-selected", active ? "true" : "false");
+      item.setAttribute("aria-pressed", String(active));
     });
 
-    shotImage.classList.add("is-changing");
-    window.clearTimeout(imageTimer);
-    imageTimer = window.setTimeout(function () {
-      shotImage.src = shot.src;
-      shotImage.alt = "GenoPhe3D " + pick(shot.title) + " screen";
-      shotImage.classList.remove("is-changing");
-    }, 220);
+    shotViews.replaceChildren();
+    if (shot.views.length > 1) {
+      shot.views.forEach(function (option, i) {
+        var button = document.createElement("button");
+        button.type = "button";
+        var icon = document.createElement("img");
+        icon.className = "glass-icon";
+        icon.src = "assets/icons/image.svg";
+        icon.alt = "";
+        button.append(icon, pick(option));
+        button.setAttribute("aria-pressed", String(i === viewIndex));
+        button.addEventListener("click", function () {
+          setShot(index, i);
+          shotViews.children[i].focus();
+        });
+        shotViews.appendChild(button);
+      });
+    }
 
+    if (shotImage.getAttribute("src") !== src) {
+      shotImage.src = src;
+    }
+    shotImage.alt = "GenoPhe3D · " + pick(shot.title) + " · " + pick(view);
+    shotLink.href = "docs/" + shot.panel;
     shotTitle.textContent = pick(shot.title);
     shotDesc.textContent = pick(shot.desc);
-    shotCounter.textContent = pad(currentShot + 1) + " / " + pad(SHOTS.length);
+    var precedingViews = SHOTS.slice(0, index).reduce(function (total, module) {
+      return total + module.views.length;
+    }, 0);
+    var position = precedingViews + viewIndex + 1;
+    var total = SHOTS.reduce(function (sum, module) { return sum + module.views.length; }, 0);
+    shotCounter.textContent = position + " / " + total;
+    shotCounter.style.setProperty("--shot-progress", (position / total * 100) + "%");
   }
 
-  /* Re-render the caption when the visitor switches language. */
+  function moveShot(direction) {
+    var nextView = currentView + direction;
+    if (nextView >= 0 && nextView < SHOTS[currentShot].views.length) {
+      setShot(currentShot, nextView);
+      return;
+    }
+    var nextShot = (currentShot + direction + SHOTS.length) % SHOTS.length;
+    setShot(nextShot, direction < 0 ? SHOTS[nextShot].views.length - 1 : 0);
+  }
+
   if (shotItems.length) {
     document.addEventListener("genophe3d:lang", function () {
-      setShot(currentShot);
+      setShot(currentShot, currentView);
     });
-  }
 
-  function pad(number) {
-    return number < 10 ? "0" + number : String(number);
-  }
-
-  if (shotItems.length) {
     shotItems.forEach(function (item) {
       item.addEventListener("click", function () {
-        setShot(Number(item.dataset.index));
+        setShot(Number(item.dataset.index), 0);
       });
     });
 
-    shotPrev.addEventListener("click", function () {
-      setShot(currentShot - 1);
+    shotPrev.addEventListener("click", function () { moveShot(-1); });
+    shotNext.addEventListener("click", function () { moveShot(1); });
+    document.querySelector(".gallery").addEventListener("keydown", function (event) {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      if (shotViews.contains(document.activeElement)) shotNext.focus();
+      moveShot(event.key === "ArrowLeft" ? -1 : 1);
     });
 
-    shotNext.addEventListener("click", function () {
-      setShot(currentShot + 1);
-    });
-
-    document.addEventListener("keydown", function (event) {
-      var gallery = document.getElementById("screenshots");
-      var rect = gallery && gallery.getBoundingClientRect();
-      var inView = rect && rect.top < window.innerHeight && rect.bottom > 0;
-      if (!inView) return;
-      if (event.key === "ArrowLeft") setShot(currentShot - 1);
-      if (event.key === "ArrowRight") setShot(currentShot + 1);
-    });
-  }
-
-  /* 3D tilt on the screenshot viewer */
-  if (viewerFrame && !reducedMotion) {
-    var viewer = viewerFrame.closest(".viewer");
-    var tiltRaf = null;
-    var tilt = { x: 0, y: 0 };
-
-    viewer.addEventListener("mousemove", function (event) {
-      var rect = viewer.getBoundingClientRect();
-      var px = (event.clientX - rect.left) / rect.width - 0.5;
-      var py = (event.clientY - rect.top) / rect.height - 0.5;
-      tilt.x = py * -6;
-      tilt.y = px * 8;
-      if (!tiltRaf) {
-        tiltRaf = window.requestAnimationFrame(function () {
-          viewerFrame.style.transform = "perspective(1100px) rotateX(" + tilt.x.toFixed(2) + "deg) rotateY(" + tilt.y.toFixed(2) + "deg)";
-          tiltRaf = null;
-        });
+    shotImage.addEventListener("load", function () {
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && shotImage.animate) {
+        shotImage.animate([{ opacity: 0.62 }, { opacity: 1 }], { duration: 220, easing: "ease-out" });
       }
     });
-
-    viewer.addEventListener("mouseleave", function () {
-      viewerFrame.style.transform = "perspective(1100px) rotateX(0deg) rotateY(0deg)";
-    });
+    setShot(0, 0);
   }
 
   /* Touch: tap the screenshot to open it full size, swipe to change shots */
   if (viewerFrame && shotImage) {
-    var viewerSurface = viewerFrame.closest(".viewer");
-    var touchStartX = null;
+    var viewerSurface = viewerFrame;
+    var touchStart = null;
     var suppressShotClick = false;
 
-    shotImage.addEventListener("click", function () {
-      if (suppressShotClick) {
-        suppressShotClick = false;
-        return;
-      }
-      if (shotImage.src) window.open(shotImage.src, "_blank", "noopener");
-    });
+    shotOpen.addEventListener("click", function (event) {
+      if (suppressShotClick) event.preventDefault();
+    }, true);
 
     viewerSurface.addEventListener("touchstart", function (event) {
-      touchStartX = event.changedTouches[0].clientX;
+      touchStart = event.touches.length === 1 ? event.changedTouches[0] : null;
     }, { passive: true });
 
     viewerSurface.addEventListener("touchend", function (event) {
-      if (touchStartX === null) return;
-      var deltaX = event.changedTouches[0].clientX - touchStartX;
-      touchStartX = null;
-      if (Math.abs(deltaX) > 44) {
+      if (!touchStart) return;
+      var deltaX = event.changedTouches[0].clientX - touchStart.clientX;
+      var deltaY = event.changedTouches[0].clientY - touchStart.clientY;
+      touchStart = null;
+      if (Math.abs(deltaX) > 44 && Math.abs(deltaX) > Math.abs(deltaY) * 1.35) {
         suppressShotClick = true;
-        setShot(currentShot + (deltaX < 0 ? 1 : -1));
+        moveShot(deltaX < 0 ? 1 : -1);
+        window.setTimeout(function () { suppressShotClick = false; }, 350);
       }
     }, { passive: true });
   }
@@ -246,10 +266,6 @@
     });
 
     if (hero && heroContent) {
-      var heroHeight = hero.clientHeight || 1;
-      var heroProgress = Math.min(1, scrollTop / heroHeight);
-      heroContent.style.transform = "translate3d(0," + (scrollTop * 0.2).toFixed(1) + "px,0)";
-      heroContent.style.opacity = String(Math.max(0, 1 - heroProgress * 1.25));
       heroGlows.forEach(function (glow, index) {
         glow.style.transform = "translate3d(0," + (scrollTop * (0.12 + index * 0.05)).toFixed(1) + "px,0)";
       });
@@ -302,6 +318,8 @@
     mobileNav.setAttribute("aria-hidden", "true");
   }
 
+  window.matchMedia("(min-width: 1101px)").addEventListener("change", closeMobileNav);
+
   document.addEventListener("click", function (event) {
     if (!mobileNav.classList.contains("is-open")) return;
     if (mobileNav.contains(event.target) || menuToggle.contains(event.target)) return;
@@ -310,64 +328,6 @@
 
   document.addEventListener("keydown", function (event) {
     if (event.key === "Escape") closeMobileNav();
-  });
-
-  /* ---------------------------------------------------------------- */
-  /* Reveal on scroll                                                 */
-  /* ---------------------------------------------------------------- */
-  var revealObserver = new IntersectionObserver(
-    function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-visible");
-          revealObserver.unobserve(entry.target);
-        }
-      });
-    },
-    { threshold: 0.12, rootMargin: "0px 0px -8% 0px" }
-  );
-
-  document.querySelectorAll(".reveal").forEach(function (node) {
-    revealObserver.observe(node);
-  });
-
-  /* ---------------------------------------------------------------- */
-  /* Animated counters                                                */
-  /* ---------------------------------------------------------------- */
-  function animateCount(el) {
-    var target = Number(el.dataset.count);
-    var duration = 1400;
-    var startTime = null;
-
-    function step(now) {
-      if (!startTime) startTime = now;
-      var progress = Math.min(1, (now - startTime) / duration);
-      var eased = 1 - Math.pow(1 - progress, 3);
-      el.textContent = String(Math.round(eased * target));
-      if (progress < 1) window.requestAnimationFrame(step);
-    }
-
-    if (reducedMotion) {
-      el.textContent = String(target);
-    } else {
-      window.requestAnimationFrame(step);
-    }
-  }
-
-  var counterObserver = new IntersectionObserver(
-    function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          animateCount(entry.target);
-          counterObserver.unobserve(entry.target);
-        }
-      });
-    },
-    { threshold: 0.5 }
-  );
-
-  document.querySelectorAll("[data-count]").forEach(function (node) {
-    counterObserver.observe(node);
   });
 
   /* ---------------------------------------------------------------- */
@@ -394,5 +354,4 @@
     if (section) sectionObserver.observe(section);
   });
 
-  preloadShots();
 })();

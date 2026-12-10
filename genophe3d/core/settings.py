@@ -142,6 +142,7 @@ class Settings:
     last_page: int = 1
     window_geometry: str = ""
     show_log_panel: bool = False
+    sidebar_compact: bool = False
     param_overrides: dict[str, dict[str, Any]] = field(default_factory=dict)
     recent_outputs: list[str] = field(default_factory=list)
 

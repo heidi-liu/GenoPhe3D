@@ -24,6 +24,7 @@ from ...core import datastore, runtime
 from ...core.utils import human_size, reveal_in_file_manager
 from ...i18n import tr
 from ..components import (
+    AnimatedIconLabel,
     Banner,
     Card,
     ghost_button,
@@ -51,7 +52,7 @@ def recommended_root() -> Path:
 
 def recommended_name() -> str:
     """推荐的项目名称（英文 + 日期，避免中文路径带来的跨平台麻烦）。"""
-    return f"MTRN-Project-{date.today():%Y%m%d}"
+    return f"GenoPhe3D-Project-{date.today():%Y%m%d}"
 
 
 def is_ascii_name(name: str) -> bool:
@@ -80,10 +81,7 @@ def labeled_row(parent: QWidget, icon_name: str, text: str, widget: QWidget,
     """统一的「图标 + 标签 + 控件」行。"""
     row = QWidget(parent)
     layout = hbox(row, spacing=12)
-    icon_label = QLabel(row)
-    icon_label.setFixedSize(16, 16)
-    icon_label.setAlignment(Qt.AlignCenter)
-    icon_label.setPixmap(pixmap(icon_name, 16, COLORS.text_faint))
+    icon_label = AnimatedIconLabel(icon_name, 16, COLORS.text_faint, row, canvas_size=20)
     name_label = QLabel(tr(text))
     name_label.setObjectName("FieldLabel")
     name_label.setFixedWidth(width)
@@ -199,7 +197,7 @@ class HomePage(BasePage):
         self.create_card = card
 
         self.name_edit = QLineEdit(card)
-        self.name_edit.setPlaceholderText(tr("例如 MTRN-Project-20260920"))
+        self.name_edit.setPlaceholderText(tr("例如 GenoPhe3D-Project-20260920"))
         self.name_edit.setText(recommended_name())
         self.name_edit.textChanged.connect(self._update_preview)
         card.add_widget(labeled_row(card, "folder-pen", "项目名称", self.name_edit))

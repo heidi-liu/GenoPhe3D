@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""从矢量源生成各平台图标。
+"""从品牌母版生成各平台图标。
 
 * macOS：``build/assets/GenoPhe3D.icns``（直接写 ICNS 容器，不依赖 iconutil）
 * Windows：``build/assets/GenoPhe3D.ico``（Pillow，多尺寸）
@@ -12,41 +12,26 @@
 
 from __future__ import annotations
 
-import os
 import struct
-import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-SVG = REPO / "genophe3d" / "resources" / "icons" / "app_icon.svg"
+MASTER = REPO / "genophe3d" / "resources" / "icons" / "app_icon.png"
 OUT = REPO / "build" / "assets"
 
 
 def render_pngs() -> dict[int, Path]:
-    """用 Qt 把 SVG 渲染成多个尺寸的 PNG。"""
-    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-    from PySide6.QtCore import QByteArray, Qt
-    from PySide6.QtGui import QGuiApplication, QImage, QPainter
-    from PySide6.QtSvg import QSvgRenderer
-
-    app = QGuiApplication.instance() or QGuiApplication(sys.argv[:1])
-    renderer = QSvgRenderer(QByteArray(SVG.read_bytes()))
-    if not renderer.isValid():
-        raise SystemExit(f"图标 SVG 无法解析：{SVG}")
+    """Downsample the transparent master for the three desktop platforms."""
+    from PIL import Image
 
     OUT.mkdir(parents=True, exist_ok=True)
     results: dict[int, Path] = {}
-    for size in (16, 32, 64, 128, 256, 512, 1024):
-        image = QImage(size, size, QImage.Format_ARGB32)
-        image.fill(Qt.transparent)
-        painter = QPainter(image)
-        painter.setRenderHint(QPainter.Antialiasing, True)
-        renderer.render(painter)
-        painter.end()
-        target = OUT / f"GenoPhe3D-{size}.png"
-        image.save(str(target))
-        results[size] = target
-    del app
+    with Image.open(MASTER) as image:
+        master = image.convert("RGBA")
+        for size in (16, 32, 64, 128, 256, 512, 1024):
+            target = OUT / f"GenoPhe3D-{size}.png"
+            master.resize((size, size), Image.Resampling.LANCZOS).save(target)
+            results[size] = target
     return results
 
 

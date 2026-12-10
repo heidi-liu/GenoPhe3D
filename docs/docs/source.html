@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Run from source · GenoPhe3D Documentation</title>
+  <link rel="icon" type="image/png" href="../assets/favicon.png" />
 <meta name="description" content="Create the conda or virtual environment, launch GenoPhe3D from source, and find your way around the repository layout." />
 <meta name="theme-color" content="#0a1120" />
 
@@ -14,6 +15,7 @@
 <link rel="stylesheet" href="../css/styles.css" />
 <link rel="stylesheet" href="../css/i18n.css" />
 <link rel="stylesheet" href="../css/docs.css" />
+<link rel="stylesheet" href="../css/glass.css" />
 
 <script>
   (function () {
@@ -41,32 +43,28 @@
 
   <header class="site-header" id="site-header">
     <a class="brand" href="../index.html" aria-label="GenoPhe3D home">
-      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
-        <path d="M9 3 C9 9.5 23 9.5 23 16 C23 22.5 9 22.5 9 29" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
-        <path d="M23 3 C23 9.5 9 9.5 9 16 C9 22.5 23 22.5 23 29" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity="0.45" />
-      </svg>
+      <img class="brand-mark" src="../assets/favicon.png" alt="" />
       <span class="brand-name">GenoPhe3D</span>
     </a>
 
     <nav class="site-nav" aria-label="Primary navigation">
-      <a href="../index.html#overview"><span class="i18n-en">Overview</span><span class="i18n-zh">概览</span></a>
-      <a href="../index.html#workflow"><span class="i18n-en">Workflow</span><span class="i18n-zh">流程</span></a>
-      <a href="../index.html#screenshots"><span class="i18n-en">Screenshots</span><span class="i18n-zh">界面</span></a>
-      <a href="../index.html#features"><span class="i18n-en">Features</span><span class="i18n-zh">特性</span></a>
-      <a href="../index.html#download"><span class="i18n-en">Download</span><span class="i18n-zh">下载</span></a>
-      <a href="index.html" class="is-active"><span class="i18n-en">Docs</span><span class="i18n-zh">文档</span></a>
+      <a href="../index.html#overview"><img class="glass-icon" src="../assets/icons/house.svg" alt="" aria-hidden="true" /><span class="i18n-en">Overview</span><span class="i18n-zh">软件概览</span></a>
+      <a href="../index.html#workflow"><img class="glass-icon" src="../assets/icons/workflow.svg" alt="" aria-hidden="true" /><span class="i18n-en">Workflow</span><span class="i18n-zh">分析流程</span></a>
+      <a href="../index.html#screenshots"><img class="glass-icon" src="../assets/icons/image.svg" alt="" aria-hidden="true" /><span class="i18n-en">Screenshots</span><span class="i18n-zh">界面预览</span></a>
+      <a href="../index.html#features"><img class="glass-icon" src="../assets/icons/layers.svg" alt="" aria-hidden="true" /><span class="i18n-en">Features</span><span class="i18n-zh">功能特性</span></a>
+      <a href="../index.html#download"><img class="glass-icon" src="../assets/icons/download.svg" alt="" aria-hidden="true" /><span class="i18n-en">Download</span><span class="i18n-zh">软件下载</span></a>
+      <a href="index.html" class="is-active"><img class="glass-icon" src="../assets/icons/book-open.svg" alt="" aria-hidden="true" /><span class="i18n-en">Docs</span><span class="i18n-zh">使用文档</span></a>
     </nav>
 
     <div class="header-actions">
       <div class="lang-switch" role="group" aria-label="Language / 语言">
-        <button type="button" data-lang-btn="en" aria-pressed="true">EN</button>
-        <button type="button" data-lang-btn="zh" aria-pressed="false" lang="zh-CN">中文</button>
+        <button type="button" data-lang-btn="en" aria-pressed="true"><img class="glass-icon" src="../assets/icons/languages.svg" alt="" aria-hidden="true" />EN</button>
+        <button type="button" data-lang-btn="zh" aria-pressed="false" lang="zh-CN"><img class="glass-icon" src="../assets/icons/languages.svg" alt="" aria-hidden="true" />中文</button>
       </div>
       <a class="button button-small button-primary" href="../index.html#download">
-        <span class="i18n-en">Download</span><span class="i18n-zh">下载</span>
+        <img class="glass-icon" src="../assets/icons/download.svg" alt="" aria-hidden="true" /><span class="i18n-en">Download</span><span class="i18n-zh">软件下载</span>
       </a>
-      <button class="menu-toggle" id="menu-toggle" aria-label="Open the documentation menu" aria-expanded="false">
-        <span></span><span></span><span></span>
+      <button class="menu-toggle" id="menu-toggle" aria-label="Open the documentation menu" aria-expanded="false"><img class="glass-icon menu-open-icon" src="../assets/icons/menu.svg" alt="" aria-hidden="true" /><img class="glass-icon menu-close-icon" src="../assets/icons/x.svg" alt="" aria-hidden="true" />
       </button>
     </div>
   </header>
@@ -74,10 +72,11 @@
   <main>
     <section class="doc-hero">
       <div class="doc-hero__inner">
+      <img class="glass-icon doc-emblem" src="../assets/icons/terminal.svg" alt="" aria-hidden="true" />
         <nav class="doc-crumbs" aria-label="Breadcrumb">
           <a href="../index.html">GenoPhe3D</a>
           <span aria-hidden="true">/</span>
-          <a href="index.html"><span class="i18n-en">Documentation</span><span class="i18n-zh">文档</span></a>
+          <a href="index.html"><span class="i18n-en">Documentation</span><span class="i18n-zh">使用文档</span></a>
           <span aria-hidden="true">/</span>
           <span><span class="i18n-en">Run from source</span><span class="i18n-zh">从源码运行</span></span>
         </nav>
@@ -94,14 +93,14 @@
         <div class="doc-hero__meta">
           <span class="doc-chip">Python 3.10</span>
           <span class="doc-chip">PySide6</span>
-          <a class="doc-chip" href="https://github.com/heidi-liu/GenoPhe3D" target="_blank" rel="noopener"><span class="i18n-en">Repository</span><span class="i18n-zh">代码仓库</span></a>
+          <a class="doc-chip" href="https://github.com/heidi-liu/GenoPhe3D" target="_blank" rel="noopener"><img class="glass-icon" src="../assets/icons/file-text.svg" alt="" aria-hidden="true" /><span class="i18n-en">Repository</span><span class="i18n-zh">代码仓库</span></a>
         </div>
       </div>
     </section>
 
     <div class="doc-shell">
       <button class="doc-sidebar__toggle" id="doc-sidebar-toggle" aria-expanded="false" aria-controls="doc-sidebar" type="button">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+        <img class="glass-icon" src="../assets/icons/menu.svg" alt="" aria-hidden="true" />
         <span class="i18n-en">Documentation menu</span><span class="i18n-zh">文档目录</span>
       </button>
 
@@ -112,47 +111,47 @@
           <div class="doc-nav-group">
             <p class="doc-nav-label"><span class="i18n-en">The software</span><span class="i18n-zh">软件概况</span></p>
             <ul>
-              <li><a href="index.html"><span class="i18n-en">Platform overview</span><span class="i18n-zh">平台概览</span></a></li>
-              <li><a href="install.html"><span class="i18n-en">Install &amp; first run</span><span class="i18n-zh">安装与首次使用</span></a></li>
+              <li><a href="index.html"><img class="glass-icon" src="../assets/icons/book-open.svg" alt="" aria-hidden="true" /><span class="i18n-en">Platform overview</span><span class="i18n-zh">平台概览</span></a></li>
+              <li><a href="install.html"><img class="glass-icon" src="../assets/icons/download.svg" alt="" aria-hidden="true" /><span class="i18n-en">Install &amp; first run</span><span class="i18n-zh">安装与首次使用</span></a></li>
             </ul>
           </div>
 
           <div class="doc-nav-group">
             <p class="doc-nav-label"><span class="i18n-en">Workflow and data</span><span class="i18n-zh">流程与数据</span></p>
             <ul>
-              <li><a href="pipeline.html"><span class="i18n-en">Analysis workflow</span><span class="i18n-zh">分析流程</span></a></li>
-              <li><a href="data.html"><span class="i18n-en">Data types &amp; files</span><span class="i18n-zh">数据类型与文件</span></a></li>
-              <li><a href="reference.html"><span class="i18n-en">Reference data</span><span class="i18n-zh">参考数据与内置数据</span></a></li>
+              <li><a href="pipeline.html"><img class="glass-icon" src="../assets/icons/workflow.svg" alt="" aria-hidden="true" /><span class="i18n-en">Analysis workflow</span><span class="i18n-zh">分析流程</span></a></li>
+              <li><a href="data.html"><img class="glass-icon" src="../assets/icons/database.svg" alt="" aria-hidden="true" /><span class="i18n-en">Data types &amp; files</span><span class="i18n-zh">数据类型与文件</span></a></li>
+              <li><a href="reference.html"><img class="glass-icon" src="../assets/icons/file-text.svg" alt="" aria-hidden="true" /><span class="i18n-en">Reference data</span><span class="i18n-zh">参考数据与内置数据</span></a></li>
             </ul>
           </div>
 
           <div class="doc-nav-group">
             <p class="doc-nav-label"><span class="i18n-en">Interface and panels</span><span class="i18n-zh">界面与操作</span></p>
             <ul>
-              <li><a href="tour.html"><span class="i18n-en">Interface overview</span><span class="i18n-zh">界面总览</span></a></li>
-              <li><a href="panel-projects.html"><span class="i18n-en">Project management</span><span class="i18n-zh">项目管理</span></a></li>
-              <li><a href="panel-step1.html"><span class="i18n-en">Step 1 · Image segmentation</span><span class="i18n-zh">第 1 步 · 图像分割</span></a></li>
-              <li><a href="panel-step2.html"><span class="i18n-en">Step 2 · Colour calibration</span><span class="i18n-zh">第 2 步 · 颜色校正</span></a></li>
-              <li><a href="panel-step3.html"><span class="i18n-en">Step 3 · Phenotype prediction</span><span class="i18n-zh">第 3 步 · 表型预测</span></a></li>
-              <li><a href="panel-step4.html"><span class="i18n-en">Step 4 · Model interpretation</span><span class="i18n-zh">第 4 步 · 模型解释</span></a></li>
+              <li><a href="tour.html"><img class="glass-icon" src="../assets/icons/monitor.svg" alt="" aria-hidden="true" /><span class="i18n-en">Interface overview</span><span class="i18n-zh">界面总览</span></a></li>
+              <li><a href="panel-projects.html"><img class="glass-icon" src="../assets/icons/folder.svg" alt="" aria-hidden="true" /><span class="i18n-en">Project management</span><span class="i18n-zh">项目管理</span></a></li>
+              <li><a href="panel-step1.html"><img class="glass-icon" src="../assets/icons/scan.svg" alt="" aria-hidden="true" /><span class="i18n-en">Step 1 · Image segmentation</span><span class="i18n-zh">第 1 步 · 图像分割</span></a></li>
+              <li><a href="panel-step2.html"><img class="glass-icon" src="../assets/icons/palette.svg" alt="" aria-hidden="true" /><span class="i18n-en">Step 2 · Colour calibration</span><span class="i18n-zh">第 2 步 · 颜色校正</span></a></li>
+              <li><a href="panel-step3.html"><img class="glass-icon" src="../assets/icons/brain.svg" alt="" aria-hidden="true" /><span class="i18n-en">Step 3 · Phenotype prediction</span><span class="i18n-zh">第 3 步 · 表型预测</span></a></li>
+              <li><a href="panel-step4.html"><img class="glass-icon" src="../assets/icons/chart-column.svg" alt="" aria-hidden="true" /><span class="i18n-en">Step 4 · Model interpretation</span><span class="i18n-zh">第 4 步 · 模型解释</span></a></li>
             </ul>
           </div>
 
           <div class="doc-nav-group">
             <p class="doc-nav-label"><span class="i18n-en">Settings and resources</span><span class="i18n-zh">设置与资源</span></p>
             <ul>
-              <li><a href="panel-settings.html"><span class="i18n-en">Settings &amp; environment</span><span class="i18n-zh">设置与环境</span></a></li>
-              <li><a href="resources.html"><span class="i18n-en">Resources &amp; support</span><span class="i18n-zh">资源与支持</span></a></li>
-              <li><a href="faq.html"><span class="i18n-en">FAQ</span><span class="i18n-zh">常见问题</span></a></li>
+              <li><a href="panel-settings.html"><img class="glass-icon" src="../assets/icons/settings.svg" alt="" aria-hidden="true" /><span class="i18n-en">Settings &amp; environment</span><span class="i18n-zh">设置与环境</span></a></li>
+              <li><a href="resources.html"><img class="glass-icon" src="../assets/icons/layers.svg" alt="" aria-hidden="true" /><span class="i18n-en">Resources &amp; support</span><span class="i18n-zh">资源与支持</span></a></li>
+              <li><a href="faq.html"><img class="glass-icon" src="../assets/icons/lightbulb.svg" alt="" aria-hidden="true" /><span class="i18n-en">FAQ</span><span class="i18n-zh">常见问题</span></a></li>
             </ul>
           </div>
 
           <div class="doc-nav-group">
             <p class="doc-nav-label"><span class="i18n-en">Appendix</span><span class="i18n-zh">附录（开发）</span></p>
             <ul>
-              <li><a href="source.html" class="is-active"><span class="i18n-en">Run from source</span><span class="i18n-zh">从源码运行</span></a></li>
-              <li><a href="build.html"><span class="i18n-en">Build &amp; packaging</span><span class="i18n-zh">构建与打包</span></a></li>
-              <li><a href="notes.html"><span class="i18n-en">MTRN-iPP notes</span><span class="i18n-zh">MTRN-iPP 原始笔记</span></a></li>
+              <li><a href="source.html" class="is-active"><img class="glass-icon" src="../assets/icons/terminal.svg" alt="" aria-hidden="true" /><span class="i18n-en">Run from source</span><span class="i18n-zh">从源码运行</span></a></li>
+              <li><a href="build.html"><img class="glass-icon" src="../assets/icons/settings.svg" alt="" aria-hidden="true" /><span class="i18n-en">Build &amp; packaging</span><span class="i18n-zh">构建与打包</span></a></li>
+              <li><a href="notes.html"><img class="glass-icon" src="../assets/icons/file-text.svg" alt="" aria-hidden="true" /><span class="i18n-en">Pipeline notes</span><span class="i18n-zh">流程原始笔记</span></a></li>
             </ul>
           </div>
 
@@ -387,40 +386,47 @@ step2_color_calibration/  standalone Step 2 script and sample output
   <footer class="site-footer">
     <div class="footer-inner">
       <div class="footer-brand">
+        <img class="footer-brand-logo" src="../assets/favicon.png" alt="" />
+        <div>
         <span class="brand-name">GenoPhe3D</span>
         <p>
-          <span class="i18n-en">A genotype × phenotype 3D analysis platform for the MTRN-iPP project.</span>
-          <span class="i18n-zh">面向 MTRN-iPP 项目的基因型 × 表型三维分析平台。</span>
+          <span class="i18n-en">A genotype × phenotype 3D analysis platform for abalone colour phenotyping.</span>
+          <span class="i18n-zh">用于鲍鱼颜色表型研究的基因型 × 表型三维分析平台。</span>
         </p>
+        </div>
       </div>
       <nav class="footer-nav" aria-label="Footer navigation">
-        <a href="index.html"><span class="i18n-en">Documentation</span><span class="i18n-zh">文档首页</span></a>
-        <a href="install.html"><span class="i18n-en">Install</span><span class="i18n-zh">安装</span></a>
-        <a href="pipeline.html"><span class="i18n-en">Pipeline</span><span class="i18n-zh">流程</span></a>
-        <a href="build.html"><span class="i18n-en">Build</span><span class="i18n-zh">打包</span></a>
-        <a href="../index.html"><span class="i18n-en">Website home</span><span class="i18n-zh">网站首页</span></a>
-        <a href="https://github.com/heidi-liu/GenoPhe3D" target="_blank" rel="noopener">GitHub</a>
+        <a href="index.html"><img class="glass-icon" src="../assets/icons/book-open.svg" alt="" aria-hidden="true" /><span class="i18n-en">Documentation</span><span class="i18n-zh">文档首页</span></a>
+        <a href="install.html"><img class="glass-icon" src="../assets/icons/download.svg" alt="" aria-hidden="true" /><span class="i18n-en">Install</span><span class="i18n-zh">安装</span></a>
+        <a href="pipeline.html"><img class="glass-icon" src="../assets/icons/workflow.svg" alt="" aria-hidden="true" /><span class="i18n-en">Pipeline</span><span class="i18n-zh">分析流程</span></a>
+        <a href="build.html"><img class="glass-icon" src="../assets/icons/settings.svg" alt="" aria-hidden="true" /><span class="i18n-en">Build</span><span class="i18n-zh">构建打包</span></a>
+        <a href="../index.html"><img class="glass-icon" src="../assets/icons/book-open.svg" alt="" aria-hidden="true" /><span class="i18n-en">Website home</span><span class="i18n-zh">网站首页</span></a>
+        <a href="https://github.com/heidi-liu/GenoPhe3D" target="_blank" rel="noopener"><img class="glass-icon" src="../assets/icons/external-link.svg" alt="" aria-hidden="true" />GitHub</a>
       </nav>
       <div class="footer-meta">
         <span>© 2026 GenoPhe3D</span>
-        <span>MTRN-iPP · v1.0.0</span>
+        <span>GenoPhe3D · v1.2.0</span>
       </div>
     </div>
   </footer>
 
   <button class="to-top" id="to-top" aria-label="Back to top">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <img class="glass-icon" src="../assets/icons/chevron-up.svg" alt="" aria-hidden="true" />
   </button>
 
-  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="Enlarged image">
-    <button class="lightbox__close" type="button" aria-label="Close">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  <dialog class="lightbox" id="lightbox" aria-labelledby="lightbox-caption">
+    <button class="lightbox__close" type="button" aria-label="Close preview" autofocus>
+      <img class="glass-icon" src="../assets/icons/x.svg" alt="" aria-hidden="true" />
     </button>
-    <img src="" alt="" />
-    <p class="lightbox__caption"></p>
-  </div>
+    <figure class="lightbox__content">
+      <div class="lightbox__media"></div>
+      <figcaption id="lightbox-caption"></figcaption>
+    </figure>
+  </dialog>
 
   <script src="../js/i18n.js" defer></script>
+  <script src="../js/reveal.js" defer></script>
+  <script src="../js/figure-motion.js" defer></script>
   <script src="../js/docs.js" defer></script>
 </body>
 </html>

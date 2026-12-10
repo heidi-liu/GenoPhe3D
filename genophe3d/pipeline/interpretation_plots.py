@@ -581,7 +581,7 @@ def _add_common_shap_arguments(parser: argparse.ArgumentParser) -> None:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Create MTRN-iPP SHAP and GWAS figures with Python/Matplotlib."
+        description="Create GenoPhe3D SHAP and GWAS figures with Python/Matplotlib."
     )
     commands = parser.add_subparsers(dest="command", required=True)
 

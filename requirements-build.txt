@@ -5,6 +5,7 @@
 
 # 桌面界面（Essentials 已含 QtCore/QtGui/QtWidgets/QtSvg/QtNetwork）
 PySide6-Essentials==6.9.3
+PySide6-Addons==6.9.3
 
 # 科学计算
 numpy==1.26.4

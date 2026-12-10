@@ -9,6 +9,7 @@ venv/
 
 /build/
 /dist/
+.genophe3d/
 *.tar.gz
 *.tgz
 *.7z

@@ -3,7 +3,7 @@ name: Build desktop packages
 # 触发方式：
 #   * 手动：Actions → Build desktop packages → Run workflow
 #     （可选「只构建某一个平台」，方便单平台反复调试；默认三个平台全构建）
-#   * 打 tag：git tag v1.0.0 && git push origin v1.0.0
+#   * 打 tag：git tag v1.2.0 && git push origin v1.2.0
 #     三个平台都构建成功后，安装包自动挂到对应的 GitHub Release
 #
 # 结构说明（三个平台各自一个 job，各用该平台的原生 shell）：

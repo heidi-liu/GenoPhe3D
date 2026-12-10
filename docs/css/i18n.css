@@ -64,10 +64,48 @@ html[data-lang="zh"] .i18n-en {
 }
 
 /* Chinese display type reads better without the tight Latin tracking. */
-html[data-lang="zh"] .hero-title,
 html[data-lang="zh"] .section-heading h2,
 html[data-lang="zh"] .doc-hero h1,
 html[data-lang="zh"] .prose h2,
 html[data-lang="zh"] .prose h3 {
   letter-spacing: -0.01em;
+}
+
+html[data-lang="zh"] .hero-title {
+  max-width: none;
+  font-family: "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  font-size: clamp(2.5rem, 5.1vw, 4.65rem);
+  line-height: 1.14;
+  letter-spacing: 0.025em;
+}
+
+.hero-title-zh {
+  display: grid;
+  justify-items: start;
+  gap: 0.08em;
+}
+
+.hero-title-accent {
+  color: #91e9df;
+}
+
+@supports (background-clip: text) {
+  .hero-title-accent {
+    background: linear-gradient(105deg, #89f1dc 5%, #8ad7ee 64%, #b6b6ff);
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+@media (max-width: 720px) {
+  html[data-lang="zh"] .hero-title {
+    font-size: clamp(2.15rem, 9vw, 3.35rem);
+  }
+}
+
+@media (forced-colors: active) {
+  .hero-title-accent {
+    background: none;
+    color: CanvasText;
+  }
 }

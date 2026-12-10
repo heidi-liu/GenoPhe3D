@@ -69,6 +69,9 @@ def _run_self_test(out_dir: str) -> int:
     # 自检不要动用户真正的配置：把配置目录也放到自检输出目录里
     os.environ.setdefault("GENOPHE3D_HOME", str(target / "config"))
 
+    # QWebEngine is embedded on the documentation page. Qt requires shared
+    # OpenGL contexts to be enabled before the first GUI application is made.
+    QApplication.setAttribute(Qt.AA_ShareOpenGLContexts, True)
     app = QApplication(sys.argv[:1])
     app.setApplicationName(APP_NAME)
     app.setApplicationVersion(APP_VERSION)
@@ -246,6 +249,9 @@ def main(argv: list[str] | None = None) -> int:
     if code is not None:
         return code
 
+    # Must be set before QApplication: without it the first QWebEngineView can
+    # terminate the desktop app when the user opens the documentation page.
+    QApplication.setAttribute(Qt.AA_ShareOpenGLContexts, True)
     app = QApplication(argv)
     app.setApplicationName(APP_NAME)
     app.setApplicationDisplayName(APP_NAME)

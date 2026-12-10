@@ -6,8 +6,8 @@ import time
 from pathlib import Path
 from typing import Callable, Iterable, Sequence
 
-from PySide6.QtCore import QSize, Qt, QTimer, Signal
-from PySide6.QtGui import QColor, QFont, QPainter, QPainterPath, QPixmap
+from PySide6.QtCore import QEasingCurve, QSize, Qt, QTimer, QVariantAnimation, Signal
+from PySide6.QtGui import QColor, QFont, QIcon, QPainter, QPainterPath, QPixmap, QRegion
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QComboBox,
@@ -31,7 +31,7 @@ from PySide6.QtWidgets import (
 
 from ..core.utils import human_size, shorten_path
 from ..i18n import en, is_english, tr
-from .icons import icon, pixmap
+from .icons import icon, pixmap, transformed_pixmap
 from .imageutils import pixmap_for
 from .theme import COLORS
 
@@ -39,6 +39,43 @@ from .theme import COLORS
 # ---------------------------------------------------------------------------
 # 基础容器与按钮
 # ---------------------------------------------------------------------------
+
+class PanelIsland(QWidget):
+    """Clip the panel and its child widgets to a shared rounded outline."""
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self._rounded_mask_enabled = True
+
+    def set_rounded_mask(self, enabled: bool) -> None:
+        self._rounded_mask_enabled = bool(enabled)
+        if self._rounded_mask_enabled:
+            self._apply_rounded_mask()
+        else:
+            self.clearMask()
+
+    def resizeEvent(self, event):  # noqa: N802
+        super().resizeEvent(event)
+        self._apply_rounded_mask()
+
+    def _apply_rounded_mask(self) -> None:
+        if not self._rounded_mask_enabled:
+            return
+        # Build the rounded region from native ellipses and straight bands.
+        # Converting a painter path to an integer polygon truncates its points
+        # and produces visibly chunky corners on high-DPI displays.
+        rect = self.rect()
+        radius = min(20, rect.width() // 2, rect.height() // 2)
+        if radius <= 0:
+            self.clearMask()
+            return
+        region = QRegion(rect.adjusted(radius, 0, -radius, 0))
+        region |= QRegion(rect.adjusted(0, radius, 0, -radius))
+        diameter = radius * 2
+        for x in (rect.left(), rect.right() - diameter + 1):
+            for y in (rect.top(), rect.bottom() - diameter + 1):
+                region |= QRegion(x, y, diameter, diameter, QRegion.Ellipse)
+        self.setMask(region)
 
 
 def vbox(parent: QWidget | None = None, margins: tuple[int, int, int, int] = (0, 0, 0, 0),
@@ -125,6 +162,84 @@ class ElidedLabel(QLabel):
             self.setToolTip(self._full_text)
 
 
+class AnimatedIconLabel(QLabel):
+    """Icon label with smooth hover/press micro-animation."""
+
+    def __init__(
+        self,
+        icon_name: str = "",
+        size: int = 18,
+        color: str | None = None,
+        parent: QWidget | None = None,
+        *,
+        canvas_size: int | None = None,
+        rotate_deg: float = 0.0,
+    ) -> None:
+        super().__init__(parent)
+        self._icon_name = icon_name
+        self._icon_size = size
+        self._icon_color = color
+        self._canvas_size = canvas_size if canvas_size is not None else size + 4
+        self._rotate_deg = rotate_deg
+        self._progress = 0.0
+        self._anim = QVariantAnimation(self)
+        self._anim.setEasingCurve(QEasingCurve.OutCubic)
+        self._anim.valueChanged.connect(self._on_anim)
+        self.setAlignment(Qt.AlignCenter)
+        self.setFixedSize(self._canvas_size, self._canvas_size)
+        if icon_name:
+            self._render()
+
+    def set_icon(self, icon_name: str, color: str | None = None, size: int | None = None) -> None:
+        self._icon_name = icon_name
+        if color is not None:
+            self._icon_color = color
+        if size is not None:
+            self._icon_size = size
+        self._render()
+
+    def _render(self) -> None:
+        if not self._icon_name:
+            self.setPixmap(QPixmap())
+            return
+        base = pixmap(self._icon_name, self._icon_size, self._icon_color)
+        scale = 1.0 + 0.16 * self._progress
+        angle = self._rotate_deg * self._progress
+        self.setPixmap(
+            transformed_pixmap(base, canvas_size=self._canvas_size, scale=scale, angle=angle)
+        )
+
+    def _on_anim(self, value: float) -> None:
+        self._progress = float(value)
+        self._render()
+
+    def animate_to(self, target: float, duration: int = 140) -> None:
+        if not self._icon_name:
+            return
+        self._anim.stop()
+        self._anim.setDuration(duration)
+        self._anim.setStartValue(self._progress)
+        self._anim.setEndValue(target)
+        self._anim.start()
+
+    def enterEvent(self, event) -> None:  # noqa: N802
+        super().enterEvent(event)
+        self.animate_to(1.0, 150)
+
+    def leaveEvent(self, event) -> None:  # noqa: N802
+        super().leaveEvent(event)
+        self.animate_to(0.0, 150)
+
+    def mousePressEvent(self, event) -> None:  # noqa: N802
+        if event.button() == Qt.LeftButton:
+            self.animate_to(-0.6, 80)
+        super().mousePressEvent(event)
+
+    def mouseReleaseEvent(self, event) -> None:  # noqa: N802
+        super().mouseReleaseEvent(event)
+        self.animate_to(1.0 if self.underMouse() else 0.0, 120)
+
+
 class Card(QFrame):
     """白色圆角卡片，可选标题行（标题可带一枚图标）。"""
 
@@ -148,9 +263,7 @@ class Card(QFrame):
         header_layout.setContentsMargins(0, 0, 0, 0)
         header_layout.setSpacing(10)
 
-        self.icon_label = QLabel(self.header)
-        self.icon_label.setFixedSize(18, 18)
-        self.icon_label.setAlignment(Qt.AlignCenter)
+        self.icon_label = AnimatedIconLabel("", 18, COLORS.primary, self.header, canvas_size=22)
         self.set_icon(icon)
 
         # 标题：中文一行、英文一行（英文界面下只有一行）
@@ -187,7 +300,7 @@ class Card(QFrame):
         """设置（或清除）标题前的图标。"""
         self._icon_name = name
         self.icon_label.setVisible(bool(name))
-        self.icon_label.setPixmap(pixmap(name, 18, COLORS.primary) if name else QPixmap())
+        self.icon_label.set_icon(name, COLORS.primary, 18)
 
     def add_widget(self, widget: QWidget) -> None:
         self.body_layout.addWidget(widget)
@@ -263,44 +376,131 @@ class CollapsibleCard(Card):
         self.set_collapsed(not self._collapsed)
 
 
-def primary_button(text: str, icon_name: str | None = None, filled: bool = False) -> QPushButton:
-    """主按钮；``filled=True`` 时图标实心绘制（用于「开始 / 运行」这类主动作）。"""
-    button = QPushButton(tr(text))
+_ROTATE_ON_HOVER = {
+    "refresh": 28.0,
+    "refresh-cw": 28.0,
+    "refresh-ccw": -28.0,
+    "settings": 24.0,
+    "settings-2": 24.0,
+    "sparkles": 12.0,
+}
+
+
+class AnimatedIconButton(QPushButton):
+    """Push button whose icon scales/rotates smoothly on hover and press."""
+
+    def __init__(
+        self,
+        text: str,
+        icon_name: str | None = None,
+        icon_color: str | None = None,
+        icon_size: int = 16,
+        parent: QWidget | None = None,
+    ) -> None:
+        super().__init__(text, parent)
+        self._icon_name = icon_name
+        self._icon_color = icon_color
+        self._icon_size = icon_size
+        self._canvas_size = icon_size + 4
+        self._scale = 1.0
+        self._angle = 0.0
+        self._target_angle = _ROTATE_ON_HOVER.get(icon_name or "", 0.0)
+        self._anim = QVariantAnimation(self)
+        self._anim.setEasingCurve(QEasingCurve.OutCubic)
+        self._anim.valueChanged.connect(self._on_anim_value)
+        if icon_name:
+            self.setIconSize(QSize(self._canvas_size, self._canvas_size))
+            self._render_icon()
+
+    def set_animated_icon(self, icon_name: str, color: str | None = None, size: int | None = None) -> None:
+        self._icon_name = icon_name
+        if color is not None:
+            self._icon_color = color
+        if size is not None:
+            self._icon_size = size
+            self._canvas_size = size + 4
+            self.setIconSize(QSize(self._canvas_size, self._canvas_size))
+        self._target_angle = _ROTATE_ON_HOVER.get(icon_name, 0.0)
+        self._render_icon()
+
+    def _render_icon(self) -> None:
+        if not self._icon_name:
+            return
+        base = pixmap(self._icon_name, size=self._icon_size, color=self._icon_color)
+        super().setIcon(
+            QIcon(
+                transformed_pixmap(
+                    base,
+                    canvas_size=self._canvas_size,
+                    scale=self._scale,
+                    angle=self._angle,
+                )
+            )
+        )
+
+    def _on_anim_value(self, progress: float) -> None:
+        self._scale = 1.0 + 0.14 * progress
+        self._angle = self._target_angle * progress
+        self._render_icon()
+
+    def _animate_to(self, target_progress: float, duration: int = 140) -> None:
+        if not self._icon_name or not self.isEnabled():
+            return
+        start = (self._scale - 1.0) / 0.14
+        self._anim.stop()
+        self._anim.setDuration(duration)
+        self._anim.setStartValue(start)
+        self._anim.setEndValue(target_progress)
+        self._anim.start()
+
+    def enterEvent(self, event) -> None:  # noqa: N802
+        super().enterEvent(event)
+        self._animate_to(1.0, 150)
+
+    def leaveEvent(self, event) -> None:  # noqa: N802
+        super().leaveEvent(event)
+        self._animate_to(0.0, 150)
+
+    def mousePressEvent(self, event) -> None:  # noqa: N802
+        if event.button() == Qt.LeftButton:
+            self._animate_to(-0.65, 80)
+        super().mousePressEvent(event)
+
+    def mouseReleaseEvent(self, event) -> None:  # noqa: N802
+        super().mouseReleaseEvent(event)
+        self._animate_to(1.0 if self.underMouse() else 0.0, 120)
+
+
+def primary_button(text: str, icon_name: str | None = None) -> QPushButton:
+    """主按钮，使用高对比度玻璃图标。"""
+    button = AnimatedIconButton(tr(text), icon_name, "#FFFFFF", 19)
     button.setObjectName("Primary")
     button.setCursor(Qt.PointingHandCursor)
-    if icon_name:
-        button.setIcon(icon(icon_name, "#FFFFFF", 18, filled=filled))
-        button.setIconSize(QSize(18, 18))
     return button
 
 
 def secondary_button(text: str, icon_name: str | None = None) -> QPushButton:
-    button = QPushButton(tr(text))
+    button = AnimatedIconButton(tr(text), icon_name, COLORS.primary, 16)
     button.setObjectName("Secondary")
     button.setCursor(Qt.PointingHandCursor)
-    if icon_name:
-        button.setIcon(icon(icon_name, COLORS.primary, 16))
-        button.setIconSize(QSize(16, 16))
     return button
 
 
 def ghost_button(text: str, icon_name: str | None = None) -> QPushButton:
-    button = QPushButton(tr(text))
+    button = AnimatedIconButton(tr(text), icon_name, COLORS.accent, 15)
     button.setObjectName("Ghost")
     button.setCursor(Qt.PointingHandCursor)
-    if icon_name:
-        button.setIcon(icon(icon_name, COLORS.accent, 15))
-        button.setIconSize(QSize(15, 15))
     return button
 
 
 def collapse_button(text: str, expanded: bool = False) -> QPushButton:
-    button = QPushButton(tr(text))
+    button = AnimatedIconButton(
+        tr(text), "chevron-down" if expanded else "chevron-right", COLORS.text_muted, 15
+    )
     button.setObjectName("Collapse")
     button.setCursor(Qt.PointingHandCursor)
     button.setCheckable(True)
     button.setChecked(expanded)
-    button.setIcon(icon("chevron-down" if expanded else "chevron-right", COLORS.text_muted, 15))
     return button
 
 
@@ -311,9 +511,7 @@ class StatusPill(QFrame):
         super().__init__(parent)
         self.setObjectName("StatusPill")
         layout = hbox(self, margins=(10, 3, 10, 3), spacing=6)
-        self._icon = QLabel(self)
-        self._icon.setFixedSize(14, 14)
-        self._icon.setAlignment(Qt.AlignCenter)
+        self._icon = AnimatedIconLabel("", 14, COLORS.text_muted, self, canvas_size=18)
         self._text = QLabel(text, self)
         layout.addWidget(self._icon)
         layout.addWidget(self._text)
@@ -344,9 +542,9 @@ class StatusPill(QFrame):
             "info": "info",
         }.get(state)
         if icon_name and self.text():
-            self._icon.setPixmap(pixmap(icon_name, 14, self._color_for(state)))
+            self._icon.set_icon(icon_name, self._color_for(state), 14)
         else:
-            self._icon.setPixmap(QPixmap())
+            self._icon.set_icon("", self._color_for(state), 14)
         self._icon.setVisible(bool(icon_name) and bool(self.text()))
         self.setVisible(bool(self.text()))
 
@@ -452,11 +650,7 @@ class FieldRow(QWidget):
 
         layout = hbox(self, spacing=12)
 
-        self.icon_label = QLabel(self)
-        self.icon_label.setFixedSize(16, 16)
-        self.icon_label.setAlignment(Qt.AlignCenter)
-        # 无论有没有图标都占位，保证同一页里所有路径行的输入框左边界对齐
-        self.icon_label.setPixmap(pixmap(icon, 16, COLORS.text_faint) if icon else QPixmap())
+        self.icon_label = AnimatedIconLabel(icon, 16, COLORS.text_faint, self, canvas_size=20)
 
         self.label_block, self.label, self.label_hint = stacked_label(
             title, self, "FieldLabel", "FieldHint", Qt.AlignLeft | Qt.AlignVCenter
@@ -703,10 +897,7 @@ class ImageTile(QFrame):
 
         title_row = QWidget(self)
         title_layout = hbox(title_row, spacing=6)
-        self.title_icon = QLabel(title_row)
-        self.title_icon.setFixedSize(15, 15)
-        self.title_icon.setAlignment(Qt.AlignCenter)
-        self.title_icon.setPixmap(pixmap(icon, 15, COLORS.primary) if icon else QPixmap())
+        self.title_icon = AnimatedIconLabel(icon, 15, COLORS.primary, title_row, canvas_size=19)
         self.title_icon.setVisible(bool(icon))
         self.title_block, self.title, self.title_hint = stacked_label(
             title, title_row, "ImageTitle", "TitleHint", Qt.AlignHCenter
@@ -1153,10 +1344,7 @@ class LogView(QWidget):
         layout = vbox(self, margins=(14, 10, 14, 12), spacing=8)
         header = QWidget(self)
         header_layout = hbox(header, spacing=8)
-        title_icon = QLabel(header)
-        title_icon.setFixedSize(16, 16)
-        title_icon.setAlignment(Qt.AlignCenter)
-        title_icon.setPixmap(pixmap("terminal", 16, COLORS.primary))
+        title_icon = AnimatedIconLabel("terminal", 16, COLORS.primary, header, canvas_size=20)
         title = QLabel(tr("运行日志"), header)
         title.setObjectName("SectionTitle")
         self.path_label = QLabel("", header)

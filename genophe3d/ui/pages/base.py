@@ -19,7 +19,7 @@ from PySide6.QtWidgets import (
 from ...branding import STEP_PAGE_TITLES
 from ...core.runner import Command
 from ...i18n import current_language, tr
-from ..components import Card, ProgressCard, StatusPill
+from ..components import AnimatedIconLabel, Card, ProgressCard, StatusPill
 from ..icons import pixmap
 from ..theme import COLORS
 
@@ -39,51 +39,20 @@ class BasePage(QWidget):
         self._last_result: dict[str, Any] = {}
 
         root = QVBoxLayout(self)
-        root.setContentsMargins(26, 22, 26, 16)
-        root.setSpacing(14)
+        root.setContentsMargins(0, 0, 0, 0)
+        root.setSpacing(0)
 
-        # ---- 页眉 ----
-        header = QWidget(self)
-        header_layout = QHBoxLayout(header)
-        header_layout.setContentsMargins(0, 0, 0, 0)
-        header_layout.setSpacing(14)
-
-        badge = QLabel(header)
-        badge.setPixmap(pixmap(self.icon_name, 24, COLORS.primary))
-        badge.setFixedSize(30, 30)
-        badge.setAlignment(Qt.AlignCenter)
-
-        text_block = QWidget(header)
-        text_layout = QVBoxLayout(text_block)
-        text_layout.setContentsMargins(0, 0, 0, 0)
-        text_layout.setSpacing(2)
-        title_cn, title_en = STEP_PAGE_TITLES.get(self.step, ("", ""))
-        self.title_label = QLabel(title_en if current_language() == "en" else title_cn, text_block)
-        self.title_label.setObjectName("PageTitle")
-        self.subtitle_label = QLabel("" if current_language() == "en" else title_en, text_block)
-        self.subtitle_label.setObjectName("PageSubtitle")
-        self.subtitle_label.setVisible(current_language() != "en")
-        text_layout.addWidget(self.title_label)
-        text_layout.addWidget(self.subtitle_label)
-
-        self.header_status = StatusPill(tr("等待运行"), "idle", header)
-
-        header_layout.addWidget(badge)
-        header_layout.addWidget(text_block)
-        header_layout.addStretch(1)
-        header_layout.addWidget(self.header_status)
-        root.addWidget(header)
-
-        # ---- 可滚动内容区 ----
+        # ---- 可滚动内容区（位于悬浮页眉下方，滚动时可从半透明页眉后透出） ----
         self.scroll = QScrollArea(self)
         self.scroll.setWidgetResizable(True)
         self.scroll.setFrameShape(QFrame.NoFrame)
-        self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAsNeeded)
         self.content = QWidget()
         self.content.setObjectName("PageContent")
         self.content.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
         self.content_layout = QVBoxLayout(self.content)
-        self.content_layout.setContentsMargins(0, 2, 6, 8)
+        self._header_top_pad = 78
+        self.content_layout.setContentsMargins(22, self._header_top_pad, 22, 12)
         self.content_layout.setSpacing(16)
         self.scroll.setWidget(self.content)
         root.addWidget(self.scroll, 1)
@@ -91,16 +60,70 @@ class BasePage(QWidget):
         # ---- 页脚按钮区 ----
         self.footer = QWidget(self)
         self.footer_layout = QHBoxLayout(self.footer)
-        self.footer_layout.setContentsMargins(0, 6, 0, 0)
+        self.footer_layout.setContentsMargins(22, 10, 22, 14)
         self.footer_layout.setSpacing(10)
         self.footer_layout.addStretch(1)
         root.addWidget(self.footer)
+
+        # ---- 悬浮半透明页眉 ----
+        self.header = QWidget(self)
+        self.header.setObjectName("PageHeader")
+        self.header.setAttribute(Qt.WA_StyledBackground, True)
+        header_layout = QHBoxLayout(self.header)
+        header_layout.setContentsMargins(22, 16, 22, 12)
+        header_layout.setSpacing(14)
+
+        badge = AnimatedIconLabel(
+            self.icon_name, 24, COLORS.primary, self.header, canvas_size=42, rotate_deg=8.0
+        )
+        badge.setObjectName("PageBadge")
+
+        text_block = QWidget(self.header)
+        text_layout = QVBoxLayout(text_block)
+        text_layout.setContentsMargins(0, 0, 0, 0)
+        text_layout.setSpacing(2)
+        title_cn, title_en = STEP_PAGE_TITLES.get(self.step, ("", ""))
+        self.title_label = QLabel(title_en if current_language() == "en" else title_cn, text_block)
+        self.title_label.setObjectName("PageTitle")
+        self.title_label.setWordWrap(True)
+        self.subtitle_label = QLabel("" if current_language() == "en" else title_en, text_block)
+        self.subtitle_label.setObjectName("PageSubtitle")
+        self.subtitle_label.setVisible(current_language() != "en")
+        text_layout.addWidget(self.title_label)
+        text_layout.addWidget(self.subtitle_label)
+
+        self.header_status = StatusPill(tr("等待运行"), "idle", self.header)
+
+        header_layout.addWidget(badge)
+        header_layout.addWidget(text_block, 1)
+        header_layout.addWidget(self.header_status)
+        self.header.raise_()
 
         # ---- 进度卡片（由子类插入到合适位置） ----
         self.progress_card = ProgressCard(self)
         self.progress_card.setVisible(False)
         self.progress_card.cancel_requested.connect(self.window_ref.cancel_job)
         self._progress_inserted = False
+
+    def _sync_header_geometry(self) -> None:
+        if not hasattr(self, "header"):
+            return
+        width = max(0, self.width())
+        header_h = max(self.header.sizeHint().height(), 70)
+        self.header.setGeometry(0, 0, width, header_h)
+        self.header.raise_()
+        top_pad = header_h + 12
+        if top_pad != self._header_top_pad:
+            self._header_top_pad = top_pad
+            self.content_layout.setContentsMargins(22, top_pad, 22, 12)
+
+    def resizeEvent(self, event) -> None:  # noqa: N802
+        super().resizeEvent(event)
+        self._sync_header_geometry()
+
+    def showEvent(self, event) -> None:  # noqa: N802
+        super().showEvent(event)
+        self._sync_header_geometry()
 
     # ------------------------------------------------------------------
     # 布局辅助

@@ -1,7 +1,7 @@
-"""GenoPhe3D — MTRN-iPP 桌面分析平台.
+"""GenoPhe3D — 鲍鱼颜色表型分析平台.
 
 一个跨平台（macOS / Windows / Linux）的桌面端软件，用 Python + PySide6 实现，
-封装 MTRN-iPP 四步分析流程：
+封装 GenoPhe3D 四步分析流程：
 
 1. 图像分割与初步颜色提取（YOLO 三部位 + 斑纹分割）
 2. 颜色校正（色卡 + 足底实测 Lab → CIE L*a*b* 表型）

@@ -19,21 +19,7 @@
 
   /* Text of an element as the visitor currently sees it: the hidden half of a
      language pair is dropped before reading. */
-  function visibleText(node) {
-    if (!node) {
-      return "";
-    }
-    var clone = node.cloneNode(true);
-    var active = lang() === "zh" ? "i18n-zh" : "i18n-en";
-    var other = lang() === "zh" ? "i18n-en" : "i18n-zh";
-    Array.prototype.forEach.call(clone.querySelectorAll("." + other), function (n) {
-      n.parentNode.removeChild(n);
-    });
-    Array.prototype.forEach.call(clone.querySelectorAll("." + active), function (n) {
-      n.replaceWith(document.createTextNode(n.textContent));
-    });
-    return (clone.textContent || "").replace(/\s+/g, " ").trim();
-  }
+
 
   /* ---------------------------------------------------------------- */
   /* Header state, progress bar, back-to-top                          */
@@ -111,7 +97,6 @@
   document.addEventListener("keydown", function (event) {
     if (event.key === "Escape") {
       drawer(false);
-      closeLightbox();
     }
   });
 
@@ -223,17 +208,23 @@
     var button = document.createElement("button");
     button.type = "button";
     button.className = "copy-btn";
-    button.innerHTML =
-      '<span class="i18n-en">Copy</span><span class="i18n-zh">复制</span>';
+    var label = document.createElement("span");
+    var icon = document.createElement("img");
+    icon.className = "glass-icon";
+    icon.src = "../assets/icons/copy.svg";
+    icon.alt = "";
+    button.append(icon, label);
+    var defaultLabel = '<span class="i18n-en">Copy</span><span class="i18n-zh">复制代码</span>';
+    var timer;
+    label.innerHTML = defaultLabel;
     button.addEventListener("click", function () {
       copyText(code.textContent).then(function () {
+        window.clearTimeout(timer);
         button.classList.add("is-done");
-        button.innerHTML =
-          '<span class="i18n-en">Copied</span><span class="i18n-zh">已复制</span>';
-        window.setTimeout(function () {
+        label.innerHTML = '<span class="i18n-en">Copied</span><span class="i18n-zh">复制成功</span>';
+        timer = window.setTimeout(function () {
           button.classList.remove("is-done");
-          button.innerHTML =
-            '<span class="i18n-en">Copy</span><span class="i18n-zh">复制</span>';
+          label.innerHTML = defaultLabel;
         }, 1600);
       });
     });
@@ -241,85 +232,4 @@
     block.appendChild(button);
   });
 
-  /* ---------------------------------------------------------------- */
-  /* Image zoom                                                       */
-  /* ---------------------------------------------------------------- */
-  var lightbox = document.getElementById("lightbox");
-  var lightboxImage = lightbox ? lightbox.querySelector("img") : null;
-  var lightboxCaption = lightbox ? lightbox.querySelector(".lightbox__caption") : null;
-
-  function openLightbox(image, caption) {
-    if (!lightbox || !lightboxImage) {
-      return;
-    }
-    lightboxImage.src = image.currentSrc || image.src;
-    lightboxImage.alt = image.alt || "";
-    if (lightboxCaption) {
-      lightboxCaption.textContent = caption || image.alt || "";
-    }
-    lightbox.classList.add("is-open");
-    lightbox.setAttribute("aria-hidden", "false");
-    document.body.style.overflow = "hidden";
-  }
-
-  function closeLightbox() {
-    if (!lightbox || !lightbox.classList.contains("is-open")) {
-      return;
-    }
-    lightbox.classList.remove("is-open");
-    lightbox.setAttribute("aria-hidden", "true");
-    document.body.style.overflow = "";
-  }
-
-  if (lightbox) {
-    lightbox.addEventListener("click", function (event) {
-      if (event.target === lightbox || event.target.closest(".lightbox__close")) {
-        closeLightbox();
-      }
-    });
-
-    Array.prototype.forEach.call(
-      document.querySelectorAll(".prose .figure__frame img"),
-      function (image) {
-        image.addEventListener("click", function () {
-          var figure = image.closest("figure");
-          var caption = figure ? visibleText(figure.querySelector("figcaption")) : "";
-          openLightbox(image, caption);
-        });
-      }
-    );
-  }
-
-  /* Expose the two helpers for pages that need them later. */
-  window.GenoPhe3DDocs = {
-    closeLightbox: closeLightbox,
-    visibleText: visibleText
-  };
-
-  /* ---------------------------------------------------------------- */
-  /* Scroll reveal (same classes as the landing page)                 */
-  /* ---------------------------------------------------------------- */
-  var revealNodes = document.querySelectorAll(".reveal");
-
-  if (!("IntersectionObserver" in window) || reducedMotion) {
-    Array.prototype.forEach.call(revealNodes, function (node) {
-      node.classList.add("is-visible");
-    });
-  } else {
-    var observer = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-visible");
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.06, rootMargin: "0px 0px -6% 0px" }
-    );
-
-    Array.prototype.forEach.call(revealNodes, function (node) {
-      observer.observe(node);
-    });
-  }
 })();

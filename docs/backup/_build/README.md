@@ -14,7 +14,7 @@ npm run build
 | --- | --- |
 | `docs/README.md`（仓库根目录的 README） | `docs/docs/readme.html` |
 | `docs/BUILD.md` | `docs/docs/build.html` |
-| `docs/MTRN-iPP.md` | `docs/docs/pipeline.html` |
+| `docs/GenoPhe3D.md` | `docs/docs/pipeline.html` |
 | — | `docs/docs/install.html`（**手工编写**，不由本脚本生成） |
 
 `install.html` 的源文本是 `docs/安装说明.txt`，内容是纯文本而不是 Markdown，

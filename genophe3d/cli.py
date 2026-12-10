@@ -18,7 +18,7 @@ from typing import Callable, Sequence
 from .branding import APP_NAME, APP_VERSION
 from .core import datastore, runtime
 
-USAGE = f"""{APP_NAME} — MTRN-iPP 桌面分析平台
+USAGE = f"""{APP_NAME} — 鲍鱼颜色表型分析平台
 
 用法：
   {APP_NAME}                              打开图形界面

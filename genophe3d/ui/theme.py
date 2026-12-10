@@ -9,9 +9,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from PySide6.QtGui import QColor, QFont, QFontDatabase, QPalette
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QProxyStyle, QStyle
 
 from ..core.utils import default_font_family, default_mono_family
+from .tooltips import disable_tooltips
 
 
 @dataclass(frozen=True)
@@ -28,7 +29,7 @@ class Palette:
     warning_soft: str = "#FDF3E0"
     danger: str = "#CE4B4B"
     danger_soft: str = "#FBEAEA"
-    background: str = "#F3F6F8"
+    background: str = "#F2F6FA"
     card: str = "#FFFFFF"
     border: str = "#E1E8ED"
     border_strong: str = "#C7D4DC"
@@ -38,7 +39,7 @@ class Palette:
     chip: str = "#EFF4F6"
     table_head: str = "#F1F5F7"
     sidebar_text: str = "#DCEAEE"
-    sidebar_active: str = "#17707F"
+    sidebar_active: str = "#245575"
     log_bg: str = "#0F1D24"
     log_text: str = "#C6D5DC"
 
@@ -89,11 +90,51 @@ def resolve_ui_font() -> str:
     return QApplication.font().family()
 
 
+class DesktopStyle(QProxyStyle):
+    """Use the same icon family for built-in Qt actions and message boxes."""
+
+    _ICONS = {
+        QStyle.SP_MessageBoxInformation: ("info", COLORS.primary),
+        QStyle.SP_MessageBoxWarning: ("triangle-alert", COLORS.warning),
+        QStyle.SP_MessageBoxCritical: ("circle-alert", COLORS.danger),
+        QStyle.SP_MessageBoxQuestion: ("circle-help", COLORS.primary),
+        QStyle.SP_DialogOkButton: ("check", COLORS.primary),
+        QStyle.SP_DialogCancelButton: ("x", COLORS.text_muted),
+        QStyle.SP_DialogCloseButton: ("x", COLORS.text_muted),
+        QStyle.SP_DialogYesButton: ("check", COLORS.primary),
+        QStyle.SP_DialogNoButton: ("x", COLORS.text_muted),
+        QStyle.SP_DialogOpenButton: ("folder-open", COLORS.primary),
+        QStyle.SP_DialogSaveButton: ("download", COLORS.primary),
+        QStyle.SP_DirIcon: ("folder", COLORS.primary),
+        QStyle.SP_DirOpenIcon: ("folder-open", COLORS.primary),
+        QStyle.SP_FileIcon: ("file-text", COLORS.primary),
+        QStyle.SP_ArrowBack: ("arrow-left", COLORS.primary),
+        QStyle.SP_ArrowForward: ("arrow-right", COLORS.primary),
+    }
+
+    def standardIcon(self, standard_icon, option=None, widget=None):  # noqa: N802
+        entry = self._ICONS.get(standard_icon)
+        if entry is None:
+            return super().standardIcon(standard_icon, option, widget)
+        from .icons import icon
+
+        return icon(*entry, size=24)
+
+    def styleHint(self, hint, option=None, widget=None, return_data=None):  # noqa: N802
+        # Suppress hover tooltip popups without installing a QApplication-wide
+        # Python eventFilter, which crashes PySide6 on internal QWebEngineView QObjects.
+        if hint == QStyle.SH_ToolTip_WakeUpDelay:
+            return 86_400_000
+        return super().styleHint(hint, option, widget, return_data)
+
+
 def apply_theme(app: QApplication) -> None:
+    app.setStyle(DesktopStyle(app.style().objectName()))
     family = resolve_ui_font()
     base = QFont(family, FONT_SIZES["body"])
     app.setFont(base)
     app.setStyleSheet(build_stylesheet(family))
+    disable_tooltips(app)
 
     palette = QPalette()
     palette.setColor(QPalette.Window, QColor(COLORS.background))
@@ -110,7 +151,6 @@ def build_stylesheet(family: str) -> str:
     return f"""
     * {{
         font-family: "{family}";
-        outline: none;
     }}
     QWidget {{
         color: {c.text};
@@ -119,11 +159,45 @@ def build_stylesheet(family: str) -> str:
     QWidget#Page {{
         background: {c.background};
     }}
+    QWidget#Root {{
+        background: #DFE7F0;
+    }}
+    QWidget#WorkspaceIsland {{
+        background: {c.background};
+        border-radius: 20px;
+    }}
     QWidget#Sidebar {{
-        background: {c.primary_dark};
+        background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #11283D, stop:0.55 #152743, stop:1 #18233A);
+        border-radius: 20px;
     }}
     QWidget#SidebarHeader {{
-        background: {c.primary_dark};
+        background: transparent;
+    }}
+    QToolButton#SidebarControl {{
+        color: #D6EDF8;
+        border: none;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.08);
+        padding: 4px;
+    }}
+    QToolButton#SidebarControl:hover, QToolButton#SidebarControl:focus {{
+        background: rgba(163, 221, 247, 0.20);
+    }}
+    QToolButton#SidebarControl:pressed {{
+        background: rgba(160, 212, 248, 0.30);
+    }}
+    QWidget#PageHeader {{
+        background: rgba(242, 246, 250, 0.92);
+        border-bottom: 1px solid rgba(225, 232, 237, 0.90);
+    }}
+    QWidget#DocumentationToolbar {{
+        background: rgba(248, 251, 255, 0.92);
+        border-bottom: 1px solid rgba(225, 232, 237, 0.90);
+    }}
+    QLabel#PageBadge {{
+        background: #E4F4F7;
+        border: 1px solid #C6E4EE;
+        border-radius: 12px;
     }}
     QLabel#BrandTitle {{
         color: #FFFFFF;
@@ -142,16 +216,19 @@ def build_stylesheet(family: str) -> str:
     }}
     QFrame#NavItem {{
         background: transparent;
-        border: none;
+        border: 1px solid transparent;
         border-radius: 10px;
         color: {c.sidebar_text};
-        padding: 10px 12px;
+    }}
+    QFrame#NavItem:focus {{
+        border-color: #95DAEE;
     }}
     QFrame#NavItem:hover {{
         background: rgba(255, 255, 255, 0.08);
     }}
     QFrame#NavItem[active="true"] {{
         background: {c.sidebar_active};
+        border-color: #4487A9;
     }}
     QLabel#NavIndex {{
         background: rgba(255, 255, 255, 0.16);
@@ -351,16 +428,39 @@ def build_stylesheet(family: str) -> str:
     }}
     QComboBox::drop-down {{
         border: none;
-        width: 22px;
+        width: 32px;
+        border-top-right-radius: 8px;
+        border-bottom-right-radius: 8px;
+    }}
+    QComboBox::drop-down:hover {{
+        background: {c.primary_soft};
     }}
     QComboBox QAbstractItemView {{
         background: {c.card};
+        color: {c.text};
         border: 1px solid {c.border_strong};
-        border-radius: 8px;
-        padding: 4px;
+        border-radius: 10px;
+        padding: 6px;
+        outline: none;
         selection-background-color: {c.primary_soft};
         selection-color: {c.text};
-        outline: none;
+    }}
+    QComboBox QAbstractItemView::item {{
+        height: 28px;
+        min-height: 28px;
+        max-height: 28px;
+        padding: 3px 10px;
+        margin: 0;
+        border: 1px solid transparent;
+    }}
+    QComboBox QAbstractItemView::item:hover {{
+        background: {c.chip};
+        border-radius: 6px;
+    }}
+    QComboBox QAbstractItemView::item:selected {{
+        background: {c.primary};
+        color: #FFFFFF;
+        border-radius: 6px;
     }}
     QSpinBox::up-button, QDoubleSpinBox::up-button,
     QSpinBox::down-button, QDoubleSpinBox::down-button {{
@@ -549,13 +649,6 @@ def build_stylesheet(family: str) -> str:
     QLabel#TaskStatus[state="ok"] {{
         color: {c.success};
         font-weight: 600;
-    }}
-    QToolTip {{
-        background: #1E2A33;
-        color: #F2F6F8;
-        border: none;
-        padding: 6px 8px;
-        border-radius: 6px;
     }}
     QCheckBox {{
         spacing: 8px;

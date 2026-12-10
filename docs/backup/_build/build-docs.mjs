@@ -74,11 +74,11 @@ const DOCUMENTS = [
   {
     slug: "pipeline",
     out: "pipeline.html",
-    source: "MTRN-iPP.md",
-    repoPath: "docs/MTRN-iPP.md",
-    nav: { en: "Pipeline notes", zh: "MTRN-iPP 流程笔记" },
-    title: "MTRN-iPP 流程笔记",
-    titleZh: "MTRN-iPP 流程笔记",
+    source: "GenoPhe3D.md",
+    repoPath: "docs/GenoPhe3D.md",
+    nav: { en: "Pipeline notes", zh: "GenoPhe3D 流程笔记" },
+    title: "GenoPhe3D 流程笔记",
+    titleZh: "GenoPhe3D 流程笔记",
     lede:
       "四个步骤的原始脚本、运行命令、参数解释、输出文件说明与解释性绘图代码。",
     ledeZh:
@@ -133,7 +133,7 @@ function rewriteHref(href) {
   const pageMap = {
     "README.md": "readme.html",
     "BUILD.md": "build.html",
-    "MTRN-iPP.md": "pipeline.html",
+    "GenoPhe3D.md": "pipeline.html",
     "安装说明.txt": "install.html"
   };
   const bare = path.replace(/^docs\//, "").replace(/^\.\.\//, "");
@@ -312,7 +312,7 @@ function topbar(activeSlug) {
       ${brandMark()}
       <span>
         <span class="brand__name">GenoPhe3D</span>
-        <span class="brand__sub" data-zh="MTRN-iPP · 基因型 × 表型">MTRN-iPP · Genotype × Phenotype</span>
+        <span class="brand__sub" data-zh="GenoPhe3D · 基因型 × 表型">Genotype × Phenotype</span>
       </span>
     </a>
 
@@ -362,8 +362,8 @@ function footer() {
           ${brandMark()}
           <span class="brand__name">GenoPhe3D</span>
         </span>
-        <p class="site-footer__blurb" data-zh="面向 MTRN-iPP 项目的基因型 × 表型三维分析平台：从鲍鱼照片到经过校正、可解释的颜色表型。">
-          A genotype × phenotype 3D analysis platform for the MTRN-iPP project:
+        <p class="site-footer__blurb" data-zh="面向 GenoPhe3D 项目的基因型 × 表型三维分析平台：从鲍鱼照片到经过校正、可解释的颜色表型。">
+          A genotype × phenotype 3D analysis platform for the GenoPhe3D project:
           from abalone photographs to calibrated, explained colour phenotypes.
         </p>
       </div>
@@ -392,7 +392,7 @@ ${DOCUMENTS.map(
     </div>
 
     <div class="site-footer__base">
-      <span>© 2026 GenoPhe3D · MTRN-iPP</span>
+      <span>© 2026 GenoPhe3D</span>
       <span data-zh="基因型 × 表型三维分析平台">Genotype × Phenotype 3D analysis platform</span>
     </div>
   </div>

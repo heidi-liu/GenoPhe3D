@@ -94,7 +94,7 @@ packaging/spec/
 * 手动触发：仓库 Actions → **Build desktop packages** → Run workflow。
   可以只选一个平台构建（`platforms` 输入，调某个平台时不用等另外两个），
   也可以勾选 `verify_full` 让产物自检额外真跑一遍 Step 2 / Step 3；
-* 打 tag 触发：`git tag v1.0.0 && git push origin v1.0.0`。三个平台**都**构建成功后，
+* 打 tag 触发：`git tag v1.2.0 && git push origin v1.2.0`。三个平台**都**构建成功后，
   由独立的 release job 一次性挂到 GitHub Release（不会出现「半套安装包」）；
 * 运行环境：macOS（`macos-15`，Apple Silicon）、Windows（`windows-2025`，x64）、
   Linux（`ubuntu-22.04`，glibc 更老，产物兼容性更好）；
@@ -158,7 +158,7 @@ packaging/build_macos.sh
 
 ```
 dist/GenoPhe3D.app
-dist/GenoPhe3D-1.0.0-macOS.dmg
+dist/GenoPhe3D-1.2.0-macOS.dmg
 ```
 
 > 注意：**不要在别人正在使用 `dist/GenoPhe3D.app` 时重新构建**。PyInstaller 会
@@ -182,10 +182,10 @@ codesign --force --deep --options runtime --timestamp \
   --entitlements packaging/entitlements.plist \
   --sign "Developer ID Application: <你的名字> (TEAMID)" dist/GenoPhe3D.app
 
-xcrun notarytool submit dist/GenoPhe3D-1.0.0-macOS.dmg \
+xcrun notarytool submit dist/GenoPhe3D-1.2.0-macOS.dmg \
   --apple-id <账号> --team-id <TEAMID> --password <专用密码> --wait
 
-xcrun stapler staple dist/GenoPhe3D-1.0.0-macOS.dmg
+xcrun stapler staple dist/GenoPhe3D-1.2.0-macOS.dmg
 ```
 
 ### Apple Silicon 与 Intel
@@ -207,8 +207,8 @@ set GENOPHE3D_PYTHON=C:\path\to\python.exe && packaging\build_windows.bat
 
 ```
 dist\GenoPhe3D\GenoPhe3D.exe                    绿色版目录（可直接运行）
-dist\GenoPhe3D-1.0.0-win64-setup.exe            Inno Setup 安装包
-dist\GenoPhe3D-1.0.0-win64-portable.zip         便携压缩包（顶层是 GenoPhe3D\）
+dist\GenoPhe3D-1.2.0-win64-setup.exe            Inno Setup 安装包
+dist\GenoPhe3D-1.2.0-win64-portable.zip         便携压缩包（顶层是 GenoPhe3D\）
 ```
 
 `build_windows.bat` 只是一层薄封装，真正的逻辑在 `packaging/build_windows.py`：
@@ -267,7 +267,7 @@ packaging/build_linux.sh
 如需 AppImage，可在产物目录上使用 `appimagetool`：
 
 ```bash
-appimagetool dist/GenoPhe3D dist/GenoPhe3D-1.0.0-x86_64.AppImage
+appimagetool dist/GenoPhe3D dist/GenoPhe3D-1.2.0-x86_64.AppImage
 ```
 
 ## 6. 打包内容与体积
