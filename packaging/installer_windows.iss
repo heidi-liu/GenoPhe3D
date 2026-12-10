@@ -3,7 +3,7 @@
 ;
 ; 平时由 packaging/build_windows.py 调用，路径通过 /D 传进来（不依赖当前工作目录）：
 ;   ISCC.exe /DMyAppVersion=1.2.0 /DMySourceDir=<abs> /DMyOutputDir=<abs>
-;            /DMyIconFile=<abs> /DMyLicenseFile=<abs> installer_windows.iss
+;            /DMyIconFile=<abs> installer_windows.iss
 ;
 ; 也可以直接在本目录下执行 "ISCC.exe installer_windows.iss"：
 ; 这时用下面 #ifndef 里的默认值（相对本脚本所在目录）。
@@ -19,9 +19,6 @@
 #endif
 #ifndef MyIconFile
   #define MyIconFile "..\build\assets\GenoPhe3D.ico"
-#endif
-#ifndef MyLicenseFile
-  #define MyLicenseFile "..\docs\安装说明.txt"
 #endif
 
 #define MyAppName "GenoPhe3D"
@@ -46,7 +43,6 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 SetupIconFile={#MyIconFile}
 UninstallDisplayIcon={app}\{#MyAppExeName}
-LicenseFile={#MyLicenseFile}
 
 ; 安装界面语言：Inno Setup 自带英文。若已安装中文语言包
 ; （将 ChineseSimplified.isl 放入 Inno Setup 的 Languages 目录），

@@ -54,7 +54,6 @@ REQUIRED_FILES: tuple[str, ...] = (
     "requirements-gui.txt",
     ".github/workflows/build-desktop.yml",
     "docs/BUILD.md",
-    "docs/安装说明.txt",
     "genophe3d/cli.py",
     "packaging/spec/_common.py",
     "packaging/spec/macos.spec",
@@ -116,8 +115,8 @@ def git(*args: str, check: bool = True) -> str:
         cwd=REPO,
         capture_output=True,
         # 必须显式指定 UTF-8：Windows 上 Python 默认按系统代码页（cp1252）解码子进程
-        # 输出，而 git 输出的路径是 UTF-8 字节 —— 中文文件名（如 docs/安装说明.txt）
-        # 会解成 `docs/å®‰è£…è¯´æ˜Ž.txt`，明明入库了也被判成「未入库」。
+        # 输出，而 git 输出的路径是 UTF-8 字节 —— 中文文件名
+        # 会解成乱码，明明入库了也被判成「未入库」。
         encoding="utf-8",
         errors="replace",
     )

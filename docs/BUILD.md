@@ -151,7 +151,7 @@ packaging/build_macos.sh
    完整日志写在 `build/logs/pyinstaller-*.log`；
 6. 精简动态库符号、清理扩展属性并做临时签名（`codesign --sign -`）；
 7. 跑一次 `GenoPhe3D --version`，先确认打出来的程序能启动；
-8. 打包成 `dist/GenoPhe3D-<版本>-macOS.dmg`（内含「应用程序」软链接与安装说明），
+8. 打包成 `dist/GenoPhe3D-<版本>-macOS.dmg`（内含「应用程序」软链接），
    并核对 DMG 确实生成、最后打印各产物体积。
 
 产物：

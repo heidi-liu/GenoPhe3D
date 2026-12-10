@@ -333,18 +333,7 @@ def find_iscc() -> Path | None:
     return None
 
 
-def write_license_file() -> Path:
-    """Inno Setup 要求 UTF-8 带 BOM（或 ANSI），否则安装向导里的中文会乱码。"""
-    source = REPO / "docs" / "安装说明.txt"
-    if not source.is_file():
-        fail(f"找不到许可说明文件：{source.relative_to(REPO)}")
-    target = BUILD_DIR / "stage" / "license.txt"
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(source.read_text(encoding="utf-8"), encoding="utf-8-sig")
-    return target
-
-
-def build_installer(iscc: Path, version: str, icon_file: Path, license_file: Path) -> Path:
+def build_installer(iscc: Path, version: str, icon_file: Path) -> Path:
     """调用 ISCC 编译安装包，并核对产物确实落在 dist 里。"""
     note(f"用 Inno Setup 生成安装包：{iscc}")
     run(
@@ -354,7 +343,6 @@ def build_installer(iscc: Path, version: str, icon_file: Path, license_file: Pat
             f"/DMySourceDir={DIST_DIR / APP_NAME}",
             f"/DMyOutputDir={DIST_DIR}",
             f"/DMyIconFile={icon_file}",
-            f"/DMyLicenseFile={license_file}",
             str(REPO / "packaging" / "installer_windows.iss"),
         ]
     )
@@ -468,7 +456,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 fail(message)
             warn(message)
         else:
-            artifacts.append(build_installer(iscc, version, icon, write_license_file()))
+            artifacts.append(build_installer(iscc, version, icon))
 
     if not args.skip_zip:
         artifacts.append(make_portable_zip(version))

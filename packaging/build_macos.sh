@@ -109,7 +109,6 @@ trap 'rm -rf "$STAGE"' EXIT
 # ditto 能正确处理 app bundle 中的符号链接与扩展属性
 ditto "$APP" "$STAGE/$APP_NAME.app"
 ln -s /Applications "$STAGE/Applications"
-cp docs/安装说明.txt "$STAGE/安装说明.txt"
 
 if ! hdiutil create -volname "$APP_NAME" -srcfolder "$STAGE" -ov -format UDZO "$DMG" >/dev/null; then
   echo "    [警告] hdiutil 生成 DMG 失败（常见原因：需要在普通终端里执行，或缺少磁盘映像权限）。" >&2
